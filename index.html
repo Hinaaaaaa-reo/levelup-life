@@ -198,10 +198,10 @@
             </div>
           </div>
 
-          <!-- 4パラメータ＆レーダーチャート -->
+          <!-- 5パラメータ＆レーダーチャート -->
           <div class="grid grid-cols-12 gap-3 items-center pt-3 border-t-2 border-cute-baby relative z-10">
-            <!-- 左側：4つのパラメータゲージ -->
-            <div class="col-span-7 space-y-2.5" id="statBarsContainer">
+            <!-- 左側：5つのパラメータゲージ -->
+            <div class="col-span-7 space-y-2" id="statBarsContainer">
               <!-- JSで動的生成 -->
             </div>
 
@@ -233,7 +233,7 @@
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-cute-vivid">🔍</span>
             <input type="text" id="questSearchInput" oninput="handleQuestSearch(this.value)"
-              placeholder="クエスト名で検索（例：スクワット、読書、食事）"
+              placeholder="クエスト名で検索（例：スクワット、読書、自炊）"
               class="w-full bg-white border-2 border-cute-baby focus:border-cute-vivid rounded-2xl pl-9 pr-8 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none shadow-2xs">
             <button type="button" id="clearSearchBtn" onclick="clearQuestSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-cute-baby text-cute-ink text-[10px] font-black flex items-center justify-center">
               ✕
@@ -265,6 +265,10 @@
             <button type="button" onclick="setQuestFilter('cha')" data-filter="cha"
               class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
               ✨ 魅力
+            </button>
+            <button type="button" onclick="setQuestFilter('sav')" data-filter="sav"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+              💰 節約
             </button>
           </div>
 
@@ -575,6 +579,7 @@
               <option value="vit">🥗 健康（食事・睡眠）</option>
               <option value="int">📚 知力（勉強・読書）</option>
               <option value="cha">✨ 魅力（美容・片付け）</option>
+              <option value="sav">💰 節約（貯金・自炊）</option>
             </select>
           </div>
           <div>
@@ -620,7 +625,7 @@
             </div>
             <div class="col-span-9">
               <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">クエスト名（行動内容）</label>
-              <input type="text" id="questTitleInput" placeholder="例：スクワット30回、白湯を飲む" required
+              <input type="text" id="questTitleInput" placeholder="例：スクワット30回、自炊・お弁当" required
                 class="w-full bg-white border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
             </div>
           </div>
@@ -633,6 +638,7 @@
                 <option value="vit">🥗 健康（食事・睡眠）</option>
                 <option value="int">📚 知力（勉強・読書）</option>
                 <option value="cha">✨ 魅力（美容・片付け）</option>
+                <option value="sav">💰 節約（貯金・自炊）</option>
               </select>
             </div>
             <div>
@@ -766,12 +772,13 @@
     const EXP_PER_LEVEL = 1000; // レベル1上げるのに必要な経験値：1,000 EXP
     const EXP_PER_STAT_LEVEL = 500; // 各パラメータのレベルアップ基準
 
-    // 4つのパラメータ定義（レトロいちごレッド・チェリー・ベビーピンク・グリーン調）
+    // 5つのパラメータ定義（筋力・健康・知力・魅力・節約）
     const CATEGORIES = {
       str: { id: 'str', name: '筋力', sub: '筋トレ・運動', icon: '💪', color: '#e51943', barClass: 'from-[#e51943] to-[#f05a7e]', badgeBg: 'bg-[#fdebf1] text-[#e51943] border-[#f3a4bd]' },
       vit: { id: 'vit', name: '健康', sub: '食事管理・睡眠', icon: '🥗', color: '#15803d', barClass: 'from-[#15803d] to-[#4ade80]', badgeBg: 'bg-emerald-50 text-[#15803d] border-emerald-300' },
       int: { id: 'int', name: '知力', sub: '勉強・読書', icon: '📚', color: '#c91238', barClass: 'from-[#c91238] to-[#f05a7e]', badgeBg: 'bg-rose-50 text-[#c91238] border-rose-300' },
-      cha: { id: 'cha', name: '魅力', sub: '美容・片付け', icon: '✨', color: '#eab308', barClass: 'from-[#eab308] to-[#fde047]', badgeBg: 'bg-amber-50 text-[#a16207] border-amber-300' }
+      cha: { id: 'cha', name: '魅力', sub: '美容・片付け', icon: '✨', color: '#eab308', barClass: 'from-[#eab308] to-[#fde047]', badgeBg: 'bg-amber-50 text-[#a16207] border-amber-300' },
+      sav: { id: 'sav', name: '節約', sub: '貯金・自炊・節制', icon: '💰', color: '#0284c7', barClass: 'from-[#0284c7] to-[#38bdf8]', badgeBg: 'bg-sky-50 text-[#0284c7] border-sky-300' }
     };
 
     // Lv.1〜Lv.200までの自分磨き系称号リスト（全18種類）
@@ -802,6 +809,7 @@
       { id: 'q2', icon: '🥗', title: 'バランスの良い食事', category: 'vit', exp: 150, favorite: true },
       { id: 'q3', icon: '📚', title: '読書・勉強30分', category: 'int', exp: 200, favorite: true },
       { id: 'q4', icon: '✨', title: 'スキンケア・ストレッチ', category: 'cha', exp: 120, favorite: true },
+      { id: 'q7', icon: '💰', title: '自炊・お弁当作り', category: 'sav', exp: 150, favorite: true },
       { id: 'q5', icon: '🍵', title: '白湯を飲む・水分補給', category: 'vit', exp: 80, favorite: false },
       { id: 'q6', icon: '🧹', title: '部屋の片付け・掃除', category: 'cha', exp: 120, favorite: false }
     ];
@@ -1269,7 +1277,7 @@
       document.getElementById('totalExpBar').style.width = `${levelInfo.progressPercent}%`;
       document.getElementById('streakCount').textContent = `${calculateStreak()}日連続`;
 
-      const statTotals = { str: 0, vit: 0, int: 0, cha: 0 };
+      const statTotals = { str: 0, vit: 0, int: 0, cha: 0, sav: 0 };
       appState.logs.forEach(l => {
         if (statTotals[l.category] !== undefined) {
           statTotals[l.category] += l.exp;
@@ -1304,7 +1312,7 @@
       drawRadarChart(statLevelsForRadar);
     }
 
-    // レトロいちごミルク・レーダーチャート描画
+    // レトロいちごミルク・レーダーチャート描画（5角形対応）
     function drawRadarChart(statLevels) {
       const canvas = document.getElementById('radarChart');
       if (!canvas) return;
@@ -1312,14 +1320,14 @@
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
-      const cy = h / 2;
-      const maxR = 45;
+      const cy = h / 2 + 2;
+      const maxR = 42;
 
       ctx.clearRect(0, 0, w, h);
 
       const maxVal = Math.max(5, ...Object.values(statLevels));
-      const axes = ['str', 'vit', 'int', 'cha'];
-      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+      const axes = ['str', 'vit', 'int', 'cha', 'sav'];
+      const angles = axes.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / axes.length);
 
       ctx.strokeStyle = 'rgba(229, 25, 67, 0.25)';
       ctx.lineWidth = 1.2;
@@ -1361,7 +1369,7 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+      ctx.font = 'bold 10.5px "Zen Maru Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -1826,7 +1834,7 @@
       const todayLogs = getSortedLogsForDate(todayStr);
       const todayTotalExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
 
-      const todayByCat = { str: 0, vit: 0, int: 0, cha: 0 };
+      const todayByCat = { str: 0, vit: 0, int: 0, cha: 0, sav: 0 };
       todayLogs.forEach(l => {
         if (todayByCat[l.category] !== undefined) todayByCat[l.category] += l.exp;
       });
@@ -1865,110 +1873,114 @@
       ctx.fillText('今日の自分磨きリザルト 🌼', 95, 205);
 
       ctx.fillStyle = '#e51943';
-      roundRect(ctx, 90, 240, W - 180, 250, 36, true, false);
+      roundRect(ctx, 90, 240, W - 180, 240, 36, true, false);
       ctx.strokeStyle = '#261114';
       ctx.lineWidth = 5;
-      roundRect(ctx, 90, 240, W - 180, 250, 36, false, true);
+      roundRect(ctx, 90, 240, W - 180, 240, 36, false, true);
 
       ctx.fillStyle = '#f9c6d7';
-      roundRect(ctx, 125, 268, 460, 48, 24, true, false);
+      roundRect(ctx, 125, 266, 460, 48, 24, true, false);
       ctx.fillStyle = '#261114';
       ctx.font = '900 26px "Zen Maru Gothic", sans-serif';
-      ctx.fillText(`🍓 ${levelInfo.title}`, 145, 301);
+      ctx.fillText(`🍓 ${levelInfo.title}`, 145, 299);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 84px "Zen Maru Gothic", sans-serif';
-      ctx.fillText(`Lv.${levelInfo.level}`, 128, 405);
+      ctx.fillText(`Lv.${levelInfo.level}`, 128, 398);
 
       ctx.fillStyle = '#facc15';
       ctx.font = '900 28px "Zen Maru Gothic", sans-serif';
-      ctx.fillText(`🌼 ${streak}日連続達成中！`, 130, 456);
+      ctx.fillText(`🌼 ${streak}日連続達成中！`, 130, 448);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#f9c6d7';
       ctx.font = 'bold 26px "Zen Maru Gothic", sans-serif';
-      ctx.fillText('TODAY GAINED', W - 128, 308);
+      ctx.fillText('TODAY GAINED', W - 128, 304);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 84px "Zen Maru Gothic", sans-serif';
-      ctx.fillText(`+${todayTotalExp}`, W - 128, 405);
+      ctx.fillText(`+${todayTotalExp}`, W - 128, 398);
 
       ctx.fillStyle = '#fdebf1';
       ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
-      ctx.fillText('EXP GET!', W - 128, 455);
+      ctx.fillText('EXP GET!', W - 128, 448);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#261114';
       ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
-      ctx.fillText('🍓 上がったステータス', 95, 555);
+      ctx.fillText('🍓 上がったステータス', 95, 538);
 
-      const catKeys = ['str', 'vit', 'int', 'cha'];
-      const cardW = (W - 180 - 26) / 2;
-      const cardH = 135;
+      const catKeys = ['str', 'vit', 'int', 'cha', 'sav'];
+      const halfW = (W - 180 - 24) / 2;
+      const fullW = W - 180;
+      const cardH = 104;
+      const gapY = 16;
 
       catKeys.forEach((key, i) => {
         const cat = CATEGORIES[key];
-        const col = i % 2;
+        const isLastSingle = i === 4;
+        const col = isLastSingle ? 0 : i % 2;
         const row = Math.floor(i / 2);
-        const bx = 90 + col * (cardW + 26);
-        const by = 580 + row * (cardH + 22);
+        const bx = 90 + col * (halfW + 24);
+        const by = 560 + row * (cardH + gapY);
+        const cw = isLastSingle ? fullW : halfW;
 
         ctx.fillStyle = todayByCat[key] > 0 ? '#fdebf1' : '#f9f9f9';
-        roundRect(ctx, bx, by, cardW, cardH, 28, true, false);
+        roundRect(ctx, bx, by, cw, cardH, 24, true, false);
         ctx.strokeStyle = todayByCat[key] > 0 ? '#e51943' : '#f3a4bd';
         ctx.lineWidth = todayByCat[key] > 0 ? 4 : 2;
-        roundRect(ctx, bx, by, cardW, cardH, 28, false, true);
+        roundRect(ctx, bx, by, cw, cardH, 24, false, true);
 
         ctx.fillStyle = '#261114';
-        ctx.font = '900 32px "Zen Maru Gothic", sans-serif';
-        ctx.fillText(`${cat.icon} ${cat.name}`, bx + 28, by + 55);
+        ctx.font = '900 29px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(`${cat.icon} ${cat.name}`, bx + 26, by + 46);
+
+        ctx.fillStyle = '#c91238';
+        ctx.font = 'bold 20px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(cat.sub, bx + 26, by + 82);
 
         ctx.textAlign = 'right';
         ctx.fillStyle = todayByCat[key] > 0 ? '#e51943' : '#f3a4bd';
-        ctx.font = '900 44px "Zen Maru Gothic", sans-serif';
-        ctx.fillText(`+${todayByCat[key]}`, bx + cardW - 28, by + 95);
+        ctx.font = '900 40px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(`+${todayByCat[key]}`, bx + cw - 26, by + 66);
         ctx.textAlign = 'left';
-
-        ctx.fillStyle = '#c91238';
-        ctx.font = 'bold 22px "Zen Maru Gothic", sans-serif';
-        ctx.fillText(cat.sub, bx + 28, by + 98);
       });
 
       ctx.fillStyle = '#261114';
       ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
-      ctx.fillText('🌸 今日の積み上げログ', 95, 935);
+      ctx.fillText('🌸 今日の積み上げログ', 95, 955);
 
       ctx.fillStyle = '#fdebf1';
-      roundRect(ctx, 90, 960, W - 180, 250, 28, true, false);
+      roundRect(ctx, 90, 978, W - 180, 232, 28, true, false);
       ctx.strokeStyle = '#261114';
       ctx.lineWidth = 4;
-      roundRect(ctx, 90, 960, W - 180, 250, 28, false, true);
+      roundRect(ctx, 90, 978, W - 180, 232, 28, false, true);
 
       if (todayLogs.length === 0) {
         ctx.fillStyle = '#e51943';
         ctx.font = 'bold 28px "Zen Maru Gothic", sans-serif';
-        ctx.fillText('本日の記録はまだありません🍓', 128, 1045);
+        ctx.fillText('本日の記録はまだありません🍓', 128, 1060);
       } else {
         const displayLogs = todayLogs.slice(0, 4);
         displayLogs.forEach((log, idx) => {
           const cat = CATEGORIES[log.category] || CATEGORIES.str;
-          const ly = 1018 + idx * 52;
+          const ly = 1030 + idx * 48;
 
           ctx.fillStyle = '#261114';
-          ctx.font = 'bold 27px "Zen Maru Gothic", sans-serif';
+          ctx.font = 'bold 26px "Zen Maru Gothic", sans-serif';
           const shortTitle = log.title.length > 18 ? log.title.slice(0, 18) + '…' : log.title;
           ctx.fillText(`${log.icon || cat.icon} ${shortTitle}`, 122, ly);
 
           ctx.textAlign = 'right';
           ctx.fillStyle = '#e51943';
-          ctx.font = '900 27px "Zen Maru Gothic", sans-serif';
+          ctx.font = '900 26px "Zen Maru Gothic", sans-serif';
           ctx.fillText(`+${log.exp} EXP`, W - 122, ly);
           ctx.textAlign = 'left';
         });
 
         if (todayLogs.length > 4) {
           ctx.fillStyle = '#c91238';
-          ctx.font = 'bold 22px "Zen Maru Gothic", sans-serif';
+          ctx.font = 'bold 21px "Zen Maru Gothic", sans-serif';
           ctx.fillText(`...ほか ${todayLogs.length - 4} 件のクエストを達成！`, 122, 1196);
         }
       }
