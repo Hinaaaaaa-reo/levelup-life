@@ -522,7 +522,7 @@
 
   <!-- ==================== モーダル1: 自由記録・履歴編集モーダル ==================== -->
   <div id="customLogModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+    <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cute-baby pb-3">
         <h3 id="logModalTitle" class="text-base font-black text-cute-ink">✍️ 自由入力で記録する</h3>
         <button onclick="closeCustomLogModal()" class="w-8 h-8 rounded-full bg-cute-baby text-cute-ink flex items-center justify-center font-bold">✕</button>
@@ -530,20 +530,47 @@
 
       <form onsubmit="handleCustomLogSubmit(event)" class="space-y-3.5">
         <input type="hidden" id="editLogId" value="">
-        <div>
-          <label class="block text-xs font-extrabold text-cute-magenta mb-1">日付</label>
-          <input type="date" id="customDate" required
-            class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+        <input type="hidden" id="customQuestId" value="">
+
+        <!-- 登録済みワンタップ記録（クエスト）から選ぶ -->
+        <div class="bg-cute-softBg border border-cute-rose rounded-2xl p-2.5">
+          <label class="block text-[11px] font-black text-cute-vivid mb-1">🎀 ワンタップ記録（クエスト）から選ぶ</label>
+          <select id="presetQuestSelect" onchange="applyPresetQuestToLogModal(this.value)"
+            class="w-full bg-white border border-cute-salmon rounded-xl px-3 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+            <option value="">-- 手入力する（またはクエストを選択） --</option>
+          </select>
         </div>
-        <div>
-          <label class="block text-xs font-extrabold text-cute-magenta mb-1">頑張った内容</label>
-          <input type="text" id="customTitle" placeholder="例：ジムで1時間運動、自炊でヘルシーご飯" required
-            class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2.5 text-sm font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-cute-magenta mb-1">日付</label>
+            <input type="date" id="customDate" required
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-cute-magenta mb-1">時間</label>
+            <input type="time" id="customTime" required
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+          </div>
         </div>
+
+        <div class="grid grid-cols-12 gap-2">
+          <div class="col-span-3">
+            <label class="block text-xs font-extrabold text-cute-magenta mb-1">アイコン</label>
+            <input type="text" id="customIcon" value="💖" maxlength="2" required
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-center text-base focus:outline-none focus:border-cute-vivid">
+          </div>
+          <div class="col-span-9">
+            <label class="block text-xs font-extrabold text-cute-magenta mb-1">頑張った内容</label>
+            <input type="text" id="customTitle" placeholder="例：ジムで1時間運動、自炊でヘルシーご飯" required
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2.5 text-sm font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-extrabold text-cute-magenta mb-1">上がるステータス</label>
-            <select id="customCategory" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2.5 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+            <select id="customCategory" onchange="syncDefaultIconOnCategoryChange()" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2.5 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
               <option value="str">💪 筋力（筋トレ・運動）</option>
               <option value="vit">🥗 健康（食事・睡眠）</option>
               <option value="int">📚 知力（勉強・読書）</option>
@@ -975,11 +1002,63 @@
       openLogEditorModal(null, getTodayStr());
     }
 
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function populatePresetQuestSelect(selectedQuestId = '') {
+      const select = document.getElementById('presetQuestSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">-- 手入力する（またはクエストを選択） --</option>';
+
+      appState.quests.forEach(q => {
+        const cat = CATEGORIES[q.category] || CATEGORIES.str;
+        const opt = document.createElement('option');
+        opt.value = q.id;
+        opt.textContent = `${q.icon || cat.icon} ${q.title}（${cat.name} / +${q.exp} EXP）`;
+        if (selectedQuestId && q.id === selectedQuestId) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function applyPresetQuestToLogModal(questId) {
+      const questIdInput = document.getElementById('customQuestId');
+      if (!questId) {
+        questIdInput.value = '';
+        return;
+      }
+      const q = appState.quests.find(item => item.id === questId);
+      if (!q) return;
+
+      questIdInput.value = q.id;
+      document.getElementById('customIcon').value = q.icon || CATEGORIES[q.category].icon;
+      document.getElementById('customTitle').value = q.title;
+      document.getElementById('customCategory').value = q.category;
+      document.getElementById('customExp').value = q.exp;
+    }
+
+    function syncDefaultIconOnCategoryChange() {
+      // クエスト未選択時で、アイコンがデフォルト絵文字のままならカテゴリに合わせて切り替え
+      if (document.getElementById('customQuestId').value) return;
+      const cat = document.getElementById('customCategory').value;
+      const iconInput = document.getElementById('customIcon');
+      const defaultIcons = Object.values(CATEGORIES).map(c => c.icon).concat(['💖']);
+      if (defaultIcons.includes(iconInput.value.trim())) {
+        iconInput.value = CATEGORIES[cat].icon;
+      }
+    }
+
     function openLogEditorModal(logId = null, defaultDate = null) {
       const editIdEl = document.getElementById('editLogId');
+      const questIdEl = document.getElementById('customQuestId');
       const titleLabelEl = document.getElementById('logModalTitle');
       const submitBtnEl = document.getElementById('logModalSubmitBtn');
       const dateInput = document.getElementById('customDate');
+      const timeInput = document.getElementById('customTime');
+      const iconInput = document.getElementById('customIcon');
       const titleInput = document.getElementById('customTitle');
       const catInput = document.getElementById('customCategory');
       const expInput = document.getElementById('customExp');
@@ -988,19 +1067,30 @@
       if (logId) {
         const log = appState.logs.find(l => l.id === logId);
         if (!log) return;
+        const dObj = new Date(log.timestamp || Date.now());
+        const tStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+
         editIdEl.value = log.id;
+        questIdEl.value = log.questId || '';
+        populatePresetQuestSelect(log.questId || '');
         titleLabelEl.textContent = '✏️ 履歴を編集・メモを追加';
         submitBtnEl.textContent = '変更を保存する 💖';
         dateInput.value = log.dateStr || getTodayStr();
+        timeInput.value = tStr;
+        iconInput.value = log.icon || CATEGORIES[log.category || 'str'].icon;
         titleInput.value = log.title || '';
         catInput.value = log.category || 'str';
         expInput.value = log.exp || 100;
         memoInput.value = log.memo || '';
       } else {
         editIdEl.value = '';
+        questIdEl.value = '';
+        populatePresetQuestSelect('');
         titleLabelEl.textContent = defaultDate ? '📅 過去の記録を追加する' : '✍️ 自由入力で記録する';
         submitBtnEl.textContent = '記録を保存する 💖';
         dateInput.value = defaultDate || getTodayStr();
+        timeInput.value = getCurrentTimeStr();
+        iconInput.value = CATEGORIES.str.icon;
         titleInput.value = '';
         catInput.value = 'str';
         expInput.value = 200;
@@ -1017,16 +1107,21 @@
     function handleCustomLogSubmit(e) {
       e.preventDefault();
       const editLogId = document.getElementById('editLogId').value;
+      const questId = document.getElementById('customQuestId').value || null;
       const dateStr = document.getElementById('customDate').value || getTodayStr();
+      const timeStr = document.getElementById('customTime').value || getCurrentTimeStr();
+      const iconInput = document.getElementById('customIcon');
       const titleInput = document.getElementById('customTitle');
       const catInput = document.getElementById('customCategory');
       const expInput = document.getElementById('customExp');
       const memoInput = document.getElementById('customMemo');
 
-      const title = titleInput.value.trim();
       const category = catInput.value;
+      const icon = iconInput.value.trim() || CATEGORIES[category].icon;
+      const title = titleInput.value.trim();
       const exp = Math.max(10, parseInt(expInput.value, 10) || 100);
       const memo = memoInput.value.trim();
+      const customTs = new Date(`${dateStr}T${timeStr}:00`).getTime() || Date.now();
 
       if (!title) return;
 
@@ -1034,13 +1129,14 @@
         const idx = appState.logs.findIndex(l => l.id === editLogId);
         if (idx !== -1) {
           const prevLog = appState.logs[idx];
-          const categoryChanged = prevLog.category !== category;
           appState.logs[idx] = {
             ...prevLog,
+            questId,
             dateStr,
+            timestamp: customTs,
             title,
             category,
-            icon: categoryChanged ? CATEGORIES[category].icon : (prevLog.icon || CATEGORIES[category].icon),
+            icon,
             exp,
             memo
           };
@@ -1050,7 +1146,7 @@
           showToast('履歴を更新しました 💖');
         }
       } else {
-        addExperienceLog(CATEGORIES[category].icon, title, category, exp, dateStr, memo);
+        addExperienceLog(icon, title, category, exp, dateStr, memo, questId, customTs);
         titleInput.value = '';
         memoInput.value = '';
         closeCustomLogModal();
@@ -1058,14 +1154,16 @@
       }
     }
 
-    function addExperienceLog(icon, title, category, exp, dateStr = null, memo = '', questId = null) {
+    function addExperienceLog(icon, title, category, exp, dateStr = null, memo = '', questId = null, customTimestamp = null) {
       const prevTotalExp = appState.logs.reduce((sum, item) => sum + item.exp, 0);
       const prevLevel = calculateTotalLevelInfo(prevTotalExp).level;
 
       const targetDate = dateStr || getTodayStr();
-      const ts = targetDate === getTodayStr()
-        ? Date.now()
-        : new Date(targetDate + 'T12:00:00').getTime();
+      const ts = customTimestamp !== null
+        ? customTimestamp
+        : (targetDate === getTodayStr()
+            ? Date.now()
+            : new Date(targetDate + 'T12:00:00').getTime());
 
       const sameDateLogs = appState.logs.filter(l => l.dateStr === targetDate);
       const minOrder = sameDateLogs.reduce((min, l) => typeof l.order === 'number' ? Math.min(min, l.order) : min, 0);
