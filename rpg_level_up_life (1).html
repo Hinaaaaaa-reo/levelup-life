@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LEVEL UP LIFE">
+  <meta name="theme-color" content="#e51943">
+  <title>LEVEL UP LIFE | 自分磨きRPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"M PLUS Rounded 1c"', 'sans-serif'],
+          },
+          colors: {
+            cute: {
+              vivid: '#e51943',      // いちごチェリーレッド（メインアクセント）
+              magenta: '#c91238',    // 深めいちごレッド
+              rose: '#f05a7e',       // 明るいストロベリーピンク
+              coral: '#e51943',      // いちごレッド
+              salmon: '#f3a4bd',     // ミルキーピンク枠線
+              baby: '#f9c6d7',       // ベビーピンク（ベース背景）
+              softBg: '#fdebf1',     // ほんのりいちごミルク白
+              crimson: '#b50f32',    // 濃いいちごレッド
+              wine: '#8f0b27',       // ワインレッド
+              ink: '#261114',        // レトロな濃ココアブラウン（文字・縁取り）
+              offwhite: '#ffffff',   // ピュアホワイト
+              leaf: '#15803d',       // いちごのヘタグリーン
+              daisy: '#facc15'       // お花のイエロー
+            }
+          },
+          boxShadow: {
+            'pink-glow': '0 6px 20px -4px rgba(229, 25, 67, 0.25)',
+            'card-soft': '0 3px 0px rgba(38, 17, 20, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 1997レトロ・いちごミルク＆チェリーレッド配色スタイル */
+    body {
+      background: #f9c6d7;
+      color: #261114;
+      font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* いちごミルクのドット背景 */
+    .bg-pink-dots {
+      background-color: #f9c6d7;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.65) 2px, transparent 2px),
+                        radial-gradient(rgba(229, 25, 67, 0.1) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* スクロールバー装飾 */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fdebf1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e51943;
+      border-radius: 999px;
+    }
+
+    /* 経験値獲得時のポップアップ数値アニメーション */
+    @keyframes floatUpPink {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      50% { opacity: 1; transform: translateY(-28px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1); }
+    }
+    .exp-floater {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      z-index: 9999;
+      background: #e51943;
+      color: #ffffff;
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(229, 25, 67, 0.35);
+      animation: floatUpPink 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* レベルアップ祝福パルス */
+    @keyframes pulsePink {
+      0%, 100% { box-shadow: 0 0 20px rgba(229, 25, 67, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 34px rgba(240, 90, 126, 0.7); transform: scale(1.02); }
+    }
+    .glow-pink {
+      animation: pulsePink 2.2s infinite ease-in-out;
+    }
+
+    .bar-transition {
+      transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* iPhoneセーフエリア対応 */
+    .pb-safe {
+      padding-bottom: calc(5.8rem + env(safe-area-inset-bottom));
+    }
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- モバイルアプリコンテナ -->
+  <div class="w-full max-w-md min-h-screen bg-pink-dots flex flex-col relative shadow-2xl">
+
+    <!-- トップヘッダー（レトロいちごチェリーレッド＆白文字） -->
+    <header class="sticky top-0 z-30 bg-cute-vivid text-white px-4 py-3 flex items-center justify-between shadow-pink-glow">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-cute-vivid font-black text-lg shadow-xs">
+          🍓
+        </div>
+        <div>
+          <h1 class="text-sm font-black tracking-wider text-white">
+            LEVEL UP LIFE
+          </h1>
+          <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- ストリークバッジ -->
+        <div class="flex items-center gap-1 bg-white/20 text-white px-2.5 py-1 rounded-full shadow-xs">
+          <span class="text-xs">🌼</span>
+          <span class="text-xs font-extrabold text-white" id="streakCount">0日連続</span>
+        </div>
+        <!-- SNSシェア画像生成ボタン -->
+        <button onclick="openShareModal()" class="bg-white hover:bg-cute-softBg active:scale-95 transition text-cute-vivid text-xs font-black px-3 py-1 rounded-full shadow-xs flex items-center gap-1">
+          <span>📸</span>
+          <span>戦績画像</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 px-4 pt-4 pb-safe space-y-4 overflow-y-auto">
+
+      <!-- ==================== タブ1: ホーム ==================== -->
+      <section id="tab-home" class="space-y-4">
+
+        <!-- ステータスダッシュボードカード（白ベース＋くっきり表示） -->
+        <div class="bg-white rounded-3xl p-4 shadow-md relative overflow-hidden">
+
+          <!-- レベル＆称号バッジ -->
+          <div class="flex items-end justify-between mb-3 relative z-10">
+            <div>
+              <button onclick="openTitlesModal()" title="タップして全称号一覧を見る"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cute-baby/80 border border-cute-salmon text-cute-ink text-xs font-black mb-1.5 active:scale-95 transition">
+                <span>🍓</span>
+                <span id="userTitle">目覚めしチャレンジャー</span>
+                <span class="text-[10px] text-cute-vivid">▸</span>
+              </button>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-xs font-extrabold text-cute-magenta">TOTAL</span>
+                <span class="text-3xl font-black tracking-tight text-cute-vivid">Lv.<span id="totalLevel">1</span></span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-cute-magenta font-bold">今日の獲得EXP</div>
+              <div class="text-lg font-black text-cute-vivid">+<span id="todayTotalExp">0</span> <span class="text-xs">EXP</span></div>
+            </div>
+          </div>
+
+          <!-- 総合経験値バー（1,000 EXPで1レベルアップ） -->
+          <div class="mb-4 relative z-10">
+            <div class="flex justify-between text-[11px] font-extrabold mb-1">
+              <span class="text-cute-ink/80">次のレベルまで</span>
+              <span class="text-cute-vivid"><span id="currentLevelExp">0</span> / <span id="nextLevelExp">1,000</span> EXP</span>
+            </div>
+            <div class="w-full h-3.5 bg-cute-softBg rounded-full p-0.5 border border-cute-salmon overflow-hidden">
+              <div id="totalExpBar" class="h-full rounded-full bg-cute-vivid bar-transition" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 4パラメータ＆レーダーチャート -->
+          <div class="grid grid-cols-12 gap-3 items-center pt-3 border-t-2 border-cute-baby relative z-10">
+            <!-- 左側：4つのパラメータゲージ -->
+            <div class="col-span-7 space-y-2.5" id="statBarsContainer">
+              <!-- JSで動的生成 -->
+            </div>
+
+            <!-- 右側：レーダーチャート -->
+            <div class="col-span-5 flex flex-col items-center justify-center bg-cute-softBg rounded-2xl p-1.5 border-2 border-cute-baby">
+              <canvas id="radarChart" width="140" height="140" class="w-full max-w-[135px] h-auto"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- デイリークエスト（ワンタップ記録＋検索＋★お気に入りタブ） -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🎀</span>
+              <h2 class="text-sm font-black text-cute-ink">ワンタップ記録</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openCustomLogModal()" class="text-xs font-extrabold text-cute-vivid bg-white hover:bg-pink-50 border border-cute-rose px-2.5 py-1 rounded-full active:scale-95 transition shadow-2xs">
+                ＋ 自由記録
+              </button>
+              <button onclick="openQuestManager()" class="text-xs font-extrabold text-white bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 px-2.5 py-1 rounded-full active:scale-95 transition shadow-2xs">
+                ⚙️ 追加・編集
+              </button>
+            </div>
+          </div>
+
+          <!-- リアルタイム検索バー -->
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-cute-vivid">🔍</span>
+            <input type="text" id="questSearchInput" oninput="handleQuestSearch(this.value)"
+              placeholder="クエスト名で検索（例：スクワット、読書、食事）"
+              class="w-full bg-white border-2 border-cute-baby focus:border-cute-vivid rounded-2xl pl-9 pr-8 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none shadow-2xs">
+            <button type="button" id="clearSearchBtn" onclick="clearQuestSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-cute-baby text-cute-ink text-[10px] font-black flex items-center justify-center">
+              ✕
+            </button>
+          </div>
+
+          <!-- カテゴリ切り替えタブ（初期選択：★ お気に入り） -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="questFilterTabs">
+            <button type="button" onclick="setQuestFilter('fav')" data-filter="fav"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-black border transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white border-cute-vivid shadow-xs">
+              ★ お気に入り
+            </button>
+            <button type="button" onclick="setQuestFilter('all')" data-filter="all"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+              すべて
+            </button>
+            <button type="button" onclick="setQuestFilter('str')" data-filter="str"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+              💪 筋力
+            </button>
+            <button type="button" onclick="setQuestFilter('vit')" data-filter="vit"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+              🥗 健康
+            </button>
+            <button type="button" onclick="setQuestFilter('int')" data-filter="int"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+              📚 知力
+            </button>
+            <button type="button" onclick="setQuestFilter('cha')" data-filter="cha"
+              class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+              ✨ 魅力
+            </button>
+          </div>
+
+          <!-- クエストボタン一覧（2列グリッド） -->
+          <div id="questGrid" class="grid grid-cols-2 gap-2.5">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+
+        <!-- 本日の達成ミニサマリー -->
+        <div class="bg-white/95 border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black text-cute-ink flex items-center gap-1.5">
+              <span>🌸</span> 今日の積み上げログ
+            </span>
+            <span class="text-[11px] font-black text-cute-vivid bg-cute-baby/60 px-2.5 py-0.5 rounded-full" id="todayLogCountLabel">0件達成</span>
+          </div>
+          <div id="todayMiniLogs" class="space-y-1.5 max-h-36 overflow-y-auto">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== タブ2: ボディ記録＆折れ線グラフ ==================== -->
+      <section id="tab-body" class="hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
+            <span>📊</span> ボディ記録＆推移グラフ
+          </h2>
+          <span class="text-[11px] font-bold text-cute-magenta bg-white border border-cute-baby px-2.5 py-0.5 rounded-full">
+            日々のコンディション管理
+          </span>
+        </div>
+
+        <!-- 最新数値＆前回比サマリーカード（3列） -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white border-2 border-cute-baby rounded-2xl p-2.5 text-center shadow-card-soft">
+            <div class="text-[10px] font-extrabold text-cute-magenta">⚖️ 体重</div>
+            <div class="text-base font-black text-cute-ink mt-0.5" id="latestWeightVal">--<span class="text-[10px] font-bold ml-0.5">kg</span></div>
+            <div class="text-[10px] font-black mt-0.5 text-cute-salmon" id="diffWeightVal">前回比 --</div>
+          </div>
+          <div class="bg-white border-2 border-cute-baby rounded-2xl p-2.5 text-center shadow-card-soft">
+            <div class="text-[10px] font-extrabold text-cute-magenta">💧 体脂肪率</div>
+            <div class="text-base font-black text-cute-ink mt-0.5" id="latestFatVal">--<span class="text-[10px] font-bold ml-0.5">%</span></div>
+            <div class="text-[10px] font-black mt-0.5 text-cute-salmon" id="diffFatVal">前回比 --</div>
+          </div>
+          <div class="bg-white border-2 border-cute-baby rounded-2xl p-2.5 text-center shadow-card-soft">
+            <div class="text-[10px] font-extrabold text-cute-magenta">🎂 体年齢</div>
+            <div class="text-base font-black text-cute-ink mt-0.5" id="latestAgeVal">--<span class="text-[10px] font-bold ml-0.5">歳</span></div>
+            <div class="text-[10px] font-black mt-0.5 text-cute-salmon" id="diffAgeVal">前回比 --</div>
+          </div>
+        </div>
+
+        <!-- 折れ線グラフカード -->
+        <div class="bg-white/95 border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft space-y-3">
+          <!-- 指標切り替えタブ -->
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1 bg-cute-softBg p-1 rounded-full border border-cute-baby">
+              <button type="button" onclick="setBodyChartMetric('weight')" data-metric="weight"
+                class="body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
+                ⚖️ 体重
+              </button>
+              <button type="button" onclick="setBodyChartMetric('fat')" data-metric="fat"
+                class="body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold transition text-cute-ink">
+                💧 体脂肪率
+              </button>
+              <button type="button" onclick="setBodyChartMetric('age')" data-metric="age"
+                class="body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold transition text-cute-ink">
+                🎂 体年齢
+              </button>
+            </div>
+
+            <!-- 期間切り替え -->
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="setBodyChartRange(7)" data-range="7"
+                class="body-range-btn px-2 py-1 rounded-full text-[10px] font-black bg-cute-ink text-cute-baby">
+                7回
+              </button>
+              <button type="button" onclick="setBodyChartRange(30)" data-range="30"
+                class="body-range-btn px-2 py-1 rounded-full text-[10px] font-bold bg-cute-softBg text-cute-magenta">
+                30回
+              </button>
+              <button type="button" onclick="setBodyChartRange(0)" data-range="0"
+                class="body-range-btn px-2 py-1 rounded-full text-[10px] font-bold bg-cute-softBg text-cute-magenta">
+                全期間
+              </button>
+            </div>
+          </div>
+
+          <!-- 折れ線グラフ描画キャンバス -->
+          <div class="w-full bg-cute-softBg/70 border border-cute-baby rounded-2xl p-2">
+            <canvas id="bodyLineChart" class="w-full h-48 block"></canvas>
+          </div>
+        </div>
+
+        <!-- ボディ数値入力フォーム -->
+        <form onsubmit="handleBodySubmit(event)" id="bodyRecordForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-cute-ink flex items-center gap-1.5" id="bodyFormModeLabel">
+                <span>✍️</span> 今日の数値を記録する
+              </span>
+              <button type="button" id="cancelEditBodyBtn" onclick="resetBodyForm()" class="hidden text-[11px] font-bold text-cute-vivid underline">
+                キャンセル
+              </button>
+            </div>
+            <input type="date" id="bodyDateInput" required
+              class="bg-cute-softBg border border-cute-salmon rounded-xl px-2.5 py-1 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+          </div>
+          <input type="hidden" id="editingBodyOriginalDate" value="">
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">体重 (kg)</label>
+              <input type="number" id="bodyWeightInput" step="0.1" min="20" max="250" placeholder="52.4"
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-black text-cute-ink placeholder-cute-salmon/70 focus:outline-none focus:border-cute-vivid">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">体脂肪率 (%)</label>
+              <input type="number" id="bodyFatInput" step="0.1" min="3" max="70" placeholder="21.5"
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-black text-cute-ink placeholder-cute-salmon/70 focus:outline-none focus:border-cute-vivid">
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">体年齢 (歳)</label>
+              <input type="number" id="bodyAgeInput" step="1" min="10" max="120" placeholder="24"
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-black text-cute-ink placeholder-cute-salmon/70 focus:outline-none focus:border-cute-vivid">
+            </div>
+          </div>
+
+          <button type="submit" id="bodySubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white font-black text-xs py-3 rounded-2xl shadow-pink-glow">
+            記録を保存する 💖
+          </button>
+        </form>
+
+        <!-- ボディ記録履歴一覧 -->
+        <div class="bg-white/95 border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-cute-ink">📅 ボディ記録ログ</span>
+            <span class="text-[11px] font-bold text-cute-magenta" id="bodyRecordCountLabel">0件</span>
+          </div>
+          <div id="bodyRecordsList" class="space-y-2 max-h-56 overflow-y-auto">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== タブ3: 履歴タイムライン ==================== -->
+      <section id="tab-history" class="hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
+            <span>📖</span> これまでの自分磨き履歴
+          </h2>
+          <div class="flex items-center gap-2">
+            <button onclick="openLogEditorModal()" class="text-xs font-black text-white bg-gradient-to-r from-cute-vivid to-cute-rose px-3 py-1 rounded-full shadow-2xs active:scale-95 transition">
+              ＋ 過去分を追加
+            </button>
+            <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="totalLogsCount">全 0 件</span>
+          </div>
+        </div>
+
+        <div id="historyList" class="space-y-4">
+          <!-- JSで動的生成 -->
+        </div>
+      </section>
+
+      <!-- ==================== タブ3: 設定・称号・機種変更バックアップ ==================== -->
+      <section id="tab-settings" class="hidden space-y-4">
+        <h2 class="text-base font-black text-cute-ink flex items-center gap-2 px-1">
+          <span>⚙️</span> 設定・称号・データ引き継ぎ
+        </h2>
+
+        <!-- 称号コレクション確認カード -->
+        <div class="bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-3xl p-4 shadow-pink-glow flex items-center justify-between">
+          <div>
+            <div class="text-sm font-black flex items-center gap-1.5">
+              <span>👑</span> 称号リスト（Lv.1〜Lv.200）
+            </div>
+            <p class="text-xs text-pink-100 mt-0.5">全18段階の自分磨き称号を確認できます</p>
+          </div>
+          <button onclick="openTitlesModal()" class="shrink-0 bg-white text-cute-vivid text-xs font-black px-3.5 py-2 rounded-full shadow-sm active:scale-95 transition">
+            一覧を見る
+          </button>
+        </div>
+
+        <!-- 機種変更・iPhone「ファイル」アプリ対応バックアップ -->
+        <div class="bg-white border-2 border-cute-rose rounded-3xl p-4 space-y-3.5 shadow-card-soft">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📱</span>
+            <h3 class="text-sm font-black text-cute-ink">機種変更用データ引き継ぎ（ファイル保存）</h3>
+          </div>
+          <p class="text-xs text-cute-ink/80 leading-relaxed">
+            iPhoneの<strong class="text-cute-vivid">「ファイル」アプリ</strong>（iCloud Driveなど）にバックアップファイル（<code class="bg-cute-softBg text-cute-magenta px-1.5 py-0.5 rounded">.json</code>）を保存し、新しいiPhoneでアップロードすればレベル・履歴・クエストをそのまま引き継げます。
+          </p>
+
+          <!-- ファイルに保存（エクスポート） -->
+          <button onclick="downloadBackupFile()" class="w-full bg-cute-baby/70 hover:bg-cute-baby active:scale-[0.98] transition text-cute-ink text-xs font-black py-3.5 rounded-2xl border-2 border-cute-rose flex items-center justify-center gap-2">
+            <span>📥</span>
+            <span>ファイルに保存（バックアップ）</span>
+          </button>
+
+          <!-- ファイルを選んで復元（インポート） -->
+          <div class="pt-1 border-t border-cute-baby">
+            <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden">
+            <button onclick="document.getElementById('backupFileInput').click()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white text-xs font-black py-3.5 rounded-2xl shadow-pink-glow flex items-center justify-center gap-2">
+              <span>📤</span>
+              <span>ファイルを選んで復元</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- iPhoneホーム画面追加ガイド -->
+        <div class="bg-white/90 border border-cute-salmon rounded-3xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2 text-cute-vivid font-black text-sm">
+            <span>🎀</span>
+            <span>iPhoneのホーム画面に追加する方法</span>
+          </div>
+          <p class="text-xs text-cute-ink/80 leading-relaxed">
+            Safariでこのページを開き、画面下の<strong class="text-cute-vivid">「共有ボタン（□に↑）」</strong>から<strong class="text-cute-vivid">「ホーム画面に追加」</strong>を選ぶと、アプリとして全画面で使えます。
+          </p>
+        </div>
+
+        <!-- データリセット -->
+        <div class="bg-white border border-rose-200 rounded-3xl p-4 space-y-2">
+          <h3 class="text-sm font-black text-cute-wine">データの初期化</h3>
+          <p class="text-xs text-neutral-500">すべてのレベルと記録履歴をリセットしてLv.1からやり直します。</p>
+          <button onclick="openResetConfirmModal()" class="w-full bg-rose-50 hover:bg-rose-100 border border-rose-300 text-cute-wine text-xs font-black py-2.5 rounded-2xl transition">
+            データを初期状態にリセット
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 下部ナビゲーションバー（4タブ構成：ホーム / ボディ / 履歴 / 設定） -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-30 shadow-lg">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-vivid transition">
+        <span class="text-xl mb-0.5">🏠</span>
+        <span class="text-[11px] font-black">ホーム</span>
+      </button>
+      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-xl mb-0.5">📊</span>
+        <span class="text-[11px] font-bold">ボディ</span>
+      </button>
+      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-xl mb-0.5">📖</span>
+        <span class="text-[11px] font-bold">履歴</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-xl mb-0.5">⚙️</span>
+        <span class="text-[11px] font-bold">設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== モーダル1: 自由記録・履歴編集モーダル ==================== -->
+  <div id="customLogModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-cute-baby pb-3">
+        <h3 id="logModalTitle" class="text-base font-black text-cute-ink">✍️ 自由入力で記録する</h3>
+        <button onclick="closeCustomLogModal()" class="w-8 h-8 rounded-full bg-cute-baby text-cute-ink flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form onsubmit="handleCustomLogSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="editLogId" value="">
+        <div>
+          <label class="block text-xs font-extrabold text-cute-magenta mb-1">日付</label>
+          <input type="date" id="customDate" required
+            class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-cute-magenta mb-1">頑張った内容</label>
+          <input type="text" id="customTitle" placeholder="例：ジムで1時間運動、自炊でヘルシーご飯" required
+            class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2.5 text-sm font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-cute-magenta mb-1">上がるステータス</label>
+            <select id="customCategory" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2.5 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+              <option value="str">💪 筋力（筋トレ・運動）</option>
+              <option value="vit">🥗 健康（食事・睡眠）</option>
+              <option value="int">📚 知力（勉強・読書）</option>
+              <option value="cha">✨ 魅力（美容・片付け）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-cute-magenta mb-1">獲得 EXP</label>
+            <input type="number" id="customExp" min="10" max="2000" step="10" value="200" required
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2.5 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-cute-magenta mb-1">メモ（任意）</label>
+          <input type="text" id="customMemo" placeholder="例：フォームを意識できた！プロテインも飲んだ"
+            class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+        </div>
+        <button type="submit" id="logModalSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-[0.98] transition">
+          経験値をゲットする 💖
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル2: クエスト追加・編集マネージャー ==================== -->
+  <div id="questManagerModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="p-4 flex items-center justify-between bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-t-3xl">
+        <h3 class="text-base font-black">⚙️ クエストの追加・編集</h3>
+        <button onclick="closeQuestManager()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-5 flex-1">
+        <!-- 新規追加・編集フォーム -->
+        <form id="questForm" onsubmit="saveQuestItem(event)" class="bg-cute-softBg border border-cute-rose rounded-3xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="questFormModeLabel" class="text-xs font-black text-cute-vivid">＋ 新しいクエストを追加</span>
+            <button type="button" id="cancelEditQuestBtn" onclick="resetQuestForm()" class="hidden text-[11px] font-bold text-cute-magenta underline">キャンセル</button>
+          </div>
+          <input type="hidden" id="editQuestId" value="">
+
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-3">
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">アイコン</label>
+              <input type="text" id="questIconInput" value="💖" maxlength="2" required
+                class="w-full bg-white border border-cute-salmon rounded-2xl px-2 py-2 text-center text-base focus:outline-none focus:border-cute-vivid">
+            </div>
+            <div class="col-span-9">
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">クエスト名（行動内容）</label>
+              <input type="text" id="questTitleInput" placeholder="例：スクワット30回、白湯を飲む" required
+                class="w-full bg-white border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">上がるステータス</label>
+              <select id="questCategoryInput" class="w-full bg-white border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+                <option value="str">💪 筋力（筋トレ・運動）</option>
+                <option value="vit">🥗 健康（食事・睡眠）</option>
+                <option value="int">📚 知力（勉強・読書）</option>
+                <option value="cha">✨ 魅力（美容・片付け）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">獲得 EXP</label>
+              <input type="number" id="questExpInput" min="10" max="2000" step="10" value="150" required
+                class="w-full bg-white border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-extrabold text-cute-ink cursor-pointer">
+            <input type="checkbox" id="questFavInput" checked class="accent-[#e51943] w-4 h-4 rounded">
+            <span>★ お気に入りタブに表示する</span>
+          </label>
+
+          <button type="submit" id="saveQuestSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-xs py-2.5 rounded-2xl shadow-pink-glow active:scale-[0.98] transition">
+            クエストを登録する
+          </button>
+        </form>
+
+        <!-- 登録済みクエスト一覧 -->
+        <div>
+          <h4 class="text-xs font-extrabold text-cute-magenta mb-2">登録済みのクエスト一覧（編集・削除）</h4>
+          <div id="editableQuestList" class="space-y-2">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル3: 称号一覧（Lv.1〜Lv.200） ==================== -->
+  <div id="titlesModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 flex items-center justify-between bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-t-3xl">
+        <div>
+          <h3 class="text-base font-black">👑 自分磨き称号リスト</h3>
+          <p class="text-[11px] font-bold text-pink-100">1,000 EXPごとにレベルアップ！全18段階</p>
+        </div>
+        <button onclick="closeTitlesModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="titlesListContainer" class="p-4 overflow-y-auto space-y-2 flex-1 bg-cute-softBg">
+        <!-- JSで動的生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル4: SNSシェア用「今日の戦績カード」生成 ==================== -->
+  <div id="shareModal" class="fixed inset-0 z-50 bg-cute-ink/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-cute-vivid w-full max-w-md rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="p-4 bg-gradient-to-r from-cute-vivid to-cute-rose text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>📸</span>
+          <h3 class="text-sm font-black">今日の戦績カード（SNSシェア用）</h3>
+        </div>
+        <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 flex flex-col items-center space-y-3.5 bg-cute-softBg">
+        <p class="text-xs text-cute-ink text-center leading-relaxed">
+          今日の頑張りをかわいいピンクカードにしました💖<br>
+          <span class="text-cute-vivid font-black">画像を長押しして「写真に保存」</span>するか、下のボタンから保存できます！
+        </p>
+
+        <!-- 生成された画像を表示するIMGタグ（iPhoneでの長押し保存に対応） -->
+        <div class="w-full max-w-[300px] rounded-3xl overflow-hidden shadow-pink-glow border-2 border-cute-rose bg-white">
+          <img id="generatedShareImage" alt="今日の戦績カード" class="w-full h-auto block">
+        </div>
+
+        <!-- 非表示の描画用Canvas -->
+        <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+        <div class="w-full grid grid-cols-1 gap-2 pt-1">
+          <button onclick="downloadShareImage()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span>⬇️</span>
+            <span>画像を保存する（ダウンロード）</span>
+          </button>
+          <button onclick="copyShareText()" class="w-full bg-white hover:bg-pink-50 text-cute-vivid font-extrabold text-xs py-2.5 rounded-2xl border border-cute-rose transition">
+            📝 投稿用テキストもコピーする
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル5: レベルアップ祝福演出 ==================== -->
+  <div id="levelUpModal" class="fixed inset-0 z-50 bg-cute-ink/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white text-cute-ink border-4 border-cute-vivid w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl glow-pink relative overflow-hidden">
+      <div class="text-5xl mb-2 animate-bounce">💖</div>
+      <div class="text-xs font-black tracking-widest text-cute-rose uppercase mb-1">CONGRATULATIONS!</div>
+      <h3 class="text-2xl font-black text-cute-vivid mb-3">LEVEL UP!</h3>
+
+      <div class="bg-cute-softBg border-2 border-cute-baby rounded-2xl py-3.5 px-4 mb-4">
+        <div class="text-xs font-bold text-cute-magenta mb-1">総合レベルが上がりました！</div>
+        <div class="text-3xl font-black text-cute-vivid">
+          Lv.<span id="modalNewLevel">2</span>
+        </div>
+        <div class="mt-2 inline-block px-3 py-1 rounded-full bg-cute-ink text-cute-baby text-xs font-extrabold">
+          👑 <span id="modalNewTitle">目覚めしチャレンジャー</span>
+        </div>
+      </div>
+
+      <button onclick="closeLevelUpModal()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-95 transition">
+        やったー！さらに磨く ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル6: リセット確認 ==================== -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-cute-rose w-full max-w-xs rounded-3xl p-5 text-center space-y-4 shadow-xl">
+      <div class="text-3xl">⚠️</div>
+      <h3 class="text-base font-black text-cute-ink">本当にリセットしますか？</h3>
+      <p class="text-xs text-neutral-600">これまでのレベルと記録履歴がすべて消去されます（登録したクエストは残ります）。</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeResetConfirmModal()" class="bg-cute-offwhite text-cute-ink text-xs font-extrabold py-2.5 rounded-2xl">キャンセル</button>
+        <button onclick="executeResetData()" class="bg-cute-wine text-white text-xs font-extrabold py-2.5 rounded-2xl">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-cute-ink border-2 border-cute-vivid text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-pink-glow opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+    通知メッセージ
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 定数・マスターデータ定義
+    // ==========================================
+    const STORAGE_KEY = 'level_up_life_pink_v2';
+    const EXP_PER_LEVEL = 1000; // レベル1上げるのに必要な経験値：1,000 EXP
+    const EXP_PER_STAT_LEVEL = 500; // 各パラメータのレベルアップ基準
+
+    // 4つのパラメータ定義（レトロいちごレッド・チェリー・ベビーピンク・グリーン調）
+    const CATEGORIES = {
+      str: { id: 'str', name: '筋力', sub: '筋トレ・運動', icon: '💪', color: '#e51943', barClass: 'from-[#e51943] to-[#f05a7e]', badgeBg: 'bg-[#fdebf1] text-[#e51943] border-[#f3a4bd]' },
+      vit: { id: 'vit', name: '健康', sub: '食事管理・睡眠', icon: '🥗', color: '#15803d', barClass: 'from-[#15803d] to-[#4ade80]', badgeBg: 'bg-emerald-50 text-[#15803d] border-emerald-300' },
+      int: { id: 'int', name: '知力', sub: '勉強・読書', icon: '📚', color: '#c91238', barClass: 'from-[#c91238] to-[#f05a7e]', badgeBg: 'bg-rose-50 text-[#c91238] border-rose-300' },
+      cha: { id: 'cha', name: '魅力', sub: '美容・片付け', icon: '✨', color: '#eab308', barClass: 'from-[#eab308] to-[#fde047]', badgeBg: 'bg-amber-50 text-[#a16207] border-amber-300' }
+    };
+
+    // Lv.1〜Lv.200までの自分磨き系称号リスト（全18種類）
+    const TITLES = [
+      { minLv: 1, title: '目覚めしチャレンジャー' },
+      { minLv: 3, title: '習慣化の卵' },
+      { minLv: 5, title: 'コツコツ継続マスター' },
+      { minLv: 8, title: '自己管理のルーキー' },
+      { minLv: 12, title: '規律ある実践者' },
+      { minLv: 16, title: '揺るぎない努力家' },
+      { minLv: 20, title: 'ストイックの体現者' },
+      { minLv: 25, title: '鉄の意志を持つ者' },
+      { minLv: 30, title: '自己研鑽の達人' },
+      { minLv: 40, title: '究極のルーティンマスター' },
+      { minLv: 50, title: '限界突破のアスリート' },
+      { minLv: 65, title: '孤高の求道者' },
+      { minLv: 80, title: '圧倒的自己統制の覇者' },
+      { minLv: 100, title: '百戦錬磨の超人' },
+      { minLv: 125, title: '覚醒せし賢者' },
+      { minLv: 150, title: '生ける伝説の体現者' },
+      { minLv: 175, title: '神域の自己管理マスター' },
+      { minLv: 200, title: '宇宙真理の究極体' }
+    ];
+
+    // 初期プリセットクエスト（★お気に入り設定済み含む）
+    const DEFAULT_QUESTS = [
+      { id: 'q1', icon: '💪', title: 'スクワット30回', category: 'str', exp: 150, favorite: true },
+      { id: 'q2', icon: '🥗', title: 'バランスの良い食事', category: 'vit', exp: 150, favorite: true },
+      { id: 'q3', icon: '📚', title: '読書・勉強30分', category: 'int', exp: 200, favorite: true },
+      { id: 'q4', icon: '✨', title: 'スキンケア・ストレッチ', category: 'cha', exp: 120, favorite: true },
+      { id: 'q5', icon: '🍵', title: '白湯を飲む・水分補給', category: 'vit', exp: 80, favorite: false },
+      { id: 'q6', icon: '🧹', title: '部屋の片付け・掃除', category: 'cha', exp: 120, favorite: false }
+    ];
+
+    // アプリの状態データ
+    let appState = {
+      quests: [],
+      logs: [],
+      bodyRecords: [] // { dateStr: 'YYYY-MM-DD', weight: number|null, fat: number|null, age: number|null }
+    };
+
+    // 検索・タブフィルタ状態（初期は「★ お気に入り」）
+    let currentQuestFilter = 'fav';
+    let currentQuestSearch = '';
+
+    // ボディ折れ線グラフ状態
+    let currentBodyMetric = 'weight'; // 'weight' | 'fat' | 'age'
+    let currentBodyRange = 7; // 7 | 30 | 0 (全期間)
+
+    // ==========================================
+    // 2. 初期化・データ永続化 (localStorage)
+    // ==========================================
+    function initApp() {
+      loadState();
+      updateHeaderDate();
+      const dateInput = document.getElementById('bodyDateInput');
+      if (dateInput) dateInput.value = getTodayStr();
+      renderAll();
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('tab-body').classList.contains('hidden')) {
+          drawBodyLineChart();
+        }
+      });
+    }
+
+    function loadState() {
+      try {
+        // 旧バージョンキーからの自動移行サポート
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('level_up_life_devil_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState.quests = Array.isArray(parsed.quests)
+            ? parsed.quests.map(q => ({ ...q, favorite: Boolean(q.favorite) }))
+            : [...DEFAULT_QUESTS];
+          appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          appState.bodyRecords = Array.isArray(parsed.bodyRecords) ? parsed.bodyRecords : [];
+          saveState();
+        } else {
+          appState.quests = [...DEFAULT_QUESTS];
+          appState.logs = [];
+          appState.bodyRecords = [];
+          saveState();
+        }
+      } catch (e) {
+        appState.quests = [...DEFAULT_QUESTS];
+        appState.logs = [];
+        appState.bodyRecords = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('データの保存に失敗しました');
+      }
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function updateHeaderDate() {
+      const now = new Date();
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const text = `${now.getMonth() + 1}月${now.getDate()}日 (${days[now.getDay()]})`;
+      document.getElementById('headerDate').textContent = text;
+    }
+
+    // ==========================================
+    // 3. レベル・経験値計算ロジック（1,000 EXPで1レベル）
+    // ==========================================
+    function calculateTotalLevelInfo(totalExp) {
+      const level = Math.floor(totalExp / EXP_PER_LEVEL) + 1;
+      const currentExp = totalExp % EXP_PER_LEVEL;
+      const progressPercent = Math.min(100, Math.round((currentExp / EXP_PER_LEVEL) * 100));
+
+      let currentTitle = TITLES[0].title;
+      for (const t of TITLES) {
+        if (level >= t.minLv) {
+          currentTitle = t.title;
+        }
+      }
+
+      return {
+        level,
+        currentExp,
+        requiredExp: EXP_PER_LEVEL,
+        progressPercent,
+        title: currentTitle
+      };
+    }
+
+    function calculateStatLevelInfo(statExp) {
+      const level = Math.floor(statExp / EXP_PER_STAT_LEVEL) + 1;
+      const currentExp = statExp % EXP_PER_STAT_LEVEL;
+      const progressPercent = Math.min(100, Math.round((currentExp / EXP_PER_STAT_LEVEL) * 100));
+      return { level, totalExp: statExp, currentExp, perLevel: EXP_PER_STAT_LEVEL, progressPercent };
+    }
+
+    function calculateStreak() {
+      if (appState.logs.length === 0) return 0;
+      const uniqueDates = [...new Set(appState.logs.map(l => l.dateStr))].sort().reverse();
+      const today = getTodayStr();
+
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterday = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
+
+      if (uniqueDates[0] !== today && uniqueDates[0] !== yesterday) {
+        return 0;
+      }
+
+      let streak = 1;
+      let currentDate = new Date(uniqueDates[0] + 'T00:00:00');
+
+      for (let i = 1; i < uniqueDates.length; i++) {
+        currentDate.setDate(currentDate.getDate() - 1);
+        const expectedStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
+        if (uniqueDates[i] === expectedStr) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // ==========================================
+    // 4. アクション（経験値獲得・★お気に入り・検索）
+    // ==========================================
+    function triggerQuest(questId, event) {
+      const quest = appState.quests.find(q => q.id === questId);
+      if (!quest) return;
+
+      if (event) {
+        spawnExpFloater(event.clientX, event.clientY, `+${quest.exp} EXP 💖`);
+      }
+
+      addExperienceLog(quest.icon || CATEGORIES[quest.category].icon, quest.title, quest.category, quest.exp, getTodayStr(), '', quest.id);
+    }
+
+    function toggleFavoriteQuest(questId, event) {
+      if (event) event.stopPropagation();
+      const quest = appState.quests.find(q => q.id === questId);
+      if (!quest) return;
+
+      quest.favorite = !quest.favorite;
+      saveState();
+      renderQuestButtons();
+      showToast(quest.favorite ? '★ お気に入りに追加しました' : 'お気に入りから解除しました');
+    }
+
+    function setQuestFilter(filterKey) {
+      currentQuestFilter = filterKey;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        if (btn.dataset.filter === filterKey) {
+          btn.className = 'filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-black border transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white border-cute-vivid shadow-xs';
+        } else {
+          btn.className = 'filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby';
+        }
+      });
+      renderQuestButtons();
+    }
+
+    function handleQuestSearch(val) {
+      currentQuestSearch = val.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (currentQuestSearch) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderQuestButtons();
+    }
+
+    function clearQuestSearch() {
+      const input = document.getElementById('questSearchInput');
+      input.value = '';
+      handleQuestSearch('');
+    }
+
+    function openCustomLogModal() {
+      openLogEditorModal(null, getTodayStr());
+    }
+
+    function openLogEditorModal(logId = null, defaultDate = null) {
+      const editIdEl = document.getElementById('editLogId');
+      const titleLabelEl = document.getElementById('logModalTitle');
+      const submitBtnEl = document.getElementById('logModalSubmitBtn');
+      const dateInput = document.getElementById('customDate');
+      const titleInput = document.getElementById('customTitle');
+      const catInput = document.getElementById('customCategory');
+      const expInput = document.getElementById('customExp');
+      const memoInput = document.getElementById('customMemo');
+
+      if (logId) {
+        const log = appState.logs.find(l => l.id === logId);
+        if (!log) return;
+        editIdEl.value = log.id;
+        titleLabelEl.textContent = '✏️ 履歴を編集・メモを追加';
+        submitBtnEl.textContent = '変更を保存する 💖';
+        dateInput.value = log.dateStr || getTodayStr();
+        titleInput.value = log.title || '';
+        catInput.value = log.category || 'str';
+        expInput.value = log.exp || 100;
+        memoInput.value = log.memo || '';
+      } else {
+        editIdEl.value = '';
+        titleLabelEl.textContent = defaultDate ? '📅 過去の記録を追加する' : '✍️ 自由入力で記録する';
+        submitBtnEl.textContent = '記録を保存する 💖';
+        dateInput.value = defaultDate || getTodayStr();
+        titleInput.value = '';
+        catInput.value = 'str';
+        expInput.value = 200;
+        memoInput.value = '';
+      }
+
+      document.getElementById('customLogModal').classList.remove('hidden');
+    }
+
+    function closeCustomLogModal() {
+      document.getElementById('customLogModal').classList.add('hidden');
+    }
+
+    function handleCustomLogSubmit(e) {
+      e.preventDefault();
+      const editLogId = document.getElementById('editLogId').value;
+      const dateStr = document.getElementById('customDate').value || getTodayStr();
+      const titleInput = document.getElementById('customTitle');
+      const catInput = document.getElementById('customCategory');
+      const expInput = document.getElementById('customExp');
+      const memoInput = document.getElementById('customMemo');
+
+      const title = titleInput.value.trim();
+      const category = catInput.value;
+      const exp = Math.max(10, parseInt(expInput.value, 10) || 100);
+      const memo = memoInput.value.trim();
+
+      if (!title) return;
+
+      if (editLogId) {
+        const idx = appState.logs.findIndex(l => l.id === editLogId);
+        if (idx !== -1) {
+          const prevLog = appState.logs[idx];
+          const categoryChanged = prevLog.category !== category;
+          appState.logs[idx] = {
+            ...prevLog,
+            dateStr,
+            title,
+            category,
+            icon: categoryChanged ? CATEGORIES[category].icon : (prevLog.icon || CATEGORIES[category].icon),
+            exp,
+            memo
+          };
+          saveState();
+          renderAll();
+          closeCustomLogModal();
+          showToast('履歴を更新しました 💖');
+        }
+      } else {
+        addExperienceLog(CATEGORIES[category].icon, title, category, exp, dateStr, memo);
+        titleInput.value = '';
+        memoInput.value = '';
+        closeCustomLogModal();
+        showToast(`「${title}」を記録！ +${exp} EXP 💖`);
+      }
+    }
+
+    function addExperienceLog(icon, title, category, exp, dateStr = null, memo = '', questId = null) {
+      const prevTotalExp = appState.logs.reduce((sum, item) => sum + item.exp, 0);
+      const prevLevel = calculateTotalLevelInfo(prevTotalExp).level;
+
+      const targetDate = dateStr || getTodayStr();
+      const ts = targetDate === getTodayStr()
+        ? Date.now()
+        : new Date(targetDate + 'T12:00:00').getTime();
+
+      const sameDateLogs = appState.logs.filter(l => l.dateStr === targetDate);
+      const minOrder = sameDateLogs.reduce((min, l) => typeof l.order === 'number' ? Math.min(min, l.order) : min, 0);
+
+      const newLog = {
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        questId: questId || null,
+        dateStr: targetDate,
+        timestamp: ts,
+        order: sameDateLogs.length > 0 ? minOrder - 1 : 0,
+        icon: icon || CATEGORIES[category].icon,
+        title,
+        category,
+        exp: Number(exp),
+        memo: memo || ''
+      };
+
+      appState.logs.unshift(newLog);
+      saveState();
+      renderAll();
+
+      const newTotalExp = prevTotalExp + newLog.exp;
+      const newLevelInfo = calculateTotalLevelInfo(newTotalExp);
+      if (newLevelInfo.level > prevLevel) {
+        showLevelUpModal(newLevelInfo.level, newLevelInfo.title);
+      }
+    }
+
+    function getSortedLogsForDate(dateStr) {
+      return appState.logs
+        .filter(l => l.dateStr === dateStr)
+        .sort((a, b) => {
+          const hasOrderA = typeof a.order === 'number';
+          const hasOrderB = typeof b.order === 'number';
+          if (hasOrderA && hasOrderB && a.order !== b.order) {
+            return a.order - b.order;
+          }
+          return b.timestamp - a.timestamp;
+        });
+    }
+
+    function moveLogOrder(logId, direction) {
+      const targetLog = appState.logs.find(l => l.id === logId);
+      if (!targetLog) return;
+
+      const dayLogs = getSortedLogsForDate(targetLog.dateStr);
+      const currentIndex = dayLogs.findIndex(l => l.id === logId);
+      const targetIndex = currentIndex + direction;
+
+      if (currentIndex === -1 || targetIndex < 0 || targetIndex >= dayLogs.length) return;
+
+      // 現在の表示順を確定させてから隣接要素と入れ替え
+      dayLogs.forEach((item, idx) => {
+        item.order = idx;
+      });
+      const tempOrder = dayLogs[currentIndex].order;
+      dayLogs[currentIndex].order = dayLogs[targetIndex].order;
+      dayLogs[targetIndex].order = tempOrder;
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteLog(logId) {
+      appState.logs = appState.logs.filter(l => l.id !== logId);
+      saveState();
+      renderAll();
+      showToast('記録を取り消しました');
+    }
+
+    function spawnExpFloater(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'exp-floater text-xs';
+      el.style.left = `${Math.min(window.innerWidth - 135, Math.max(20, x - 45))}px`;
+      el.style.top = `${Math.max(50, y - 24)}px`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    // ==========================================
+    // 5. UIレンダリング
+    // ==========================================
+    function renderAll() {
+      renderDashboard();
+      renderQuestButtons();
+      renderTodayMiniLogs();
+      renderHistory();
+      renderBodySection();
+    }
+
+    function renderDashboard() {
+      const totalExp = appState.logs.reduce((sum, l) => sum + l.exp, 0);
+      const levelInfo = calculateTotalLevelInfo(totalExp);
+
+      const todayStr = getTodayStr();
+      const todayLogs = appState.logs.filter(l => l.dateStr === todayStr);
+      const todayExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
+
+      document.getElementById('totalLevel').textContent = levelInfo.level;
+      document.getElementById('userTitle').textContent = levelInfo.title;
+      document.getElementById('todayTotalExp').textContent = todayExp.toLocaleString();
+      document.getElementById('currentLevelExp').textContent = levelInfo.currentExp.toLocaleString();
+      document.getElementById('nextLevelExp').textContent = levelInfo.requiredExp.toLocaleString();
+      document.getElementById('totalExpBar').style.width = `${levelInfo.progressPercent}%`;
+      document.getElementById('streakCount').textContent = `${calculateStreak()}日連続`;
+
+      const statTotals = { str: 0, vit: 0, int: 0, cha: 0 };
+      appState.logs.forEach(l => {
+        if (statTotals[l.category] !== undefined) {
+          statTotals[l.category] += l.exp;
+        }
+      });
+
+      const container = document.getElementById('statBarsContainer');
+      container.innerHTML = '';
+      const statLevelsForRadar = {};
+
+      Object.keys(CATEGORIES).forEach(key => {
+        const cat = CATEGORIES[key];
+        const info = calculateStatLevelInfo(statTotals[key]);
+        statLevelsForRadar[key] = info.level;
+
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-0.5">
+            <span class="font-extrabold text-cute-ink flex items-center gap-1">
+              <span>${cat.icon}</span>
+              <span>${cat.name}</span>
+            </span>
+            <span class="font-black text-cute-vivid">Lv.${info.level} <span class="text-[10px] text-cute-magenta font-bold">(${info.totalExp})</span></span>
+          </div>
+          <div class="w-full h-2 bg-cute-baby/50 rounded-full overflow-hidden border border-cute-baby">
+            <div class="h-full rounded-full bg-gradient-to-r ${cat.barClass} bar-transition" style="width: ${info.progressPercent}%"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      drawRadarChart(statLevelsForRadar);
+    }
+
+    // レトロいちごミルク・レーダーチャート描画
+    function drawRadarChart(statLevels) {
+      const canvas = document.getElementById('radarChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = 45;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const maxVal = Math.max(5, ...Object.values(statLevels));
+      const axes = ['str', 'vit', 'int', 'cha'];
+      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+      // グリッド線（ベビーピンク〜ローズ）
+      ctx.strokeStyle = 'rgba(229, 25, 67, 0.25)';
+      ctx.lineWidth = 1.2;
+
+      [0.33, 0.66, 1].forEach(ratio => {
+        ctx.beginPath();
+        angles.forEach((ang, idx) => {
+          const r = maxR * ratio;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      angles.forEach(ang => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+        ctx.stroke();
+      });
+
+      // データ多角形（いちごチェリーレッド塗り）
+      ctx.beginPath();
+      axes.forEach((key, idx) => {
+        const val = statLevels[key] || 1;
+        const ratio = Math.min(1, val / maxVal);
+        const r = Math.max(9, maxR * ratio);
+        const x = cx + Math.cos(angles[idx]) * r;
+        const y = cy + Math.sin(angles[idx]) * r;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(229, 25, 67, 0.24)';
+      ctx.fill();
+      ctx.strokeStyle = '#e51943';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 頂点ドット＆濃ココアブラウン文字ラベル
+      ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      axes.forEach((key, idx) => {
+        const val = statLevels[key] || 1;
+        const ratio = Math.min(1, val / maxVal);
+        const r = Math.max(9, maxR * ratio);
+        const x = cx + Math.cos(angles[idx]) * r;
+        const y = cy + Math.sin(angles[idx]) * r;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#e51943';
+        ctx.fill();
+
+        const lx = cx + Math.cos(angles[idx]) * (maxR + 15);
+        const ly = cy + Math.sin(angles[idx]) * (maxR + 14);
+        ctx.fillStyle = '#261114';
+        ctx.fillText(CATEGORIES[key].name, lx, ly);
+      });
+    }
+
+    // ワンタップクエストボタン描画（検索＆お気に入り絞り込み対応）
+    function renderQuestButtons() {
+      const grid = document.getElementById('questGrid');
+      grid.innerHTML = '';
+
+      const filteredQuests = appState.quests.filter(q => {
+        const matchesSearch = !currentQuestSearch || q.title.toLowerCase().includes(currentQuestSearch);
+        if (!matchesSearch) return false;
+
+        if (currentQuestSearch) return true;
+        if (currentQuestFilter === 'fav') return Boolean(q.favorite);
+        if (currentQuestFilter === 'all') return true;
+        return q.category === currentQuestFilter;
+      });
+
+      if (filteredQuests.length === 0) {
+        const emptyMsg = currentQuestSearch
+          ? `「${escapeHtml(currentQuestSearch)}」に一致するクエストが見つかりません`
+          : currentQuestFilter === 'fav'
+            ? '★ お気に入り登録されたクエストがありません。<br>「すべて」タブから右上の「☆」をタップして登録しよう！'
+            : 'このカテゴリのクエストがありません。「⚙️ 追加・編集」から登録してね！';
+
+        grid.innerHTML = `
+          <div class="col-span-2 text-center py-6 px-3 bg-white border-2 border-dashed border-cute-salmon rounded-3xl text-xs font-bold text-cute-magenta leading-relaxed">
+            ${emptyMsg}
+          </div>
+        `;
+        return;
+      }
+
+      const todayStr = getTodayStr();
+      const todayLogs = appState.logs.filter(l => l.dateStr === todayStr);
+
+      filteredQuests.forEach(q => {
+        const cat = CATEGORIES[q.category] || CATEGORIES.str;
+        const doneCount = todayLogs.filter(l => (l.questId && l.questId === q.id) || (l.title === q.title && l.category === q.category)).length;
+
+        const card = document.createElement('div');
+        card.onclick = (e) => triggerQuest(q.id, e);
+        card.className = 'cursor-pointer select-none bg-white hover:bg-pink-50/80 active:scale-95 transition-all border-2 border-cute-baby hover:border-cute-vivid rounded-3xl p-3 flex flex-col justify-between text-left shadow-card-soft relative overflow-hidden group';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between w-full mb-2">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-cute-baby to-pink-100 border border-cute-salmon/50 text-cute-ink flex items-center justify-center text-lg group-hover:scale-110 transition">
+              ${escapeHtml(q.icon || cat.icon)}
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-black text-white bg-gradient-to-r from-cute-vivid to-cute-rose px-2 py-0.5 rounded-full shadow-2xs">
+                +${q.exp}
+              </span>
+              <button type="button" onclick="toggleFavoriteQuest('${q.id}', event)" title="お気に入り切り替え"
+                class="w-7 h-7 rounded-full flex items-center justify-center text-sm transition ${
+                  q.favorite
+                    ? 'bg-cute-baby text-cute-vivid shadow-2xs'
+                    : 'bg-cute-offwhite text-neutral-400 hover:text-cute-vivid'
+                }">
+                ${q.favorite ? '★' : '☆'}
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-black text-cute-ink line-clamp-2 leading-snug mb-1.5">
+              ${escapeHtml(q.title)}
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${cat.badgeBg}">
+                ${cat.name}
+              </span>
+              ${doneCount > 0 ? `<span class="text-[10px] font-black text-cute-vivid">✓ ${doneCount}回</span>` : ''}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ホーム下部の「今日の積み上げログ」描画
+    function renderTodayMiniLogs() {
+      const container = document.getElementById('todayMiniLogs');
+      const todayStr = getTodayStr();
+      const todayLogs = getSortedLogsForDate(todayStr);
+
+      document.getElementById('todayLogCountLabel').textContent = `${todayLogs.length}件達成`;
+
+      if (todayLogs.length === 0) {
+        container.innerHTML = `<div class="text-center py-3 text-xs text-cute-magenta/80">上のクエストをタップして今日の自分磨きを記録しよう💖</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      todayLogs.forEach(log => {
+        const cat = CATEGORIES[log.category] || CATEGORIES.str;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-1.5 text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 pr-2">
+            <span>${escapeHtml(log.icon || cat.icon)}</span>
+            <span class="font-bold text-cute-ink truncate">${escapeHtml(log.title)}</span>
+          </div>
+          <span class="font-black text-cute-vivid shrink-0">+${log.exp} EXP</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // 履歴タイムライン描画
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      document.getElementById('totalLogsCount').textContent = `全 ${appState.logs.length} 件`;
+
+      if (appState.logs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-white border-2 border-cute-baby rounded-3xl text-xs font-bold text-cute-magenta shadow-card-soft">
+            まだ記録がありません💖<br>ホームからクエストをタップして記録を始めましょう！
+          </div>
+        `;
+        return;
+      }
+
+      const uniqueDates = [...new Set(appState.logs.map(l => l.dateStr))].sort().reverse();
+
+      container.innerHTML = '';
+      const todayStr = getTodayStr();
+
+      uniqueDates.forEach(dateStr => {
+        const dayLogs = getSortedLogsForDate(dateStr);
+        const dayTotalExp = dayLogs.reduce((sum, l) => sum + l.exp, 0);
+        const label = dateStr === todayStr ? `今日 (${dateStr})` : dateStr;
+
+        const section = document.createElement('div');
+        section.className = 'bg-white border-2 border-cute-baby rounded-3xl p-4 space-y-2.5 shadow-card-soft';
+
+        let itemsHtml = '';
+        dayLogs.forEach((log, idx) => {
+          const cat = CATEGORIES[log.category] || CATEGORIES.str;
+          const timeObj = new Date(log.timestamp);
+          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const isFirst = idx === 0;
+          const isLast = idx === dayLogs.length - 1;
+          const memoHtml = log.memo
+            ? `<div class="mt-1 text-[11px] font-bold text-cute-ink/80 bg-cute-softBg border border-cute-baby rounded-xl px-2.5 py-1">📝 ${escapeHtml(log.memo)}</div>`
+            : '';
+
+          itemsHtml += `
+            <div class="py-2.5 border-t border-pink-100 first:border-t-0 first:pt-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2 min-w-0 pr-1">
+                  ${dayLogs.length > 1 ? `
+                    <div class="flex flex-col gap-0.5 shrink-0">
+                      <button type="button" onclick="moveLogOrder('${log.id}', -1)" ${isFirst ? 'disabled' : ''}
+                        class="w-5 h-4 rounded bg-cute-softBg border border-cute-baby text-[9px] font-black flex items-center justify-center ${isFirst ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
+                        ↑
+                      </button>
+                      <button type="button" onclick="moveLogOrder('${log.id}', 1)" ${isLast ? 'disabled' : ''}
+                        class="w-5 h-4 rounded bg-cute-softBg border border-cute-baby text-[9px] font-black flex items-center justify-center ${isLast ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
+                        ↓
+                      </button>
+                    </div>
+                  ` : ''}
+                  <span class="text-base shrink-0">${escapeHtml(log.icon || cat.icon)}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-cute-ink truncate">${escapeHtml(log.title)}</div>
+                    <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ ${cat.name}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-xs font-black text-cute-vivid mr-0.5">+${log.exp}</span>
+                  <button onclick="openLogEditorModal('${log.id}')" class="text-[10px] font-extrabold text-white bg-cute-vivid px-2 py-0.5 rounded-full">
+                    編集・メモ
+                  </button>
+                  <button onclick="deleteLog('${log.id}')" class="text-[10px] font-bold text-cute-magenta hover:text-cute-wine px-2 py-0.5 rounded-full bg-cute-softBg">
+                    取消
+                  </button>
+                </div>
+              </div>
+              ${memoHtml}
+            </div>
+          `;
+        });
+
+        section.innerHTML = `
+          <div class="flex items-center justify-between pb-2 border-b border-cute-baby">
+            <span class="text-xs font-black text-cute-ink">📅 ${label}</span>
+            <span class="text-xs font-black text-white bg-gradient-to-r from-cute-vivid to-cute-rose px-2.5 py-0.5 rounded-full">合計 +${dayTotalExp.toLocaleString()} EXP</span>
+          </div>
+          <div>${itemsHtml}</div>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    // ==========================================
+    // 6. クエスト追加・編集・削除マネージャー
+    // ==========================================
+    function openQuestManager() {
+      resetQuestForm();
+      renderEditableQuestList();
+      document.getElementById('questManagerModal').classList.remove('hidden');
+    }
+
+    function closeQuestManager() {
+      document.getElementById('questManagerModal').classList.add('hidden');
+      renderQuestButtons();
+    }
+
+    function resetQuestForm() {
+      document.getElementById('editQuestId').value = '';
+      document.getElementById('questIconInput').value = '💖';
+      document.getElementById('questTitleInput').value = '';
+      document.getElementById('questCategoryInput').value = 'str';
+      document.getElementById('questExpInput').value = '150';
+      document.getElementById('questFavInput').checked = true;
+      document.getElementById('questFormModeLabel').textContent = '＋ 新しいクエストを追加';
+      document.getElementById('saveQuestSubmitBtn').textContent = 'クエストを登録する';
+      document.getElementById('cancelEditQuestBtn').classList.add('hidden');
+    }
+
+    function startEditQuest(questId) {
+      const q = appState.quests.find(item => item.id === questId);
+      if (!q) return;
+
+      document.getElementById('editQuestId').value = q.id;
+      document.getElementById('questIconInput').value = q.icon || CATEGORIES[q.category].icon;
+      document.getElementById('questTitleInput').value = q.title;
+      document.getElementById('questCategoryInput').value = q.category;
+      document.getElementById('questExpInput').value = q.exp;
+      document.getElementById('questFavInput').checked = Boolean(q.favorite);
+      document.getElementById('questFormModeLabel').textContent = '✏️ クエストを編集中';
+      document.getElementById('saveQuestSubmitBtn').textContent = '変更を保存する';
+      document.getElementById('cancelEditQuestBtn').classList.remove('hidden');
+    }
+
+    function saveQuestItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editQuestId').value;
+      const icon = document.getElementById('questIconInput').value.trim() || '💖';
+      const title = document.getElementById('questTitleInput').value.trim();
+      const category = document.getElementById('questCategoryInput').value;
+      const exp = Math.max(10, Math.min(2000, parseInt(document.getElementById('questExpInput').value, 10) || 150));
+      const favorite = document.getElementById('questFavInput').checked;
+
+      if (!title) return;
+
+      if (editId) {
+        const idx = appState.quests.findIndex(q => q.id === editId);
+        if (idx !== -1) {
+          const oldQuest = appState.quests[idx];
+          appState.quests[idx] = { ...oldQuest, icon, title, category, exp, favorite };
+          // 過去の履歴もさかのぼって名前・カテゴリ・アイコン・獲得EXPを一括更新
+          let updatedLogsCount = 0;
+          appState.logs = appState.logs.map(log => {
+            const isMatchedById = log.questId && log.questId === editId;
+            const isMatchedLegacy = !log.questId && log.title === oldQuest.title && log.category === oldQuest.category;
+            if (isMatchedById || isMatchedLegacy) {
+              updatedLogsCount++;
+              return {
+                ...log,
+                questId: editId,
+                title,
+                category,
+                icon,
+                exp
+              };
+            }
+            return log;
+          });
+
+          showToast(updatedLogsCount > 0
+            ? `クエストと過去履歴(${updatedLogsCount}件)を更新しました 💖`
+            : 'クエストを更新しました 💖');
+        }
+      } else {
+        appState.quests.push({
+          id: 'q_' + Date.now(),
+          icon,
+          title,
+          category,
+          exp,
+          favorite
+        });
+        showToast('新しいクエストを追加しました 🌸');
+      }
+
+      saveState();
+      resetQuestForm();
+      renderEditableQuestList();
+      renderAll();
+    }
+
+    function deleteQuestItem(questId) {
+      appState.quests = appState.quests.filter(q => q.id !== questId);
+      saveState();
+      renderEditableQuestList();
+      renderQuestButtons();
+      showToast('クエストを削除しました');
+    }
+
+    function renderEditableQuestList() {
+      const list = document.getElementById('editableQuestList');
+      list.innerHTML = '';
+
+      appState.quests.forEach(q => {
+        const cat = CATEGORIES[q.category] || CATEGORIES.str;
+        const row = document.createElement('div');
+        row.className = 'bg-cute-softBg border border-cute-baby rounded-2xl p-2.5 flex items-center justify-between gap-2';
+
+        row.innerHTML = `
+          <div onclick="startEditQuest('${q.id}')" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+            <span class="text-base shrink-0">${escapeHtml(q.icon || cat.icon)}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-cute-ink truncate">
+                ${q.favorite ? '<span class="text-cute-vivid">★</span> ' : ''}${escapeHtml(q.title)}
+              </div>
+              <div class="text-[10px] font-bold text-cute-magenta">${cat.name} ・ +${q.exp} EXP</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="startEditQuest('${q.id}')" class="px-2.5 h-6 rounded-lg bg-cute-vivid text-white text-[10px] font-extrabold">編集</button>
+            <button type="button" onclick="deleteQuestItem('${q.id}')" class="px-2.5 h-6 rounded-lg bg-white border border-rose-200 text-cute-wine text-[10px] font-extrabold">削除</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // ==========================================
+    // 7. 称号一覧モーダル（Lv.1〜Lv.200）
+    // ==========================================
+    function openTitlesModal() {
+      const totalExp = appState.logs.reduce((sum, l) => sum + l.exp, 0);
+      const currentLv = calculateTotalLevelInfo(totalExp).level;
+      const container = document.getElementById('titlesListContainer');
+      container.innerHTML = '';
+
+      TITLES.forEach((t, idx) => {
+        const isUnlocked = currentLv >= t.minLv;
+        const nextTitle = TITLES[idx + 1];
+        const isCurrent = isUnlocked && (!nextTitle || currentLv < nextTitle.minLv);
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border-2 flex items-center justify-between ${
+          isCurrent
+            ? 'bg-gradient-to-r from-cute-vivid to-cute-rose text-white border-cute-vivid shadow-pink-glow'
+            : isUnlocked
+              ? 'bg-white text-cute-ink border-cute-salmon'
+              : 'bg-white/60 text-neutral-400 border-cute-baby'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-base font-black ${
+              isCurrent
+                ? 'bg-white text-cute-vivid'
+                : isUnlocked
+                  ? 'bg-cute-baby text-cute-ink'
+                  : 'bg-pink-50 text-pink-200'
+            }">
+              ${isUnlocked ? '👑' : '🔒'}
+            </div>
+            <div>
+              <div class="text-xs font-black">
+                ${t.title}
+              </div>
+              <div class="text-[10px] font-bold ${isCurrent ? 'text-pink-100' : 'text-cute-magenta'}">
+                解放条件：Lv.${t.minLv} 以上
+              </div>
+            </div>
+          </div>
+          ${
+            isCurrent
+              ? '<span class="text-[10px] font-black bg-white text-cute-vivid px-2.5 py-1 rounded-full">現在の称号</span>'
+              : isUnlocked
+                ? '<span class="text-[10px] font-extrabold text-cute-vivid">解放済み</span>'
+                : '<span class="text-[10px] font-bold text-neutral-400">未解放</span>'
+          }
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('titlesModal').classList.remove('hidden');
+    }
+
+    function closeTitlesModal() {
+      document.getElementById('titlesModal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 8. SNSシェア用「今日の戦績カード」ピンク主役画像生成
+    // ==========================================
+    function openShareModal() {
+      generateShareCardImage();
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    function generateShareCardImage() {
+      const canvas = document.getElementById('shareCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1350;
+
+      const totalExp = appState.logs.reduce((sum, l) => sum + l.exp, 0);
+      const levelInfo = calculateTotalLevelInfo(totalExp);
+      const streak = calculateStreak();
+
+      const todayStr = getTodayStr();
+      const todayLogs = getSortedLogsForDate(todayStr);
+      const todayTotalExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
+
+      const todayByCat = { str: 0, vit: 0, int: 0, cha: 0 };
+      todayLogs.forEach(l => {
+        if (todayByCat[l.category] !== undefined) todayByCat[l.category] += l.exp;
+      });
+
+      // ふんわりベビーピンク〜ライトピンクグラデーション背景
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#fff2f8');
+      bgGrad.addColorStop(0.5, '#ffd1f0');
+      // レトロいちごミルク背景
+      ctx.fillStyle = '#f9c6d7';
+      ctx.fillRect(0, 0, W, H);
+
+      // 背景ホワイト＆チェリードット装飾
+      for (let x = 60; x < W; x += 70) {
+        for (let y = 60; y < H; y += 70) {
+          ctx.beginPath();
+          ctx.arc(x, y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.fill();
+        }
+      }
+
+      // メインの白いカード台紙（濃ココアブラウンのレトロ縁取り）
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, 48, 48, W - 96, H - 96, 52, true, false);
+      ctx.strokeStyle = '#261114';
+      ctx.lineWidth = 8;
+      roundRect(ctx, 48, 48, W - 96, H - 96, 52, false, true);
+
+      // ヘッダーリボン風タイトル
+      ctx.fillStyle = '#e51943';
+      ctx.font = '900 36px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🍓 LEVEL UP LIFE', 95, 130);
+
+      ctx.fillStyle = '#261114';
+      ctx.font = 'bold 30px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(todayStr.replace(/-/g, '/'), W - 95, 130);
+
+      // メイン見出し
+      ctx.fillStyle = '#261114';
+      ctx.font = '900 50px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('今日の自分磨きリザルト 🌼', 95, 205);
+
+      // メインステータスボックス（いちごチェリーレッド×濃ココア縁取り）
+      ctx.fillStyle = '#e51943';
+      roundRect(ctx, 90, 240, W - 180, 250, 36, true, false);
+      ctx.strokeStyle = '#261114';
+      ctx.lineWidth = 5;
+      roundRect(ctx, 90, 240, W - 180, 250, 36, false, true);
+
+      // 称号バッジ（ベビーピンクピル）
+      ctx.fillStyle = '#f9c6d7';
+      roundRect(ctx, 125, 268, 460, 48, 24, true, false);
+      ctx.fillStyle = '#261114';
+      ctx.font = '900 26px "Zen Maru Gothic", sans-serif';
+      ctx.fillText(`🍓 ${levelInfo.title}`, 145, 301);
+
+      // 総合レベル
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 84px "Zen Maru Gothic", sans-serif';
+      ctx.fillText(`Lv.${levelInfo.level}`, 128, 405);
+
+      // 連続達成日数
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 28px "Zen Maru Gothic", sans-serif';
+      ctx.fillText(`🌼 ${streak}日連続達成中！`, 130, 456);
+
+      // 右側：本日獲得EXP
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#f9c6d7';
+      ctx.font = 'bold 26px "Zen Maru Gothic", sans-serif';
+      ctx.fillText('TODAY GAINED', W - 128, 308);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 84px "Zen Maru Gothic", sans-serif';
+      ctx.fillText(`+${todayTotalExp}`, W - 128, 405);
+
+      ctx.fillStyle = '#fdebf1';
+      ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
+      ctx.fillText('EXP GET!', W - 128, 455);
+
+      // 4パラメータ上昇内訳（2x2グリッド）
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#261114';
+      ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
+      ctx.fillText('🍓 上がったステータス', 95, 555);
+
+      const catKeys = ['str', 'vit', 'int', 'cha'];
+      const cardW = (W - 180 - 26) / 2;
+      const cardH = 135;
+
+      catKeys.forEach((key, i) => {
+        const cat = CATEGORIES[key];
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const bx = 90 + col * (cardW + 26);
+        const by = 580 + row * (cardH + 22);
+
+        ctx.fillStyle = todayByCat[key] > 0 ? '#fdebf1' : '#f9f9f9';
+        roundRect(ctx, bx, by, cardW, cardH, 28, true, false);
+        ctx.strokeStyle = todayByCat[key] > 0 ? '#e51943' : '#f3a4bd';
+        ctx.lineWidth = todayByCat[key] > 0 ? 4 : 2;
+        roundRect(ctx, bx, by, cardW, cardH, 28, false, true);
+
+        ctx.fillStyle = '#261114';
+        ctx.font = '900 32px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(`${cat.icon} ${cat.name}`, bx + 28, by + 55);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = todayByCat[key] > 0 ? '#e51943' : '#f3a4bd';
+        ctx.font = '900 44px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(`+${todayByCat[key]}`, bx + cardW - 28, by + 95);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#c91238';
+        ctx.font = 'bold 22px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(cat.sub, bx + 28, by + 98);
+      });
+
+      // 今日達成したクエスト一覧
+      ctx.fillStyle = '#261114';
+      ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
+      ctx.fillText('🌸 今日の積み上げログ', 95, 935);
+
+      ctx.fillStyle = '#fdebf1';
+      roundRect(ctx, 90, 960, W - 180, 250, 28, true, false);
+      ctx.strokeStyle = '#261114';
+      ctx.lineWidth = 4;
+      roundRect(ctx, 90, 960, W - 180, 250, 28, false, true);
+
+      if (todayLogs.length === 0) {
+        ctx.fillStyle = '#e51943';
+        ctx.font = 'bold 28px "Zen Maru Gothic", sans-serif';
+        ctx.fillText('本日の記録はまだありません🍓', 128, 1045);
+      } else {
+        const displayLogs = todayLogs.slice(0, 4);
+        displayLogs.forEach((log, idx) => {
+          const cat = CATEGORIES[log.category] || CATEGORIES.str;
+          const ly = 1018 + idx * 52;
+
+          ctx.fillStyle = '#261114';
+          ctx.font = 'bold 27px "Zen Maru Gothic", sans-serif';
+          const shortTitle = log.title.length > 18 ? log.title.slice(0, 18) + '…' : log.title;
+          ctx.fillText(`${log.icon || cat.icon} ${shortTitle}`, 122, ly);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#e51943';
+          ctx.font = '900 27px "Zen Maru Gothic", sans-serif';
+          ctx.fillText(`+${log.exp} EXP`, W - 122, ly);
+          ctx.textAlign = 'left';
+        });
+
+        if (todayLogs.length > 4) {
+          ctx.fillStyle = '#c91238';
+          ctx.font = 'bold 22px "Zen Maru Gothic", sans-serif';
+          ctx.fillText(`...ほか ${todayLogs.length - 4} 件のクエストを達成！`, 122, 1196);
+        }
+      }
+
+      // フッターハッシュタグ
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e51943';
+      ctx.font = 'bold 25px "Zen Maru Gothic", sans-serif';
+      ctx.fillText('#自分磨きRPG  #今日の積み上げ  #LevelUpLife', W / 2, 1265);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('generatedShareImage').src = dataUrl;
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function downloadShareImage() {
+      const img = document.getElementById('generatedShareImage');
+      if (!img.src) return;
+      const link = document.createElement('a');
+      link.download = `levelup-life-${getTodayStr()}.png`;
+      link.href = img.src;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('画像を保存しました！（iPhoneは長押しでも保存できます）');
+    }
+
+    function copyShareText() {
+      const totalExp = appState.logs.reduce((sum, l) => sum + l.exp, 0);
+      const levelInfo = calculateTotalLevelInfo(totalExp);
+      const todayLogs = appState.logs.filter(l => l.dateStr === getTodayStr());
+      const todayExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
+
+      const text = `💖 今日の自分磨きリザルト\n現在 Lv.${levelInfo.level}（${levelInfo.title}）\n本日獲得: +${todayExp} EXP（${todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('投稿用テキストをコピーしました💖');
+    }
+
+    // ==========================================
+    // 9. 機種変更用ファイル保存・復元機能
+    // ==========================================
+    function downloadBackupFile() {
+      try {
+        const exportPayload = {
+          app: 'LEVEL UP LIFE',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          data: appState
+        };
+        const jsonStr = JSON.stringify(exportPayload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `levelup_backup_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('バックアップファイルを書き出しました📥');
+      } catch (e) {
+        showToast('バックアップの作成に失敗しました');
+      }
+    }
+
+    function handleBackupFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedData = parsed.data ? parsed.data : parsed;
+
+          if (!Array.isArray(importedData.quests) || !Array.isArray(importedData.logs)) {
+            throw new Error('不正なファイル形式');
+          }
+
+          appState = {
+            quests: importedData.quests.map(q => ({ ...q, favorite: Boolean(q.favorite) })),
+            logs: importedData.logs,
+            bodyRecords: Array.isArray(importedData.bodyRecords) ? importedData.bodyRecords : []
+          };
+          saveState();
+          renderAll();
+          showToast('バックアップからデータを復元しました💖');
+          switchTab('home');
+        } catch (err) {
+          showToast('正しいバックアップファイル（.json）を選択してください');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // 10. ボディ記録＆折れ線グラフ機能
+    // ==========================================
+    function startEditBodyRecord(dateStr) {
+      const rec = appState.bodyRecords.find(r => r.dateStr === dateStr);
+      if (!rec) return;
+
+      document.getElementById('editingBodyOriginalDate').value = rec.dateStr;
+      document.getElementById('bodyDateInput').value = rec.dateStr;
+      document.getElementById('bodyWeightInput').value = rec.weight !== null && rec.weight !== undefined ? rec.weight : '';
+      document.getElementById('bodyFatInput').value = rec.fat !== null && rec.fat !== undefined ? rec.fat : '';
+      document.getElementById('bodyAgeInput').value = rec.age !== null && rec.age !== undefined ? rec.age : '';
+
+      document.getElementById('bodyFormModeLabel').innerHTML = `<span>✏️</span> ${rec.dateStr.replace(/-/g, '/')} の記録を編集中`;
+      document.getElementById('bodySubmitBtn').textContent = '変更を保存する 💖';
+      document.getElementById('cancelEditBodyBtn').classList.remove('hidden');
+
+      const formEl = document.getElementById('bodyRecordForm');
+      if (formEl) {
+        formEl.classList.remove('border-cute-baby');
+        formEl.classList.add('border-cute-vivid');
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function resetBodyForm() {
+      document.getElementById('editingBodyOriginalDate').value = '';
+      document.getElementById('bodyDateInput').value = getTodayStr();
+      document.getElementById('bodyWeightInput').value = '';
+      document.getElementById('bodyFatInput').value = '';
+      document.getElementById('bodyAgeInput').value = '';
+
+      document.getElementById('bodyFormModeLabel').innerHTML = `<span>✍️</span> 今日の数値を記録する`;
+      document.getElementById('bodySubmitBtn').textContent = '記録を保存する 💖';
+      document.getElementById('cancelEditBodyBtn').classList.add('hidden');
+
+      const formEl = document.getElementById('bodyRecordForm');
+      if (formEl) {
+        formEl.classList.remove('border-cute-vivid');
+        formEl.classList.add('border-cute-baby');
+      }
+    }
+
+    function handleBodySubmit(e) {
+      e.preventDefault();
+      const originalDate = document.getElementById('editingBodyOriginalDate').value;
+      const dateStr = document.getElementById('bodyDateInput').value || getTodayStr();
+      const weightRaw = document.getElementById('bodyWeightInput').value;
+      const fatRaw = document.getElementById('bodyFatInput').value;
+      const ageRaw = document.getElementById('bodyAgeInput').value;
+
+      const weight = weightRaw !== '' ? parseFloat(weightRaw) : null;
+      const fat = fatRaw !== '' ? parseFloat(fatRaw) : null;
+      const age = ageRaw !== '' ? parseInt(ageRaw, 10) : null;
+
+      if (weight === null && fat === null && age === null) {
+        showToast('体重・体脂肪率・体年齢のいずれかを入力してください');
+        return;
+      }
+
+      // 編集モードで日付が変更された場合、元の旧日付レコードを削除
+      if (originalDate && originalDate !== dateStr) {
+        appState.bodyRecords = appState.bodyRecords.filter(r => r.dateStr !== originalDate);
+      }
+
+      const existingIdx = appState.bodyRecords.findIndex(r => r.dateStr === dateStr);
+      if (existingIdx !== -1) {
+        if (originalDate) {
+          // 編集保存時は空欄にした項目もそのまま反映
+          appState.bodyRecords[existingIdx] = { dateStr, weight, fat, age };
+        } else {
+          // 新規追記時は既存値がある項目を保持しつつ上書き
+          const prev = appState.bodyRecords[existingIdx];
+          appState.bodyRecords[existingIdx] = {
+            dateStr,
+            weight: weight !== null ? weight : prev.weight,
+            fat: fat !== null ? fat : prev.fat,
+            age: age !== null ? age : prev.age
+          };
+        }
+      } else {
+        appState.bodyRecords.push({ dateStr, weight, fat, age });
+      }
+
+      appState.bodyRecords.sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+      saveState();
+
+      const wasEditing = Boolean(originalDate);
+      resetBodyForm();
+
+      // 体重・ボディ記録時の自動EXP付与は行わず、数値のみ保存・更新
+      renderBodySection();
+      showToast(wasEditing ? 'ボディ記録を修正しました💖' : 'ボディ数値を保存しました💖');
+    }
+
+    function deleteBodyRecord(dateStr) {
+      if (document.getElementById('editingBodyOriginalDate').value === dateStr) {
+        resetBodyForm();
+      }
+      appState.bodyRecords = appState.bodyRecords.filter(r => r.dateStr !== dateStr);
+      saveState();
+      renderBodySection();
+      showToast('ボディ記録を削除しました');
+    }
+
+    function setBodyChartMetric(metric) {
+      currentBodyMetric = metric;
+      document.querySelectorAll('.body-metric-btn').forEach(btn => {
+        if (btn.dataset.metric === metric) {
+          btn.className = 'body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs';
+        } else {
+          btn.className = 'body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold transition text-cute-ink';
+        }
+      });
+      drawBodyLineChart();
+    }
+
+    function setBodyChartRange(range) {
+      currentBodyRange = range;
+      document.querySelectorAll('.body-range-btn').forEach(btn => {
+        if (Number(btn.dataset.range) === range) {
+          btn.className = 'body-range-btn px-2 py-1 rounded-full text-[10px] font-black bg-cute-ink text-cute-baby';
+        } else {
+          btn.className = 'body-range-btn px-2 py-1 rounded-full text-[10px] font-bold bg-cute-softBg text-cute-magenta';
+        }
+      });
+      drawBodyLineChart();
+    }
+
+    function renderBodySection() {
+      const sorted = [...appState.bodyRecords].sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+      // 最新値＆前回比計算
+      updateMetricSummary('weight', 'latestWeightVal', 'diffWeightVal', 'kg', 1);
+      updateMetricSummary('fat', 'latestFatVal', 'diffFatVal', '%', 1);
+      updateMetricSummary('age', 'latestAgeVal', 'diffAgeVal', '歳', 0);
+
+      // 履歴一覧描画（新しい順）
+      const listEl = document.getElementById('bodyRecordsList');
+      const countEl = document.getElementById('bodyRecordCountLabel');
+      if (countEl) countEl.textContent = `${sorted.length}件`;
+
+      if (listEl) {
+        if (sorted.length === 0) {
+          listEl.innerHTML = `<div class="text-center py-4 text-xs text-cute-magenta/80">まだボディ記録がありません💖<br>上のフォームから今日の数値を記録してみよう！</div>`;
+        } else {
+          listEl.innerHTML = '';
+          [...sorted].reverse().forEach(rec => {
+            const parts = [];
+            if (rec.weight !== null && rec.weight !== undefined) parts.push(`⚖️ ${rec.weight.toFixed(1)}kg`);
+            if (rec.fat !== null && rec.fat !== undefined) parts.push(`💧 ${rec.fat.toFixed(1)}%`);
+            if (rec.age !== null && rec.age !== undefined) parts.push(`🎂 ${rec.age}歳`);
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-2 text-xs';
+            row.innerHTML = `
+              <div>
+                <div class="text-[10px] font-extrabold text-cute-magenta">${rec.dateStr.replace(/-/g, '/')}</div>
+                <div class="font-black text-cute-ink mt-0.5">${parts.join('　')}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="startEditBodyRecord('${rec.dateStr}')" class="text-[10px] font-extrabold text-white bg-cute-vivid px-2.5 py-1 rounded-full shadow-2xs">
+                  編集
+                </button>
+                <button type="button" onclick="deleteBodyRecord('${rec.dateStr}')" class="text-[10px] font-bold text-cute-magenta hover:text-cute-wine px-2 py-1 rounded-full bg-white border border-cute-baby">
+                  削除
+                </button>
+              </div>
+            `;
+            listEl.appendChild(row);
+          });
+        }
+      }
+
+      drawBodyLineChart();
+
+      function updateMetricSummary(key, valElId, diffElId, unit, decimals) {
+        const valEl = document.getElementById(valElId);
+        const diffEl = document.getElementById(diffElId);
+        if (!valEl || !diffEl) return;
+
+        const valid = sorted.filter(r => r[key] !== null && r[key] !== undefined);
+        if (valid.length === 0) {
+          valEl.innerHTML = `--<span class="text-[10px] font-bold ml-0.5">${unit}</span>`;
+          diffEl.textContent = '前回比 --';
+          diffEl.className = 'text-[10px] font-black mt-0.5 text-cute-salmon';
+          return;
+        }
+
+        const latest = valid[valid.length - 1][key];
+        valEl.innerHTML = `${latest.toFixed(decimals)}<span class="text-[10px] font-bold ml-0.5">${unit}</span>`;
+
+        if (valid.length >= 2) {
+          const prev = valid[valid.length - 2][key];
+          const diff = latest - prev;
+          const sign = diff > 0 ? '+' : '';
+          diffEl.textContent = `前回比 ${sign}${diff.toFixed(decimals)}${unit}`;
+          diffEl.className = diff <= 0
+            ? 'text-[10px] font-black mt-0.5 text-cute-vivid'
+            : 'text-[10px] font-black mt-0.5 text-cute-magenta';
+        } else {
+          diffEl.textContent = '初回記録 ✨';
+          diffEl.className = 'text-[10px] font-black mt-0.5 text-cute-vivid';
+        }
+      }
+    }
+
+    function drawBodyLineChart() {
+      const canvas = document.getElementById('bodyLineChart');
+      if (!canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width || 320;
+      const H = rect.height || 192;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const metricMeta = {
+        weight: { unit: 'kg', decimals: 1, color: '#e51943' },
+        fat: { unit: '%', decimals: 1, color: '#15803d' },
+        age: { unit: '歳', decimals: 0, color: '#c91238' }
+      }[currentBodyMetric];
+
+      let points = [...appState.bodyRecords]
+        .filter(r => r[currentBodyMetric] !== null && r[currentBodyMetric] !== undefined)
+        .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+      if (currentBodyRange > 0 && points.length > currentBodyRange) {
+        points = points.slice(-currentBodyRange);
+      }
+
+      if (points.length === 0) {
+        ctx.fillStyle = '#e51d7c';
+        ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('記録を追加するとここに折れ線グラフが表示されます📈', W / 2, H / 2);
+        return;
+      }
+
+      const padLeft = 38;
+      const padRight = 18;
+      const padTop = 22;
+      const padBottom = 26;
+      const chartW = W - padLeft - padRight;
+      const chartH = H - padTop - padBottom;
+
+      const values = points.map(p => p[currentBodyMetric]);
+      let minVal = Math.min(...values);
+      let maxVal = Math.max(...values);
+      if (minVal === maxVal) {
+        minVal -= 1;
+        maxVal += 1;
+      } else {
+        const margin = (maxVal - minVal) * 0.18;
+        minVal -= margin;
+        maxVal += margin;
+      }
+
+      // 横グリッド線＆Y軸目盛り（3本）
+      ctx.strokeStyle = 'rgba(233, 148, 171, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#e51d7c';
+      ctx.font = 'bold 10px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i <= 2; i++) {
+        const ratio = i / 2;
+        const y = padTop + chartH * (1 - ratio);
+        const val = minVal + (maxVal - minVal) * ratio;
+
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+
+        ctx.fillText(val.toFixed(metricMeta.decimals), padLeft - 6, y);
+      }
+
+      // 座標計算
+      const coords = points.map((p, idx) => {
+        const x = points.length === 1
+          ? padLeft + chartW / 2
+          : padLeft + (chartW * idx) / (points.length - 1);
+        const y = padTop + chartH * (1 - (p[currentBodyMetric] - minVal) / (maxVal - minVal));
+        return { x, y, val: p[currentBodyMetric], dateStr: p.dateStr };
+      });
+
+      // グラデーション塗りつぶし（2点以上）
+      if (coords.length >= 2) {
+        const areaGrad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+        areaGrad.addColorStop(0, 'rgba(229, 25, 67, 0.22)');
+        areaGrad.addColorStop(1, 'rgba(249, 198, 215, 0.04)');
+
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, padTop + chartH);
+        coords.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.lineTo(coords[coords.length - 1].x, padTop + chartH);
+        ctx.closePath();
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+
+        // 折れ線描画
+        ctx.beginPath();
+        coords.forEach((c, idx) => {
+          if (idx === 0) ctx.moveTo(c.x, c.y);
+          else ctx.lineTo(c.x, c.y);
+        });
+        ctx.strokeStyle = metricMeta.color;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // データ点・数値ラベル・X軸日付
+      const labelStep = Math.max(1, Math.ceil(coords.length / 5));
+      coords.forEach((c, idx) => {
+        // 小さな点マーカー
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = metricMeta.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 数値ラベル（点数が少ない時や最新点に表示）
+        if (coords.length <= 10 || idx === coords.length - 1 || idx % labelStep === 0) {
+          ctx.fillStyle = '#1a1a1a';
+          ctx.font = 'bold 9px "Zen Maru Gothic", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(c.val.toFixed(metricMeta.decimals), c.x, c.y - 6);
+        }
+
+        // X軸日付 (MM/DD)
+        if (idx === 0 || idx === coords.length - 1 || idx % labelStep === 0) {
+          const shortDate = c.dateStr.slice(5).replace('-', '/');
+          ctx.fillStyle = '#e51d7c';
+          ctx.font = 'bold 9px "Zen Maru Gothic", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(shortDate, c.x, padTop + chartH + 7);
+        }
+      });
+    }
+
+    // ==========================================
+    // 11. タブ切り替え・ユーティリティ
+    // ==========================================
+    function switchTab(tabName) {
+      ['home', 'body', 'history', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.remove('text-cute-vivid');
+        navBtn.classList.add('text-cute-salmon');
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-cute-salmon');
+      activeNav.classList.add('text-cute-vivid');
+
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'body') renderBodySection();
+    }
+
+    function showLevelUpModal(newLevel, newTitle) {
+      document.getElementById('modalNewLevel').textContent = newLevel;
+      document.getElementById('modalNewTitle').textContent = newTitle;
+      document.getElementById('levelUpModal').classList.remove('hidden');
+    }
+
+    function closeLevelUpModal() {
+      document.getElementById('levelUpModal').classList.add('hidden');
+    }
+
+    function openResetConfirmModal() {
+      document.getElementById('resetConfirmModal').classList.remove('hidden');
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById('resetConfirmModal').classList.add('hidden');
+    }
+
+    function executeResetData() {
+      appState.logs = [];
+      appState.bodyRecords = [];
+      saveState();
+      renderAll();
+      closeResetConfirmModal();
+      showToast('レベルと履歴を初期化しました');
+      switchTab('home');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
