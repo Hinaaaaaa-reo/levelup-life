@@ -492,12 +492,12 @@
           </button>
         </div>
 
-        <!-- 【ツリー表示モード】スキルツリー網＋タップ詳細カード -->
+        <!-- 【ツリー表示モード】第五人格風・放射状スキルツリー網＋タップ詳細カード -->
         <div id="goalTreeView" class="space-y-3">
           <div class="skill-tree-board border-2 border-cute-rose rounded-3xl p-3 shadow-card-soft relative overflow-hidden">
             <div class="flex items-center justify-between text-[10px] font-extrabold text-cute-magenta mb-2 px-1">
               <span id="treeCategoryHeader">🌟 目標スキルツリー網</span>
-              <span>アイコンをタップして詳細を見る</span>
+              <span>指でスクロール・タップで詳細</span>
             </div>
 
             <!-- ライン描画SVG＋アイコンノード配置エリア -->
@@ -526,6 +526,15 @@
 
         <!-- 【リスト表示モード】目標の入力・順番入れ替え・管理 -->
         <div id="goalListView" class="hidden space-y-3.5">
+          <!-- ツリー（ルート）絞り込みバー -->
+          <div class="bg-white border-2 border-cute-rose rounded-2xl p-2.5 shadow-2xs">
+            <label class="block text-[10px] font-black text-cute-vivid mb-1">🌿 1本のツリー（ルート）ごとに絞り込む</label>
+            <select id="goalTreeGroupFilter" onchange="setGoalTreeGroupFilter(this.value)"
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-xl px-3 py-1.5 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+              <option value="all">🌳 すべてのツリーを表示</option>
+            </select>
+          </div>
+
           <!-- 目標入力フォーム -->
           <form onsubmit="handleGoalSubmit(event)" id="goalForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
             <div class="flex items-center justify-between">
@@ -546,15 +555,32 @@
               </div>
               <div class="col-span-5">
                 <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">分類（カテゴリ）</label>
-                <select id="goalCategoryInput"
+                <select id="goalCategoryInput" onchange="updateGoalExpHint()"
                   class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
-                  <option value="gen">🌟 総合</option>
+                  <option value="gen">🌟 総合（5項目均等）</option>
                   <option value="str">💪 筋力</option>
                   <option value="vit">🥗 健康</option>
                   <option value="int">📚 知力</option>
                   <option value="cha">✨ 魅力</option>
                   <option value="sav">💰 節約</option>
                 </select>
+              </div>
+              <div class="col-span-4">
+                <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">達成 EXP</label>
+                <input type="number" id="goalExpInput" min="0" max="10000" step="10" value="500" oninput="updateGoalExpHint()"
+                  class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-black text-cute-ink focus:outline-none focus:border-cute-vivid">
+              </div>
+            </div>
+            <div id="goalExpHint" class="text-[10px] font-extrabold text-cute-vivid bg-cute-softBg/80 rounded-xl px-2.5 py-1">
+              🌟 「総合」は達成時に5つのパラメータへ均等割り振りされます
+            </div>
+
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-8">
+                <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">ツリー名（グループ名）</label>
+                <input type="text" id="goalTreeNameInput" list="existingTreeNamesList" placeholder="例：ボディメイク、簿記ルート"
+                  class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+                <datalist id="existingTreeNamesList"></datalist>
               </div>
               <div class="col-span-4">
                 <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">状態</label>
@@ -568,9 +594,9 @@
 
             <div>
               <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">前提目標（この目標を達成すると解放される）</label>
-              <select id="goalParentInput"
+              <select id="goalParentInput" onchange="onGoalParentSelectChange(this.value)"
                 class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
-                <option value="">🌱 なし（最初から挑戦できるスタート目標）</option>
+                <option value="">⭕ なし（真ん中から伸びるスタート目標）</option>
               </select>
             </div>
 
@@ -766,7 +792,7 @@
         <div class="bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-3xl p-4 shadow-pink-glow flex items-center justify-between">
           <div>
             <div class="text-sm font-black flex items-center gap-1.5">
-              <span>👑</span> 称号リスト（Lv.1〜Lv.200）
+              <span>👑</span> 称号リスト（Lv.1〜Lv.400）
             </div>
             <p class="text-xs text-pink-100 mt-0.5">全18段階の自分磨き称号を確認できます</p>
           </div>
@@ -998,13 +1024,13 @@
     </div>
   </div>
 
-  <!-- ==================== モーダル3: 称号一覧（Lv.1〜Lv.200） ==================== -->
+  <!-- ==================== モーダル3: 称号一覧（Lv.1〜Lv.400） ==================== -->
   <div id="titlesModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl">
       <div class="p-4 flex items-center justify-between bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-t-3xl">
         <div>
           <h3 class="text-base font-black">👑 自分磨き称号リスト</h3>
-          <p class="text-[11px] font-bold text-pink-100">1,000 EXPごとにレベルアップ！全18段階</p>
+          <p class="text-[11px] font-bold text-pink-100">Lv.1〜Lv.400までの全18段階の称号</p>
         </div>
         <button onclick="closeTitlesModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
       </div>
@@ -1128,37 +1154,37 @@
       '💤': 'ちょっと疲れ気味'
     };
 
-    // Lv.1〜Lv.200までの自分磨き系称号リスト（全18種類）
+    // Lv.1〜Lv.400までの自分磨き系称号リスト（全18種類・やりごたえ重視バランス）
     const TITLES = [
       { minLv: 1, title: '目覚めしチャレンジャー' },
-      { minLv: 3, title: '習慣化の卵' },
-      { minLv: 5, title: 'コツコツ継続マスター' },
-      { minLv: 8, title: '自己管理のルーキー' },
-      { minLv: 12, title: '規律ある実践者' },
-      { minLv: 16, title: '揺るぎない努力家' },
-      { minLv: 20, title: 'ストイックの体現者' },
-      { minLv: 25, title: '鉄の意志を持つ者' },
-      { minLv: 30, title: '自己研鑽の達人' },
-      { minLv: 40, title: '究極のルーティンマスター' },
-      { minLv: 50, title: '限界突破のアスリート' },
-      { minLv: 65, title: '孤高の求道者' },
-      { minLv: 80, title: '圧倒的自己統制の覇者' },
-      { minLv: 100, title: '百戦錬磨の超人' },
-      { minLv: 125, title: '覚醒せし賢者' },
-      { minLv: 150, title: '生ける伝説の体現者' },
-      { minLv: 175, title: '神域の自己管理マスター' },
-      { minLv: 200, title: '宇宙真理の究極体' }
+      { minLv: 5, title: '習慣化の卵' },
+      { minLv: 10, title: 'コツコツ継続マスター' },
+      { minLv: 18, title: '自己管理のルーキー' },
+      { minLv: 28, title: '規律ある実践者' },
+      { minLv: 40, title: '揺るぎない努力家' },
+      { minLv: 55, title: 'ストイックの体現者' },
+      { minLv: 72, title: '鉄の意志を持つ者' },
+      { minLv: 90, title: '自己研鑽の達人' },
+      { minLv: 115, title: '究極のルーティンマスター' },
+      { minLv: 140, title: '限界突破のアスリート' },
+      { minLv: 170, title: '孤高の求道者' },
+      { minLv: 200, title: '圧倒的自己統制の覇者' },
+      { minLv: 240, title: '百戦錬磨の超人' },
+      { minLv: 280, title: '覚醒せし賢者' },
+      { minLv: 320, title: '生ける伝説の体現者' },
+      { minLv: 360, title: '神域の自己管理マスター' },
+      { minLv: 400, title: '宇宙真理の究極体' }
     ];
 
-    // 初期サンプル目標（前提目標で繋がるRPGスキルツリー例）
+    // 初期サンプル目標（前提目標・ツリー名・達成EXP付き）
     const DEFAULT_GOALS = [
-      { id: 'goal_init_1', parentId: null, icon: '⚖️', category: 'vit', title: '体重 52.0kg 達成', note: 'まずは最初のステップ！達成すると次の目標が解放されます。', completed: true, completedAt: '2026-11-20' },
-      { id: 'goal_init_2', parentId: 'goal_init_1', icon: '👑', category: 'vit', title: '体重 51.0kg 達成', note: '52.0kg達成で解放された次の目標！', completed: false, completedAt: null },
-      { id: 'goal_init_3', parentId: 'goal_init_2', icon: '💎', category: 'vit', title: '理想体重 50.0kg キープ', note: '最終ステージ！理想のボディラインを定着させる。', completed: false, completedAt: null },
-      { id: 'goal_init_4', parentId: null, icon: '📘', category: 'int', title: '簿記3級 合格', note: '基礎知識をマスターして次の級へ進もう！', completed: false, completedAt: null },
-      { id: 'goal_init_5', parentId: 'goal_init_4', icon: '🎓', category: 'int', title: '簿記2級 合格', note: '簿記3級合格を達成するとロックが解除されます。', completed: false, completedAt: null },
-      { id: 'goal_init_6', parentId: null, icon: '💰', category: 'sav', title: '貯金 30万円 達成', note: 'まずは30万円の防衛資金を作る。', completed: false, completedAt: null },
-      { id: 'goal_init_7', parentId: 'goal_init_6', icon: '🏦', category: 'sav', title: '貯金 50万円 達成', note: '30万円達成後に解放されるステップアップ目標！', completed: false, completedAt: null }
+      { id: 'goal_init_1', parentId: null, treeName: 'ボディメイク', exp: 500, icon: '⚖️', category: 'vit', title: '体重 52.0kg 達成', note: 'まずは最初のステップ！達成すると次の目標が解放されます。', completed: true, completedAt: '2026-11-20' },
+      { id: 'goal_init_2', parentId: 'goal_init_1', treeName: 'ボディメイク', exp: 800, icon: '👑', category: 'vit', title: '体重 51.0kg 達成', note: '52.0kg達成で解放された次の目標！', completed: false, completedAt: null },
+      { id: 'goal_init_3', parentId: 'goal_init_2', treeName: 'ボディメイク', exp: 1500, icon: '💎', category: 'gen', title: '理想体重 50.0kg キープ', note: '最終ステージ！総合目標なので全ステータスに均等EXPが入ります。', completed: false, completedAt: null },
+      { id: 'goal_init_4', parentId: null, treeName: '資格チャレンジ', exp: 600, icon: '📘', category: 'int', title: '簿記3級 合格', note: '基礎知識をマスターして次の級へ進もう！', completed: false, completedAt: null },
+      { id: 'goal_init_5', parentId: 'goal_init_4', treeName: '資格チャレンジ', exp: 1200, icon: '🎓', category: 'int', title: '簿記2級 合格', note: '簿記3級合格を達成するとロックが解除されます。', completed: false, completedAt: null },
+      { id: 'goal_init_6', parentId: null, treeName: '資産形成', exp: 500, icon: '💰', category: 'sav', title: '貯金 30万円 達成', note: 'まずは30万円の防衛資金を作る。', completed: false, completedAt: null },
+      { id: 'goal_init_7', parentId: 'goal_init_6', treeName: '資産形成', exp: 1000, icon: '🏦', category: 'sav', title: '貯金 50万円 達成', note: '30万円達成後に解放されるステップアップ目標！', completed: false, completedAt: null }
     ];
 
     // 初期プリセットクエスト
@@ -1189,6 +1215,7 @@
     let currentGoalViewMode = 'tree';
     let currentGoalCategory = 'all';
     let currentGoalFilter = 'all';
+    let currentGoalTreeGroup = 'all';
     let selectedGoalId = null;
 
     // ボディ折れ線グラフ状態
@@ -1196,9 +1223,9 @@
     let currentBodyRange = 7;
 
     // 履歴カレンダー状態
-    let currentHistoryViewMode = 'calendar'; // 'calendar' | 'timeline'
+    let currentHistoryViewMode = 'calendar';
     let calendarViewYear = new Date().getFullYear();
-    let calendarViewMonth = new Date().getMonth(); // 0-11
+    let calendarViewMonth = new Date().getMonth();
     let selectedCalendarDate = null;
 
     // ==========================================
@@ -1236,6 +1263,8 @@
             ? parsed.goals.map(g => ({
                 ...g,
                 parentId: g.parentId || null,
+                treeName: typeof g.treeName === 'string' ? g.treeName : '',
+                exp: typeof g.exp === 'number' ? g.exp : 500,
                 category: GOAL_CATEGORIES[g.category] ? g.category : 'gen'
               }))
             : [...DEFAULT_GOALS];
@@ -1270,13 +1299,13 @@
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `y-{m}-${d}`;
     }
 
     function updateHeaderDate() {
       const now = new Date();
       const days = ['日', '月', '火', '水', '木', '金', '土'];
-      const text = `${now.getMonth() + 1}月${now.getDate()}日 (${days[now.getDay()]})`;
+      const text = `now.getMonth()+1月{now.getDate()}日 (${days[now.getDay()]})`;
       document.getElementById('headerDate').textContent = text;
     }
 
@@ -1311,7 +1340,6 @@
       return { level, totalExp: statExp, currentExp, perLevel: EXP_PER_STAT_LEVEL, progressPercent };
     }
 
-    // 7日連続達成ごとに「🌼おやすみチケット」を1枚獲得し、1日空いても連続記録を自動保護する計算
     function calculateStreakInfo() {
       if (appState.logs.length === 0) {
         return { streak: 0, tickets: 0, protectedDates: [] };
@@ -1324,7 +1352,7 @@
       const addDays = (dateStr, days) => {
         const d = new Date(dateStr + 'T00:00:00');
         d.setDate(d.getDate() + days);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return `d.getFullYear()-{String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       };
 
       let cursor = sortedAsc[0];
@@ -1340,10 +1368,8 @@
           }
         } else {
           if (cursor === todayStr) {
-            // 今日はまだ終わっていないのでリセットせず待機
             break;
           }
-          // 1日空いた場合、チケットがあれば自動消費してストリークを維持
           if (tickets > 0) {
             tickets--;
             protectedDates.push(cursor);
@@ -1426,7 +1452,7 @@
 
     function getCurrentTimeStr() {
       const now = new Date();
-      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      return `String(now.getHours()).padStart(2,'0'):{String(now.getMinutes()).padStart(2, '0')}`;
     }
 
     function populatePresetQuestSelect(selectedQuestId = '') {
@@ -1438,7 +1464,7 @@
         const cat = CATEGORIES[q.category] || CATEGORIES.str;
         const opt = document.createElement('option');
         opt.value = q.id;
-        opt.textContent = `${q.icon || cat.icon} ${q.title}（${cat.name} / +${q.exp} EXP）`;
+        opt.textContent = `${q.icon || cat.icon} q.title（{cat.name} / +${q.exp} EXP）`;
         if (selectedQuestId && q.id === selectedQuestId) {
           opt.selected = true;
         }
@@ -1489,7 +1515,7 @@
         const log = appState.logs.find(l => l.id === logId);
         if (!log) return;
         const dObj = new Date(log.timestamp || Date.now());
-        const tStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+        const tStr = `String(dObj.getHours()).padStart(2,'0'):{String(dObj.getMinutes()).padStart(2, '0')}`;
 
         editIdEl.value = log.id;
         questIdEl.value = log.questId || '';
@@ -1542,7 +1568,7 @@
       const title = titleInput.value.trim();
       const exp = Math.max(10, parseInt(expInput.value, 10) || 100);
       const memo = memoInput.value.trim();
-      const customTs = new Date(`${dateStr}T${timeStr}:00`).getTime() || Date.now();
+      const customTs = new Date(`dateStrT{timeStr}:00`).getTime() || Date.now();
 
       if (!title) return;
 
@@ -1571,7 +1597,7 @@
         titleInput.value = '';
         memoInput.value = '';
         closeCustomLogModal();
-        showToast(`「${title}」を記録！ +${exp} EXP 🌸`);
+        showToast(`「title」を記録！+{exp} EXP 🌸`);
       }
     }
 
@@ -1595,7 +1621,7 @@
         dateStr: targetDate,
         timestamp: ts,
         order: sameDateLogs.length > 0 ? minOrder - 1 : 0,
-        icon: icon || CATEGORIES[category].icon,
+        icon: icon || (CATEGORIES[category] ? CATEGORIES[category].icon : '🌟'),
         title,
         category,
         exp: Number(exp),
@@ -1697,9 +1723,14 @@
       const ticketBadge = document.getElementById('restTicketBadge');
       if (ticketBadge) ticketBadge.textContent = `🌼${streakInfo.tickets}`;
 
+      // 総合（gen）ログの場合は5項目へ均等割り振りして加算
       const statTotals = { str: 0, vit: 0, int: 0, cha: 0, sav: 0 };
+      const statKeys = Object.keys(statTotals);
       appState.logs.forEach(l => {
-        if (statTotals[l.category] !== undefined) {
+        if (l.category === 'gen') {
+          const share = Math.round(l.exp / statKeys.length);
+          statKeys.forEach(k => { statTotals[k] += share; });
+        } else if (statTotals[l.category] !== undefined) {
           statTotals[l.category] += l.exp;
         }
       });
@@ -1720,7 +1751,7 @@
               <span>${cat.icon}</span>
               <span>${cat.name}</span>
             </span>
-            <span class="font-black text-cute-vivid">Lv.${info.level} <span class="text-[10px] text-cute-magenta font-bold">(${info.totalExp})</span></span>
+            <span class="font-black text-cute-vivid">Lv.info.level<spanclass="text-[10px]text-cute-magentafont-bold">({info.totalExp})</span></span>
           </div>
           <div class="w-full h-2 bg-cute-baby/50 rounded-full overflow-hidden border border-cute-baby">
             <div class="h-full rounded-full bg-gradient-to-r ${cat.barClass} bar-transition" style="width: ${info.progressPercent}%"></div>
@@ -1900,7 +1931,7 @@
 
       container.innerHTML = '';
       todayLogs.forEach(log => {
-        const cat = CATEGORIES[log.category] || CATEGORIES.str;
+        const cat = GOAL_CATEGORIES[log.category] || CATEGORIES[log.category] || CATEGORIES.str;
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-1.5 text-xs';
         row.innerHTML = `
@@ -1947,9 +1978,9 @@
 
         let itemsHtml = '';
         dayLogs.forEach((log, idx) => {
-          const cat = CATEGORIES[log.category] || CATEGORIES.str;
+          const cat = GOAL_CATEGORIES[log.category] || CATEGORIES[log.category] || CATEGORIES.str;
           const timeObj = new Date(log.timestamp);
-          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const timeStr = `String(timeObj.getHours()).padStart(2,'0'):{String(timeObj.getMinutes()).padStart(2, '0')}`;
           const isFirst = idx === 0;
           const isLast = idx === dayLogs.length - 1;
           const memoHtml = log.memo
@@ -2051,10 +2082,9 @@
 
       const year = calendarViewYear;
       const month = calendarViewMonth;
-      const monthStrPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const monthStrPrefix = `year-{String(month + 1).padStart(2, '0')}`;
       monthLabelEl.textContent = `${year}年 ${month + 1}月`;
 
-      // 日ごとのEXP合計マップを作成
       const expByDate = {};
       appState.logs.forEach(l => {
         expByDate[l.dateStr] = (expByDate[l.dateStr] || 0) + l.exp;
@@ -2067,7 +2097,6 @@
 
       const protectedSet = new Set(calculateStreakInfo().protectedDates);
 
-      // 今月の統計
       let activeDaysInMonth = 0;
       let totalExpInMonth = 0;
       Object.keys(expByDate).forEach(d => {
@@ -2077,7 +2106,7 @@
         }
       });
       if (monthSummaryEl) {
-        monthSummaryEl.textContent = `今月の達成: ${activeDaysInMonth}日 / +${totalExpInMonth.toLocaleString()} EXP`;
+        monthSummaryEl.textContent = `今月の達成: activeDaysInMonth日/+{totalExpInMonth.toLocaleString()} EXP`;
       }
 
       const firstDayOfWeek = new Date(year, month, 1).getDay();
@@ -2087,40 +2116,38 @@
 
       gridEl.innerHTML = '';
 
-      // 月初の空白セル
       for (let i = 0; i < firstDayOfWeek; i++) {
         const blank = document.createElement('div');
         blank.className = 'h-12 rounded-xl';
         gridEl.appendChild(blank);
       }
 
-      // 1日〜末日までのセル
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateStr = `year-{String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayExp = expByDate[dateStr] || 0;
         const hasBody = Boolean(bodyByDate[dateStr]);
         const isProtected = protectedSet.has(dateStr);
         const isSelected = dateStr === selectedCalendarDate;
         const isToday = dateStr === todayStr;
 
-        // EXP量に応じた8段階のピンクグラデーション（草生やしカレンダー）
+        // 8段階のピンクグラデーション
         let bgStyle = 'background-color: rgba(253, 235, 241, 0.7); border-color: rgba(249, 198, 215, 0.7); color: #261114;';
         if (dayExp >= 1200) {
-          bgStyle = 'background-color: #b80d32; border-color: #8f0b27; color: #ffffff;'; // Lv.8 極みチェリー
+          bgStyle = 'background-color: #b80d32; border-color: #8f0b27; color: #ffffff;';
         } else if (dayExp >= 950) {
-          bgStyle = 'background-color: #e51943; border-color: #c91238; color: #ffffff;'; // Lv.7 ビビッドレッド
+          bgStyle = 'background-color: #e51943; border-color: #c91238; color: #ffffff;';
         } else if (dayExp >= 750) {
-          bgStyle = 'background-color: #f04879; border-color: #e51943; color: #ffffff;'; // Lv.6 ディープローズ
+          bgStyle = 'background-color: #f04879; border-color: #e51943; color: #ffffff;';
         } else if (dayExp >= 550) {
-          bgStyle = 'background-color: #f9749e; border-color: #f04879; color: #ffffff;'; // Lv.5 ブライトローズ
+          bgStyle = 'background-color: #f9749e; border-color: #f04879; color: #ffffff;';
         } else if (dayExp >= 400) {
-          bgStyle = 'background-color: #ff9ec0; border-color: #f9749e; color: #261114;'; // Lv.4 スウィートピンク
+          bgStyle = 'background-color: #ff9ec0; border-color: #f9749e; color: #261114;';
         } else if (dayExp >= 250) {
-          bgStyle = 'background-color: #ffc4d9; border-color: #ff9ec0; color: #261114;'; // Lv.3 キャンディピンク
+          bgStyle = 'background-color: #ffc4d9; border-color: #ff9ec0; color: #261114;';
         } else if (dayExp >= 120) {
-          bgStyle = 'background-color: #ffe0eb; border-color: #f3a4bd; color: #261114;'; // Lv.2 ミルキーピンク
+          bgStyle = 'background-color: #ffe0eb; border-color: #f3a4bd; color: #261114;';
         } else if (dayExp > 0) {
-          bgStyle = 'background-color: #fff0f5; border-color: #f9c6d7; color: #261114;'; // Lv.1 ほんのり桜色
+          bgStyle = 'background-color: #fff0f5; border-color: #f9c6d7; color: #261114;';
         }
 
         const ringClass = isSelected
@@ -2195,16 +2222,16 @@
         `;
       } else {
         dayLogs.forEach(log => {
-          const cat = CATEGORIES[log.category] || CATEGORIES.str;
+          const cat = GOAL_CATEGORIES[log.category] || CATEGORIES[log.category] || CATEGORIES.str;
           const timeObj = new Date(log.timestamp);
-          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const timeStr = `String(timeObj.getHours()).padStart(2,'0'):{String(timeObj.getMinutes()).padStart(2, '0')}`;
           logsHtml += `
             <div class="flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-2 text-xs">
               <div class="flex items-center gap-2 min-w-0 pr-2">
                 <span class="text-base shrink-0">${escapeHtml(log.icon || cat.icon)}</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-cute-ink truncate">${escapeHtml(log.title)}</div>
-                  <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ ${cat.name}${log.memo ? ` ・ 📝${escapeHtml(log.memo)}` : ''}</div>
+                  <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ cat.name{log.memo ? ` ・ 📝${escapeHtml(log.memo)}` : ''}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -2387,9 +2414,9 @@
               <span class="text-base shrink-0">${escapeHtml(q.icon || cat.icon)}</span>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-cute-ink truncate">
-                  ${q.favorite ? '<span class="text-cute-vivid">★</span> ' : ''}${escapeHtml(q.title)}
+                  q.favorite?'<spanclass="text-cute-vivid">★</span>':''{escapeHtml(q.title)}
                 </div>
-                <div class="text-[10px] font-bold text-cute-magenta">${cat.name} ・ +${q.exp} EXP</div>
+                <div class="text-[10px] font-bold text-cute-magenta">cat.name・+{q.exp} EXP</div>
               </div>
             </div>
           </div>
@@ -2403,7 +2430,7 @@
     }
 
     // ==========================================
-    // 7. 称号一覧モーダル（Lv.1〜Lv.200）
+    // 7. 称号一覧モーダル（Lv.1〜Lv.400）
     // ==========================================
     function openTitlesModal() {
       const totalExp = appState.logs.reduce((sum, l) => sum + l.exp, 0);
@@ -2490,8 +2517,14 @@
       const todayTotalExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
 
       const todayByCat = { str: 0, vit: 0, int: 0, cha: 0, sav: 0 };
+      const catKeys = ['str', 'vit', 'int', 'cha', 'sav'];
       todayLogs.forEach(l => {
-        if (todayByCat[l.category] !== undefined) todayByCat[l.category] += l.exp;
+        if (l.category === 'gen') {
+          const share = Math.round(l.exp / catKeys.length);
+          catKeys.forEach(k => { todayByCat[k] += share; });
+        } else if (todayByCat[l.category] !== undefined) {
+          todayByCat[l.category] += l.exp;
+        }
       });
 
       ctx.fillStyle = '#f9c6d7';
@@ -2565,7 +2598,6 @@
       ctx.font = '900 30px "Zen Maru Gothic", sans-serif';
       ctx.fillText('🍓 上がったステータス', 95, 538);
 
-      const catKeys = ['str', 'vit', 'int', 'cha', 'sav'];
       const halfW = (W - 180 - 24) / 2;
       const fullW = W - 180;
       const cardH = 104;
@@ -2618,7 +2650,7 @@
       } else {
         const displayLogs = todayLogs.slice(0, 4);
         displayLogs.forEach((log, idx) => {
-          const cat = CATEGORIES[log.category] || CATEGORIES.str;
+          const cat = GOAL_CATEGORIES[log.category] || CATEGORIES[log.category] || CATEGORIES.str;
           const ly = 1030 + idx * 48;
 
           ctx.fillStyle = '#261114';
@@ -2683,7 +2715,7 @@
       const todayLogs = appState.logs.filter(l => l.dateStr === getTodayStr());
       const todayExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
 
-      const text = `💖 今日の自分磨きリザルト\n現在 Lv.${levelInfo.level}（${levelInfo.title}）\n本日獲得: +${todayExp} EXP（${todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
+      const text = `💖 今日の自分磨きリザルト\n現在 Lv.levelInfo.level（{levelInfo.title}）\n本日獲得: +todayExpEXP（{todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
 
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
@@ -2746,6 +2778,8 @@
               ? importedData.goals.map(g => ({
                   ...g,
                   parentId: g.parentId || null,
+                  treeName: typeof g.treeName === 'string' ? g.treeName : '',
+                  exp: typeof g.exp === 'number' ? g.exp : 500,
                   category: GOAL_CATEGORIES[g.category] ? g.category : 'gen'
                 }))
               : []
@@ -2947,13 +2981,13 @@
         }
 
         const latest = valid[valid.length - 1][key];
-        valEl.innerHTML = `${latest.toFixed(decimals)}<span class="text-[10px] font-bold ml-0.5">${unit}</span>`;
+        valEl.innerHTML = `latest.toFixed(decimals)<spanclass="text-[10px]font-boldml-0.5">{unit}</span>`;
 
         if (valid.length >= 2) {
           const prev = valid[valid.length - 2][key];
           const diff = latest - prev;
           const sign = diff > 0 ? '+' : '';
-          diffEl.textContent = `前回比 ${sign}${diff.toFixed(decimals)}${unit}`;
+          diffEl.textContent = `前回比 sign{diff.toFixed(decimals)}${unit}`;
           diffEl.className = diff <= 0
             ? 'text-[10px] font-black mt-0.5 text-cute-vivid'
             : 'text-[10px] font-black mt-0.5 text-cute-magenta';
@@ -3104,7 +3138,7 @@
     }
 
     // ==========================================
-    // 11. 目標スキルツリー（前提条件アンロック型RPGツリー）
+    // 11. 目標スキルツリー（第五人格風・放射状＋ツリー名絞り込み＋EXP報酬）
     // ==========================================
     function isGoalUnlocked(goal) {
       if (!goal) return false;
@@ -3115,17 +3149,118 @@
       return Boolean(parent.completed);
     }
 
+    function getGoalRootNode(goal) {
+      let curr = goal;
+      const visited = new Set();
+      while (curr && curr.parentId && !visited.has(curr.id)) {
+        visited.add(curr.id);
+        const p = appState.goals.find(g => g.id === curr.parentId);
+        if (!p) break;
+        curr = p;
+      }
+      return curr || goal;
+    }
+
+    function getGoalTreeGroupKey(goal) {
+      const customName = (goal.treeName || '').trim();
+      if (customName) return `name:${customName}`;
+      const root = getGoalRootNode(goal);
+      if (root && (root.treeName || '').trim()) {
+        return `name:${root.treeName.trim()}`;
+      }
+      return `root:${root ? root.id : goal.id}`;
+    }
+
+    function populateGoalTreeGroupFilter() {
+      const select = document.getElementById('goalTreeGroupFilter');
+      const datalist = document.getElementById('existingTreeNamesList');
+      if (!select) return;
+
+      const groups = new Map();
+      const treeNames = new Set();
+
+      appState.goals.forEach(g => {
+        if ((g.treeName || '').trim()) {
+          treeNames.add(g.treeName.trim());
+        }
+        const key = getGoalTreeGroupKey(g);
+        if (!groups.has(key)) {
+          const root = getGoalRootNode(g);
+          const customName = (g.treeName || '').trim() || (root && (root.treeName || '').trim());
+          const label = customName
+            ? `🌿 ${customName}`
+            : `⭕ ${root ? root.title : g.title} ルート`;
+          groups.set(key, { label, count: 0 });
+        }
+        groups.get(key).count += 1;
+      });
+
+      if (datalist) {
+        datalist.innerHTML = '';
+        treeNames.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          datalist.appendChild(opt);
+        });
+      }
+
+      if (currentGoalTreeGroup !== 'all' && !groups.has(currentGoalTreeGroup)) {
+        currentGoalTreeGroup = 'all';
+      }
+
+      select.innerHTML = '<option value="all">🌳 すべてのツリーを表示</option>';
+      groups.forEach((info, key) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = `info.label（{info.count}件）`;
+        if (currentGoalTreeGroup === key) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function setGoalTreeGroupFilter(groupKey) {
+      currentGoalTreeGroup = groupKey;
+      renderGoalsSection();
+    }
+
+    function onGoalParentSelectChange(parentId) {
+      if (!parentId) return;
+      const parent = appState.goals.find(g => g.id === parentId);
+      const treeNameInput = document.getElementById('goalTreeNameInput');
+      if (parent && parent.treeName && treeNameInput && !treeNameInput.value.trim()) {
+        treeNameInput.value = parent.treeName;
+      }
+    }
+
+    function updateGoalExpHint() {
+      const hintEl = document.getElementById('goalExpHint');
+      const catEl = document.getElementById('goalCategoryInput');
+      const expEl = document.getElementById('goalExpInput');
+      if (!hintEl || !catEl || !expEl) return;
+
+      const cat = catEl.value;
+      const exp = Math.max(0, parseInt(expEl.value, 10) || 0);
+      if (cat === 'gen') {
+        const perStat = Math.round(exp / 5);
+        hintEl.textContent = `🌟 「総合」は達成時に5つのパラメータへ均等（各 +${perStat} EXP）に割り振られます`;
+      } else {
+        const catInfo = GOAL_CATEGORIES[cat] || GOAL_CATEGORIES.str;
+        hintEl.textContent = `catInfo.icon達成時に「{catInfo.name}」へ +${exp} EXP が加算されます`;
+      }
+    }
+
     function populateGoalParentSelect(excludeGoalId = null, selectedParentId = '') {
       const select = document.getElementById('goalParentInput');
       if (!select) return;
-      select.innerHTML = '<option value="">🌱 なし（最初から挑戦できるスタート目標）</option>';
+      select.innerHTML = '<option value="">⭕ なし（真ん中から伸びるスタート目標）</option>';
 
       appState.goals.forEach(g => {
         if (excludeGoalId && g.id === excludeGoalId) return;
         const catInfo = GOAL_CATEGORIES[g.category] || GOAL_CATEGORIES.gen;
+        const tPrefix = (g.treeName || '').trim() ? `[${g.treeName.trim()}] ` : '';
         const opt = document.createElement('option');
         opt.value = g.id;
-        opt.textContent = `🔓 「${g.title}」（${catInfo.name}）達成後に解放`;
+        opt.textContent = `🔓 tPrefix「{g.title}」（${catInfo.name}）達成後に解放`;
         if (selectedParentId && g.id === selectedParentId) {
           opt.selected = true;
         }
@@ -3151,6 +3286,7 @@
       } else {
         treeEl.classList.add('hidden');
         listEl.classList.remove('hidden');
+        populateGoalTreeGroupFilter();
         populateGoalParentSelect(document.getElementById('editGoalId').value || null, document.getElementById('goalParentInput').value || '');
       }
       renderGoalsSection();
@@ -3184,8 +3320,11 @@
       return appState.goals.filter(g => {
         const catOk = currentGoalCategory === 'all' || (g.category || 'gen') === currentGoalCategory;
         if (!catOk) return false;
-        if (currentGoalFilter === 'pending') return !g.completed;
-        if (currentGoalFilter === 'completed') return Boolean(g.completed);
+        if (currentGoalFilter === 'pending' && g.completed) return false;
+        if (currentGoalFilter === 'completed' && !g.completed) return false;
+        if (currentGoalViewMode === 'list' && currentGoalTreeGroup !== 'all') {
+          if (getGoalTreeGroupKey(g) !== currentGoalTreeGroup) return false;
+        }
         return true;
       });
     }
@@ -3194,6 +3333,8 @@
       document.getElementById('editGoalId').value = '';
       document.getElementById('goalIconInput').value = '🌟';
       document.getElementById('goalCategoryInput').value = currentGoalCategory !== 'all' ? currentGoalCategory : 'gen';
+      document.getElementById('goalExpInput').value = '500';
+      document.getElementById('goalTreeNameInput').value = '';
       document.getElementById('goalCompletedInput').value = '0';
       populateGoalParentSelect(null, '');
       document.getElementById('goalTitleInput').value = '';
@@ -3201,6 +3342,7 @@
       document.getElementById('goalFormModeLabel').innerHTML = '<span>🌱</span> 新しい目標をツリーに追加';
       document.getElementById('goalSubmitBtn').textContent = 'ツリーに追加する 🌟';
       document.getElementById('cancelEditGoalBtn').classList.add('hidden');
+      updateGoalExpHint();
     }
 
     function startEditGoal(goalId) {
@@ -3215,6 +3357,8 @@
       document.getElementById('editGoalId').value = g.id;
       document.getElementById('goalIconInput').value = g.icon || '🌟';
       document.getElementById('goalCategoryInput').value = g.category || 'gen';
+      document.getElementById('goalExpInput').value = typeof g.exp === 'number' ? g.exp : 500;
+      document.getElementById('goalTreeNameInput').value = g.treeName || '';
       document.getElementById('goalCompletedInput').value = g.completed ? '1' : '0';
       populateGoalParentSelect(g.id, g.parentId || '');
       document.getElementById('goalTitleInput').value = g.title || '';
@@ -3222,6 +3366,7 @@
       document.getElementById('goalFormModeLabel').innerHTML = '<span>✏️</span> 目標を編集中';
       document.getElementById('goalSubmitBtn').textContent = '変更を保存する 🌟';
       document.getElementById('cancelEditGoalBtn').classList.remove('hidden');
+      updateGoalExpHint();
 
       const formEl = document.getElementById('goalForm');
       if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3244,6 +3389,8 @@
       const editId = document.getElementById('editGoalId').value;
       const icon = document.getElementById('goalIconInput').value.trim() || '🌟';
       const category = document.getElementById('goalCategoryInput').value || 'gen';
+      const exp = Math.max(0, parseInt(document.getElementById('goalExpInput').value, 10) || 0);
+      const treeName = document.getElementById('goalTreeNameInput').value.trim();
       const completed = document.getElementById('goalCompletedInput').value === '1';
       const parentId = document.getElementById('goalParentInput').value || null;
       const title = document.getElementById('goalTitleInput').value.trim();
@@ -3263,6 +3410,8 @@
           appState.goals[idx] = {
             ...prev,
             parentId,
+            treeName,
+            exp,
             icon,
             category,
             title,
@@ -3278,6 +3427,8 @@
         appState.goals.push({
           id: newId,
           parentId,
+          treeName,
+          exp,
           icon,
           category,
           title,
@@ -3313,16 +3464,22 @@
       g.completedAt = g.completed ? getTodayStr() : null;
       selectedGoalId = g.id;
       saveState();
-      renderGoalsSection();
 
       if (g.completed) {
+        const rewardExp = typeof g.exp === 'number' ? g.exp : 0;
+        if (rewardExp > 0) {
+          addExperienceLog(g.icon || '👑', `目標達成: ${g.title}`, g.category || 'gen', rewardExp, getTodayStr(), g.treeName ? `ツリー: ${g.treeName}` : '');
+        } else {
+          renderGoalsSection();
+        }
         const unlockedChildren = appState.goals.filter(child => child.parentId === g.id && !child.completed);
         if (unlockedChildren.length > 0) {
-          showToast(`🎉 達成！次の目標「${unlockedChildren[0].title}」が解放されました！`);
+          showToast(`🎉 達成(+rewardExpEXP)！次の目標「{unlockedChildren[0].title}」が解放！`);
         } else {
-          showToast('目標達成おめでとう！🎉');
+          showToast(`🎉 目標達成おめでとう！ +${rewardExp} EXP獲得！`);
         }
       } else {
+        renderGoalsSection();
         showToast('未達成に戻しました');
       }
     }
@@ -3345,7 +3502,6 @@
       if (document.getElementById('editGoalId').value === goalId) {
         resetGoalForm();
       }
-      // 削除された目標を親にしていた子目標はスタート目標（parentId: null）に昇格
       appState.goals = appState.goals
         .filter(g => g.id !== goalId)
         .map(g => (g.parentId === goalId ? { ...g, parentId: null } : g));
@@ -3379,12 +3535,13 @@
         renderSkillTreeGraph(filtered);
         renderSelectedGoalDetail(filtered);
       } else {
+        populateGoalTreeGroupFilter();
         populateGoalParentSelect(document.getElementById('editGoalId').value || null, document.getElementById('goalParentInput').value || '');
         renderGoalListItems(filtered);
       }
     }
 
-    // RPG風の階層型（ステップ進化）スキルツリー描画
+    // 第五人格（内在人格）風：真ん中の⭕から四方八方に枝が放射状に伸びていくスキルツリー
     function renderSkillTreeGraph(filteredGoals) {
       const area = document.getElementById('skillTreeCanvasArea');
       const inner = document.getElementById('skillTreeInner');
@@ -3398,7 +3555,7 @@
       const catMeta = currentGoalCategory === 'all'
         ? { icon: '🌟', name: '全分類' }
         : (GOAL_CATEGORIES[currentGoalCategory] || GOAL_CATEGORIES.gen);
-      if (headerEl) headerEl.textContent = `${catMeta.icon} ${catMeta.name} スキルツリー`;
+      if (headerEl) headerEl.textContent = `${catMeta.icon} ${catMeta.name} 放射スキルツリー`;
       if (countEl) countEl.textContent = `${filteredGoals.length} ノード`;
 
       svg.innerHTML = '';
@@ -3434,9 +3591,11 @@
         }
       });
 
-      // 木構造のリーフ数（幅）と深さ（ステップ数）を計算して重ならない座標を配置
+      // サブツリーの葉の重みと最大階層（深さ）を計算
       const leafWeight = {};
-      function computeWeight(nodeId, visited = new Set()) {
+      let maxDepth = 1;
+      function computeWeight(nodeId, depth = 1, visited = new Set()) {
+        maxDepth = Math.max(maxDepth, depth);
         if (visited.has(nodeId)) return 1;
         visited.add(nodeId);
         const kids = childrenMap[nodeId] || [];
@@ -3446,118 +3605,115 @@
         }
         let sum = 0;
         kids.forEach(k => {
-          sum += computeWeight(k.id, new Set(visited));
+          sum += computeWeight(k.id, depth + 1, new Set(visited));
         });
         leafWeight[nodeId] = Math.max(1, sum);
         return leafWeight[nodeId];
       }
 
-      let totalUnits = 0;
+      let totalWeight = 0;
       roots.forEach(r => {
-        totalUnits += computeWeight(r.id);
+        totalWeight += computeWeight(r.id, 1);
       });
 
-      let maxDepth = 0;
-      const nodePositions = {};
-      const colWidth = 104;
-      const rowHeight = 108;
-      const padX = 24;
-      const padTop = 44;
-
-      function assignCoords(node, depth, startUnit, visited = new Set()) {
-        if (visited.has(node.id)) return;
-        visited.add(node.id);
-        maxDepth = Math.max(maxDepth, depth);
-        const w = leafWeight[node.id] || 1;
-        const centerUnit = startUnit + w / 2;
-        nodePositions[node.id] = {
-          x: padX + centerUnit * colWidth,
-          y: padTop + depth * rowHeight,
-          depth
-        };
-
-        let cursorUnit = startUnit;
-        (childrenMap[node.id] || []).forEach(child => {
-          assignCoords(child, depth + 1, cursorUnit, new Set(visited));
-          cursorUnit += leafWeight[child.id] || 1;
-        });
-      }
-
-      let rootCursor = 0;
-      roots.forEach(r => {
-        assignCoords(r, 0, rootCursor);
-        rootCursor += leafWeight[r.id] || 1;
-      });
-
+      const ringStep = 94;
+      const maxRadius = maxDepth * ringStep + 68;
       const baseW = area.clientWidth || 340;
       const baseH = area.clientHeight || 384;
-      const contentW = Math.max(baseW, padX * 2 + totalUnits * colWidth);
-      const contentH = Math.max(baseH, padTop + (maxDepth + 1) * rowHeight + 24);
+      const contentSize = Math.max(baseW, baseH, maxRadius * 2);
 
-      // コンテンツ幅がキャンバスより狭い場合は中央寄せ
-      const offsetX = contentW === baseW ? (baseW - (totalUnits * colWidth)) / 2 - padX : 0;
-      Object.keys(nodePositions).forEach(id => {
-        nodePositions[id].x += offsetX;
-      });
+      inner.style.width = `${contentSize}px`;
+      inner.style.height = `${contentSize}px`;
+      svg.setAttribute('viewBox', `0 0 ${contentSize} ${contentSize}`);
 
-      inner.style.width = `${contentW}px`;
-      inner.style.height = `${contentH}px`;
-      svg.setAttribute('viewBox', `0 0 ${contentW} ${contentH}`);
+      const cx = contentSize / 2;
+      const cy = contentSize / 2;
 
-      // 各ステップ段の薄い背景帯＆STEPラベル
-      for (let d = 0; d <= maxDepth; d++) {
-        const bandY = padTop + d * rowHeight - 34;
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', '8');
-        rect.setAttribute('y', bandY);
-        rect.setAttribute('width', contentW - 16);
-        rect.setAttribute('height', rowHeight - 10);
-        rect.setAttribute('rx', '16');
-        rect.setAttribute('fill', d % 2 === 0 ? 'rgba(255, 255, 255, 0.55)' : 'rgba(249, 198, 215, 0.22)');
-        svg.appendChild(rect);
-
-        const stepText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        stepText.setAttribute('x', '18');
-        stepText.setAttribute('y', bandY + 15);
-        stepText.setAttribute('fill', '#e51943');
-        stepText.setAttribute('font-size', '9');
-        stepText.setAttribute('font-weight', '900');
-        stepText.textContent = `STEP ${d + 1}`;
-        svg.appendChild(stepText);
+      // 蜘蛛の巣・星座盤のような同心円ガイドリング
+      for (let d = 1; d <= maxDepth; d++) {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', cx);
+        ring.setAttribute('cy', cy);
+        ring.setAttribute('r', d * ringStep);
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', 'rgba(229, 25, 67, 0.14)');
+        ring.setAttribute('stroke-width', '1.2');
+        ring.setAttribute('stroke-dasharray', '4 4');
+        svg.appendChild(ring);
       }
 
-      // 親→子への曲線コネクタ＆矢印描画
-      filteredGoals.forEach(g => {
-        if (!g.parentId || !nodePositions[g.parentId] || !nodePositions[g.id]) return;
-        const pPos = nodePositions[g.parentId];
-        const cPos = nodePositions[g.id];
-        const parentGoal = appState.goals.find(item => item.id === g.parentId);
-        const isLineUnlocked = parentGoal && parentGoal.completed;
+      // 放射状の角度配分（真上 -90度 から時計回りに均等展開）
+      const nodePositions = {};
+      function assignRadialCoords(node, depth, startAngle, endAngle, visited = new Set()) {
+        if (visited.has(node.id)) return;
+        visited.add(node.id);
+        const midAngle = (startAngle + endAngle) / 2;
+        const r = depth * ringStep;
+        nodePositions[node.id] = {
+          x: cx + Math.cos(midAngle) * r,
+          y: cy + Math.sin(midAngle) * r,
+          angle: midAngle
+        };
 
-        const startX = pPos.x;
-        const startY = pPos.y + 22;
-        const endX = cPos.x;
-        const endY = cPos.y - 26;
-        const midY = (startY + endY) / 2;
-
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', g.completed ? '#e51943' : isLineUnlocked ? '#f05a7e' : '#d4d4d8');
-        path.setAttribute('stroke-width', g.completed ? '3.5' : isLineUnlocked ? '2.8' : '2');
-        if (!isLineUnlocked) {
-          path.setAttribute('stroke-dasharray', '4 4');
+        const kids = childrenMap[node.id] || [];
+        if (kids.length > 0) {
+          const wTotal = leafWeight[node.id] || kids.length;
+          let currAngle = startAngle;
+          kids.forEach(child => {
+            const share = ((leafWeight[child.id] || 1) / wTotal) * (endAngle - startAngle);
+            assignRadialCoords(child, depth + 1, currAngle, currAngle + share, new Set(visited));
+            currAngle += share;
+          });
         }
-        svg.appendChild(path);
+      }
 
-        // 先端の小さな下向き矢印（▼）
-        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        arrow.setAttribute('points', `${endX},${endY + 3} ${endX - 4.5},${endY - 4} ${endX + 4.5},${endY - 4}`);
-        arrow.setAttribute('fill', g.completed ? '#e51943' : isLineUnlocked ? '#f05a7e' : '#a1a1aa');
-        svg.appendChild(arrow);
+      let cursorAngle = -Math.PI / 2;
+      const fullCircle = Math.PI * 2;
+      roots.forEach(root => {
+        const share = ((leafWeight[root.id] || 1) / Math.max(1, totalWeight)) * fullCircle;
+        assignRadialCoords(root, 1, cursorAngle - share / 2, cursorAngle + share / 2);
+        cursorAngle += share;
       });
 
-      // ノードボタン配置（🔒ロック中 / ✨挑戦可能 / 👑達成済み）
+      // 中心コア（⭕）からルート目標、および親→子への枝ライン描画
+      filteredGoals.forEach(g => {
+        const cPos = nodePositions[g.id];
+        if (!cPos) return;
+
+        const hasParent = g.parentId && nodePositions[g.parentId];
+        const pPos = hasParent ? nodePositions[g.parentId] : { x: cx, y: cy };
+        const parentGoal = hasParent ? appState.goals.find(item => item.id === g.parentId) : null;
+        const isLineUnlocked = !hasParent || (parentGoal && parentGoal.completed);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', pPos.x);
+        line.setAttribute('y1', pPos.y);
+        line.setAttribute('x2', cPos.x);
+        line.setAttribute('y2', cPos.y);
+        line.setAttribute('stroke', g.completed ? '#e51943' : isLineUnlocked ? '#f05a7e' : '#d4d4d8');
+        line.setAttribute('stroke-width', g.completed ? '3.5' : isLineUnlocked ? '2.5' : '1.8');
+        if (!isLineUnlocked) {
+          line.setAttribute('stroke-dasharray', '4 4');
+        }
+        svg.appendChild(line);
+      });
+
+      // 真ん中の起点コア（⭕ START）
+      const coreOuter = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      coreOuter.setAttribute('cx', cx);
+      coreOuter.setAttribute('cy', cy);
+      coreOuter.setAttribute('r', '26');
+      coreOuter.setAttribute('fill', 'rgba(229, 25, 67, 0.12)');
+      svg.appendChild(coreOuter);
+
+      const coreEl = document.createElement('div');
+      coreEl.style.left = `${cx}px`;
+      coreEl.style.top = `${cy}px`;
+      coreEl.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-gradient-to-br from-cute-vivid to-cute-rose text-white border-2 border-white shadow-pink-glow flex flex-col items-center justify-center pointer-events-none z-10';
+      coreEl.innerHTML = `<span class="text-sm leading-none">⭕</span><span class="text-[7px] font-black tracking-tighter mt-0.5">START</span>`;
+      nodesLayer.appendChild(coreEl);
+
+      // 各目標ノードを放射状に配置
       filteredGoals.forEach(g => {
         const pos = nodePositions[g.id];
         if (!pos) return;
@@ -3592,15 +3748,21 @@
 
         nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition ${selectedRing}`;
         nodeBtn.innerHTML = `
-          <div class="w-11 h-11 rounded-full ${circleStyle} flex items-center justify-center text-lg relative">
+          <div class="w-10 h-10 rounded-full ${circleStyle} flex items-center justify-center text-base relative">
             <span>${escapeHtml(g.icon || '🌟')}</span>
             ${badgeHtml}
           </div>
-          <span class="mt-1 max-w-[88px] truncate px-2 py-0.5 rounded-full text-[9.5px] font-black shadow-2xs ${labelStyle}">
+          <span class="mt-1 max-w-[82px] truncate px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-2xs ${labelStyle}">
             ${escapeHtml(g.title)}
           </span>
         `;
         nodesLayer.appendChild(nodeBtn);
+      });
+
+      // 中央コアが画面の真ん中に来るように初期スクロール調整
+      requestAnimationFrame(() => {
+        area.scrollLeft = Math.max(0, (contentSize - area.clientWidth) / 2);
+        area.scrollTop = Math.max(0, (contentSize - area.clientHeight) / 2);
       });
     }
 
@@ -3622,6 +3784,7 @@
       const unlocked = isGoalUnlocked(target);
       const parentGoal = target.parentId ? appState.goals.find(p => p.id === target.parentId) : null;
       const childGoals = appState.goals.filter(c => c.parentId === target.id);
+      const rewardExp = typeof target.exp === 'number' ? target.exp : 0;
 
       const globalIdx = appState.goals.findIndex(item => item.id === target.id);
       const canUp = globalIdx > 0;
@@ -3630,12 +3793,12 @@
       const statusBadgeText = target.completed
         ? `👑 達成済み${target.completedAt ? ' (' + target.completedAt.slice(5).replace('-', '/') + ')' : ''}`
         : unlocked
-          ? '✨ 挑戦可能（解放済み）'
-          : '🔒 未解放（前提目標の達成が必要）';
+          ? '✨ 挑戦可能'
+          : '🔒 未解放';
 
       const prereqHtml = parentGoal
         ? `<div class="mt-2 text-[11px] font-extrabold ${parentGoal.completed ? 'text-cute-leaf bg-emerald-50 border-emerald-200' : 'text-cute-magenta bg-cute-softBg border-cute-salmon'} border rounded-xl px-2.5 py-1.5">
-            ${parentGoal.completed ? '✅' : '🔑'} 解放条件：「${escapeHtml(parentGoal.title)}」の達成
+            parentGoal.completed?'✅':'🔑'解放条件：「{escapeHtml(parentGoal.title)}」の達成
           </div>`
         : '';
 
@@ -3662,6 +3825,10 @@
                 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${catInfo.badgeBg}">
                   ${catInfo.icon} ${catInfo.name}
                 </span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
+                  +${rewardExp} EXP
+                </span>
+                ${target.treeName ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cute-softBg text-cute-magenta border border-cute-baby">🌿 ${escapeHtml(target.treeName)}</span>` : ''}
                 <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${
                   target.completed
                     ? 'bg-cute-vivid text-white'
@@ -3704,7 +3871,7 @@
                   ? 'bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-pink-glow'
                   : 'bg-neutral-200 text-neutral-500'
             }">
-            ${target.completed ? '↩ 未達成に戻す' : unlocked ? '✓ 達成して次を解放！' : '🔒 先に前提目標を達成しよう'}
+            ${target.completed ? '↩ 未達成に戻す' : unlocked ? `✓ 達成 (+${rewardExp} EXP)` : '🔒 先に前提目標を達成しよう'}
           </button>
           <button type="button" onclick="startEditGoal('${target.id}')"
             class="px-3 py-2 rounded-2xl bg-cute-softBg text-cute-vivid text-xs font-extrabold border border-cute-baby">
@@ -3736,6 +3903,7 @@
         const catInfo = GOAL_CATEGORIES[g.category] || GOAL_CATEGORIES.gen;
         const unlocked = isGoalUnlocked(g);
         const parentGoal = g.parentId ? appState.goals.find(p => p.id === g.parentId) : null;
+        const rewardExp = typeof g.exp === 'number' ? g.exp : 0;
         const globalIdx = appState.goals.findIndex(item => item.id === g.id);
         const isFirst = globalIdx === 0;
         const isLast = globalIdx === appState.goals.length - 1;
@@ -3762,6 +3930,10 @@
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${catInfo.badgeBg}">
                     ${catInfo.icon} ${catInfo.name}
                   </span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
+                    +${rewardExp} EXP
+                  </span>
+                  ${g.treeName ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cute-softBg text-cute-magenta border border-cute-baby">🌿 ${escapeHtml(g.treeName)}</span>` : ''}
                   <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${
                     g.completed
                       ? 'bg-cute-vivid text-white'
@@ -3918,8 +4090,8 @@
 
       entries.forEach((entry, idx) => {
         const dObj = new Date(entry.timestamp || Date.now());
-        const timeStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
-        const dateLabel = entry.dateStr === todayStr ? `今日 ${timeStr}` : `${(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
+        const timeStr = `String(dObj.getHours()).padStart(2,'0'):{String(dObj.getMinutes()).padStart(2, '0')}`;
+        const dateLabel = entry.dateStr === todayStr ? `今日 timeStr`:`{(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
         const moodText = MOOD_LABELS[entry.mood] || 'メモ';
         const isLast = idx === entries.length - 1;
 
