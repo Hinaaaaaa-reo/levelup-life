@@ -1232,20 +1232,26 @@
     // 2. 初期化・データ永続化 (localStorage)
     // ==========================================
     function initApp() {
-      loadState();
-      selectedCalendarDate = getTodayStr();
-      updateHeaderDate();
-      const dateInput = document.getElementById('bodyDateInput');
-      if (dateInput) dateInput.value = getTodayStr();
-      renderAll();
-      window.addEventListener('resize', () => {
-        if (!document.getElementById('tab-body').classList.contains('hidden')) {
-          drawBodyLineChart();
-        }
-        if (!document.getElementById('tab-goals').classList.contains('hidden') && currentGoalViewMode === 'tree') {
-          renderSkillTreeGraph(getFilteredGoals());
-        }
-      });
+      try {
+        loadState();
+        selectedCalendarDate = getTodayStr();
+        updateHeaderDate();
+        const dateInput = document.getElementById('bodyDateInput');
+        if (dateInput) dateInput.value = getTodayStr();
+        renderAll();
+        window.addEventListener('resize', () => {
+          const bodyTab = document.getElementById('tab-body');
+          const goalsTab = document.getElementById('tab-goals');
+          if (bodyTab && !bodyTab.classList.contains('hidden')) {
+            drawBodyLineChart();
+          }
+          if (goalsTab && !goalsTab.classList.contains('hidden') && currentGoalViewMode === 'tree') {
+            renderSkillTreeGraph(getFilteredGoals());
+          }
+        });
+      } catch (err) {
+        console.error('Init error:', err);
+      }
     }
 
     function loadState() {
@@ -1306,7 +1312,8 @@
       const now = new Date();
       const days = ['日', '月', '火', '水', '木', '金', '土'];
       const text = `now.getMonth()+1月{now.getDate()}日 (${days[now.getDay()]})`;
-      document.getElementById('headerDate').textContent = text;
+      const headerEl = document.getElementById('headerDate');
+      if (headerEl) headerEl.textContent = text;
     }
 
     // ==========================================
@@ -1345,7 +1352,12 @@
         return { streak: 0, tickets: 0, protectedDates: [] };
       }
 
-      const activeDateSet = new Set(appState.logs.map(l => l.dateStr));
+      const validDates = appState.logs.map(l => l.dateStr).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
+      if (validDates.length === 0) {
+        return { streak: 0, tickets: 0, protectedDates: [] };
+      }
+
+      const activeDateSet = new Set(validDates);
       const sortedAsc = [...activeDateSet].sort();
       const todayStr = getTodayStr();
 
@@ -1359,8 +1371,10 @@
       let streak = 0;
       let tickets = 0;
       const protectedDates = [];
+      let safetyCounter = 0;
 
-      while (cursor <= todayStr) {
+      while (cursor <= todayStr && safetyCounter < 10000) {
+        safetyCounter++;
         if (activeDateSet.has(cursor)) {
           streak++;
           if (streak % 7 === 0) {
@@ -2069,7 +2083,7 @@
       renderHistoryCalendar();
     }
 
-    function selectCalendarDate(dateStr) {
+    function onClickCalendarDate(dateStr) {
       selectedCalendarDate = dateStr;
       renderHistoryCalendar();
     }
@@ -2158,7 +2172,7 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => selectCalendarDate(dateStr);
+        btn.onclick = () => onClickCalendarDate(dateStr);
         btn.style.cssText = bgStyle;
         btn.className = `h-12 rounded-xl border flex flex-col items-center justify-between py-1 px-0.5 transition active:scale-95 relative ${dayExp >= 750 ? 'shadow-2xs' : ''} ${ringClass}`;
 
@@ -4210,7 +4224,10 @@
         .replace(/'/g, '&#39;');
     }
 
-    initApp();
+    window.addEventListener('DOMContentLoaded', initApp);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      initApp();
+    }
   </script>
 </body>
 </html>
