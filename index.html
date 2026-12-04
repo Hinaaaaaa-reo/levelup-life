@@ -416,7 +416,77 @@
         </div>
       </section>
 
-      <!-- ==================== タブ3: 履歴タイムライン ==================== -->
+      <!-- ==================== タブ3: 日記（気が向いた時に連なるメモ） ==================== -->
+      <section id="tab-diary" class="hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
+            <span>📔</span> ひとこと日記・メモ
+          </h2>
+          <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="diaryCountLabel">0件</span>
+        </div>
+
+        <!-- 気が向いた時にすぐ書けるメモ投稿フォーム -->
+        <form onsubmit="handleDiarySubmit(event)" id="diaryForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="diaryFormModeLabel" class="text-xs font-black text-cute-ink flex items-center gap-1.5">
+              <span>🍓</span> 気が向いた時にメモを残す
+            </span>
+            <button type="button" id="cancelEditDiaryBtn" onclick="resetDiaryForm()" class="hidden text-[11px] font-bold text-cute-vivid underline">
+              キャンセル
+            </button>
+          </div>
+          <input type="hidden" id="editDiaryId" value="">
+
+          <!-- 気分セレクタ -->
+          <div>
+            <label class="block text-[10px] font-extrabold text-cute-magenta mb-1.5">いまの気分</label>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="diaryMoodSelector">
+              <button type="button" onclick="selectDiaryMood('🍓')" data-mood="🍓"
+                class="diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-black border transition bg-cute-vivid text-white border-cute-vivid">
+                🍓 ごきげん
+              </button>
+              <button type="button" onclick="selectDiaryMood('🌸')" data-mood="🌸"
+                class="diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-cute-softBg text-cute-ink border-cute-baby">
+                🌸 ほっこり
+              </button>
+              <button type="button" onclick="selectDiaryMood('✨')" data-mood="✨"
+                class="diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-cute-softBg text-cute-ink border-cute-baby">
+                ✨ わくわく
+              </button>
+              <button type="button" onclick="selectDiaryMood('💭')" data-mood="💭"
+                class="diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-cute-softBg text-cute-ink border-cute-baby">
+                💭 ぼんやり
+              </button>
+              <button type="button" onclick="selectDiaryMood('☁️')" data-mood="☁️"
+                class="diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-cute-softBg text-cute-ink border-cute-baby">
+                ☁️ ちょっと疲れ気味
+              </button>
+            </div>
+            <input type="hidden" id="diaryMoodInput" value="🍓">
+          </div>
+
+          <div>
+            <input type="text" id="diaryTitleInput" placeholder="見出し・タイトル（任意・空欄でもOK）"
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+          </div>
+
+          <div>
+            <textarea id="diaryBodyInput" rows="3" required placeholder="思ったことや今日の出来事、ちょっとしたメモを自由に書き留めよう..."
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2.5 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid resize-none leading-relaxed"></textarea>
+          </div>
+
+          <button type="submit" id="diarySubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white font-black text-xs py-3 rounded-2xl shadow-pink-glow">
+            メモを連ねる 💌
+          </button>
+        </form>
+
+        <!-- 連なっていく日記タイムライン -->
+        <div id="diaryTimeline" class="space-y-3">
+          <!-- JSで動的生成 -->
+        </div>
+      </section>
+
+      <!-- ==================== タブ4: 履歴タイムライン ==================== -->
       <section id="tab-history" class="hidden space-y-4">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
@@ -435,7 +505,7 @@
         </div>
       </section>
 
-      <!-- ==================== タブ4: 設定・称号・機種変更バックアップ ==================== -->
+      <!-- ==================== タブ5: 設定・称号・機種変更バックアップ ==================== -->
       <section id="tab-settings" class="hidden space-y-4">
         <h2 class="text-base font-black text-cute-ink flex items-center gap-2 px-1">
           <span>⚙️</span> 設定・称号・データ引き継ぎ
@@ -461,7 +531,7 @@
             <h3 class="text-sm font-black text-cute-ink">機種変更用データ引き継ぎ（ファイル保存）</h3>
           </div>
           <p class="text-xs text-cute-ink/80 leading-relaxed">
-            iPhoneの<strong class="text-cute-vivid">「ファイル」アプリ</strong>（iCloud Driveなど）にバックアップファイル（<code class="bg-cute-softBg text-cute-magenta px-1.5 py-0.5 rounded">.json</code>）を保存し、新しいiPhoneでアップロードすればレベル・履歴・クエストをそのまま引き継げます。
+            iPhoneの<strong class="text-cute-vivid">「ファイル」アプリ</strong>（iCloud Driveなど）にバックアップファイル（<code class="bg-cute-softBg text-cute-magenta px-1.5 py-0.5 rounded">.json</code>）を保存し、新しいiPhoneでアップロードすればレベル・履歴・クエスト・日記をそのまま引き継げます。
           </p>
 
           <!-- ファイルに保存（エクスポート） -->
@@ -503,23 +573,27 @@
 
     </main>
 
-    <!-- 下部ナビゲーションバー（4タブ構成：ホーム / ボディ / 履歴 / 設定） -->
+    <!-- 下部ナビゲーションバー（5タブ構成：ホーム / ボディ / 日記 / 履歴 / 設定） -->
     <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-30 shadow-lg">
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-vivid transition">
-        <span class="text-xl mb-0.5">🏠</span>
-        <span class="text-[11px] font-black">ホーム</span>
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-vivid transition">
+        <span class="text-lg mb-0.5">🏠</span>
+        <span class="text-[10px] font-black">ホーム</span>
       </button>
-      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-xl mb-0.5">📊</span>
-        <span class="text-[11px] font-bold">ボディ</span>
+      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-lg mb-0.5">📊</span>
+        <span class="text-[10px] font-bold">ボディ</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-xl mb-0.5">📖</span>
-        <span class="text-[11px] font-bold">履歴</span>
+      <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-lg mb-0.5">📔</span>
+        <span class="text-[10px] font-bold">日記</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/4 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-xl mb-0.5">⚙️</span>
-        <span class="text-[11px] font-bold">設定</span>
+      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-lg mb-0.5">📖</span>
+        <span class="text-[10px] font-bold">履歴</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-lg mb-0.5">⚙️</span>
+        <span class="text-[10px] font-bold">設定</span>
       </button>
     </nav>
   </div>
@@ -751,7 +825,7 @@
     <div class="bg-white border-2 border-cute-rose w-full max-w-xs rounded-3xl p-5 text-center space-y-4 shadow-xl">
       <div class="text-3xl">⚠️</div>
       <h3 class="text-base font-black text-cute-ink">本当にリセットしますか？</h3>
-      <p class="text-xs text-neutral-600">これまでのレベルと記録履歴がすべて消去されます（登録したクエストは残ります）。</p>
+      <p class="text-xs text-neutral-600">これまでのレベルと記録履歴がすべて消去されます（登録したクエストや日記は残ります）。</p>
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="closeResetConfirmModal()" class="bg-cute-offwhite text-cute-ink text-xs font-extrabold py-2.5 rounded-2xl">キャンセル</button>
         <button onclick="executeResetData()" class="bg-cute-wine text-white text-xs font-extrabold py-2.5 rounded-2xl">リセットする</button>
@@ -779,6 +853,14 @@
       int: { id: 'int', name: '知力', sub: '勉強・読書', icon: '📚', color: '#c91238', barClass: 'from-[#c91238] to-[#f05a7e]', badgeBg: 'bg-rose-50 text-[#c91238] border-rose-300' },
       cha: { id: 'cha', name: '魅力', sub: '美容・片付け', icon: '✨', color: '#eab308', barClass: 'from-[#eab308] to-[#fde047]', badgeBg: 'bg-amber-50 text-[#a16207] border-amber-300' },
       sav: { id: 'sav', name: '節約', sub: '貯金・自炊・節制', icon: '💰', color: '#0284c7', barClass: 'from-[#0284c7] to-[#38bdf8]', badgeBg: 'bg-sky-50 text-[#0284c7] border-sky-300' }
+    };
+
+    const MOOD_LABELS = {
+      '🍓': 'ごきげん',
+      '🌸': 'ほっこり',
+      '✨': 'わくわく',
+      '💭': 'ぼんやり',
+      '☁️': 'ちょっと疲れ気味'
     };
 
     // Lv.1〜Lv.200までの自分磨き系称号リスト（全18種類）
@@ -818,7 +900,8 @@
     let appState = {
       quests: [],
       logs: [],
-      bodyRecords: [] // { dateStr: 'YYYY-MM-DD', weight: number|null, fat: number|null, age: number|null }
+      bodyRecords: [], // { dateStr: 'YYYY-MM-DD', weight: number|null, fat: number|null, age: number|null }
+      diaryEntries: [] // { id, mood, title, body, dateStr, timestamp }
     };
 
     // 検索・タブフィルタ状態（初期は「★ お気に入り」）
@@ -847,7 +930,6 @@
 
     function loadState() {
       try {
-        // 旧バージョンキーからの自動移行サポート
         const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('level_up_life_devil_v1');
         if (saved) {
           const parsed = JSON.parse(saved);
@@ -856,17 +938,20 @@
             : [...DEFAULT_QUESTS];
           appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           appState.bodyRecords = Array.isArray(parsed.bodyRecords) ? parsed.bodyRecords : [];
+          appState.diaryEntries = Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [];
           saveState();
         } else {
           appState.quests = [...DEFAULT_QUESTS];
           appState.logs = [];
           appState.bodyRecords = [];
+          appState.diaryEntries = [];
           saveState();
         }
       } catch (e) {
         appState.quests = [...DEFAULT_QUESTS];
         appState.logs = [];
         appState.bodyRecords = [];
+        appState.diaryEntries = [];
       }
     }
 
@@ -1259,6 +1344,7 @@
       renderTodayMiniLogs();
       renderHistory();
       renderBodySection();
+      renderDiarySection();
     }
 
     function renderDashboard() {
@@ -2085,7 +2171,8 @@
           appState = {
             quests: importedData.quests.map(q => ({ ...q, favorite: Boolean(q.favorite) })),
             logs: importedData.logs,
-            bodyRecords: Array.isArray(importedData.bodyRecords) ? importedData.bodyRecords : []
+            bodyRecords: Array.isArray(importedData.bodyRecords) ? importedData.bodyRecords : [],
+            diaryEntries: Array.isArray(importedData.diaryEntries) ? importedData.diaryEntries : []
           };
           saveState();
           renderAll();
@@ -2441,10 +2528,170 @@
     }
 
     // ==========================================
-    // 11. タブ切り替え・ユーティリティ
+    // 11. 日記（気が向いた時に連なるメモ）機能
+    // ==========================================
+    function selectDiaryMood(mood) {
+      document.getElementById('diaryMoodInput').value = mood;
+      document.querySelectorAll('.diary-mood-btn').forEach(btn => {
+        if (btn.dataset.mood === mood) {
+          btn.className = 'diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-black border transition bg-cute-vivid text-white border-cute-vivid shadow-2xs';
+        } else {
+          btn.className = 'diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-cute-softBg text-cute-ink border-cute-baby';
+        }
+      });
+    }
+
+    function resetDiaryForm() {
+      document.getElementById('editDiaryId').value = '';
+      selectDiaryMood('🍓');
+      document.getElementById('diaryTitleInput').value = '';
+      document.getElementById('diaryBodyInput').value = '';
+      document.getElementById('diaryFormModeLabel').innerHTML = '<span>🍓</span> 気が向いた時にメモを残す';
+      document.getElementById('diarySubmitBtn').textContent = 'メモを連ねる 💌';
+      document.getElementById('cancelEditDiaryBtn').classList.add('hidden');
+    }
+
+    function startEditDiaryEntry(entryId) {
+      const entry = appState.diaryEntries.find(e => e.id === entryId);
+      if (!entry) return;
+
+      document.getElementById('editDiaryId').value = entry.id;
+      selectDiaryMood(entry.mood || '🍓');
+      document.getElementById('diaryTitleInput').value = entry.title || '';
+      document.getElementById('diaryBodyInput').value = entry.body || '';
+      document.getElementById('diaryFormModeLabel').innerHTML = '<span>✏️</span> メモを編集中';
+      document.getElementById('diarySubmitBtn').textContent = '変更を保存する 💌';
+      document.getElementById('cancelEditDiaryBtn').classList.remove('hidden');
+
+      const formEl = document.getElementById('diaryForm');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function handleDiarySubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editDiaryId').value;
+      const mood = document.getElementById('diaryMoodInput').value || '🍓';
+      const title = document.getElementById('diaryTitleInput').value.trim();
+      const body = document.getElementById('diaryBodyInput').value.trim();
+
+      if (!body) return;
+
+      if (editId) {
+        const idx = appState.diaryEntries.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          appState.diaryEntries[idx] = {
+            ...appState.diaryEntries[idx],
+            mood,
+            title,
+            body
+          };
+          saveState();
+          resetDiaryForm();
+          renderDiarySection();
+          showToast('日記メモを更新しました 💌');
+        }
+      } else {
+        const now = Date.now();
+        appState.diaryEntries.unshift({
+          id: 'diary_' + now + '_' + Math.random().toString(36).substr(2, 5),
+          mood,
+          title,
+          body,
+          dateStr: getTodayStr(),
+          timestamp: now
+        });
+        saveState();
+        resetDiaryForm();
+        renderDiarySection();
+        showToast('日記メモを追加しました 💌');
+      }
+    }
+
+    function deleteDiaryEntry(entryId) {
+      if (document.getElementById('editDiaryId').value === entryId) {
+        resetDiaryForm();
+      }
+      appState.diaryEntries = appState.diaryEntries.filter(item => item.id !== entryId);
+      saveState();
+      renderDiarySection();
+      showToast('日記メモを削除しました');
+    }
+
+    function renderDiarySection() {
+      const container = document.getElementById('diaryTimeline');
+      const countEl = document.getElementById('diaryCountLabel');
+      const entries = [...appState.diaryEntries].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      if (countEl) countEl.textContent = `${entries.length}件`;
+      if (!container) return;
+
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 bg-white border-2 border-dashed border-cute-salmon rounded-3xl text-xs font-bold text-cute-magenta leading-relaxed shadow-card-soft">
+            まだ日記メモがありません 🍓<br>
+            気が向いたときに上のフォームからぽちっと書き留めてみよう！
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      const todayStr = getTodayStr();
+
+      entries.forEach((entry, idx) => {
+        const dObj = new Date(entry.timestamp || Date.now());
+        const timeStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+        const dateLabel = entry.dateStr === todayStr ? `今日 ${timeStr}` : `${(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
+        const moodText = MOOD_LABELS[entry.mood] || 'メモ';
+        const isLast = idx === entries.length - 1;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative pl-5';
+
+        const lineHtml = !isLast
+          ? `<div class="absolute left-[7px] top-6 bottom-[-14px] w-0.5 bg-cute-salmon/70"></div>`
+          : '';
+
+        const titleHtml = entry.title
+          ? `<div class="text-xs font-black text-cute-ink mb-1">${escapeHtml(entry.title)}</div>`
+          : '';
+
+        wrapper.innerHTML = `
+          ${lineHtml}
+          <div class="absolute left-0 top-3.5 w-4 h-4 rounded-full bg-cute-vivid border-2 border-white shadow-2xs"></div>
+          <div class="bg-white border-2 border-cute-baby rounded-3xl p-3.5 shadow-card-soft space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cute-softBg border border-cute-baby text-[10px] font-black text-cute-vivid">
+                  <span>${escapeHtml(entry.mood || '🍓')}</span>
+                  <span>${escapeHtml(moodText)}</span>
+                </span>
+                <span class="text-[10px] font-bold text-cute-magenta">${escapeHtml(dateLabel)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="startEditDiaryEntry('${entry.id}')" class="text-[10px] font-extrabold text-cute-vivid bg-cute-softBg hover:bg-cute-baby px-2 py-0.5 rounded-full transition">
+                  編集
+                </button>
+                <button type="button" onclick="deleteDiaryEntry('${entry.id}')" class="text-[10px] font-bold text-cute-magenta hover:text-cute-wine px-2 py-0.5 rounded-full transition">
+                  削除
+                </button>
+              </div>
+            </div>
+            ${titleHtml}
+            <p class="text-xs font-bold text-cute-ink/90 whitespace-pre-wrap leading-relaxed break-words">${escapeHtml(entry.body)}</p>
+          </div>
+        `;
+        container.appendChild(wrapper);
+      });
+    }
+
+    // ==========================================
+    // 12. タブ切り替え・ユーティリティ
     // ==========================================
     function switchTab(tabName) {
-      ['home', 'body', 'history', 'settings'].forEach(t => {
+      ['home', 'body', 'diary', 'history', 'settings'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
         navBtn.classList.remove('text-cute-vivid');
@@ -2458,6 +2705,7 @@
 
       if (tabName === 'history') renderHistory();
       if (tabName === 'body') renderBodySection();
+      if (tabName === 'diary') renderDiarySection();
     }
 
     function showLevelUpModal(newLevel, newTitle) {
