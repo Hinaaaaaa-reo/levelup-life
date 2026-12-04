@@ -60,6 +60,9 @@
       background-image: radial-gradient(rgba(255, 255, 255, 0.65) 2px, transparent 2px),
                         radial-gradient(rgba(229, 25, 67, 0.1) 1.5px, transparent 1.5px);
       background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
     /* スキルツリー盤面（可愛いミルキーピンク＆ふんわりドット） */
     .skill-tree-board {
       background-color: #fff5f8;
@@ -1267,13 +1270,13 @@
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
-      return `y-{m}-${d}`;
+      return `${y}-${m}-${d}`;
     }
 
     function updateHeaderDate() {
       const now = new Date();
       const days = ['日', '月', '火', '水', '木', '金', '土'];
-      const text = `now.getMonth()+1月{now.getDate()}日 (${days[now.getDay()]})`;
+      const text = `${now.getMonth() + 1}月${now.getDate()}日 (${days[now.getDay()]})`;
       document.getElementById('headerDate').textContent = text;
     }
 
@@ -1321,7 +1324,7 @@
       const addDays = (dateStr, days) => {
         const d = new Date(dateStr + 'T00:00:00');
         d.setDate(d.getDate() + days);
-        return `d.getFullYear()-{String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       };
 
       let cursor = sortedAsc[0];
@@ -1423,7 +1426,7 @@
 
     function getCurrentTimeStr() {
       const now = new Date();
-      return `String(now.getHours()).padStart(2,'0'):{String(now.getMinutes()).padStart(2, '0')}`;
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
     function populatePresetQuestSelect(selectedQuestId = '') {
@@ -1435,7 +1438,7 @@
         const cat = CATEGORIES[q.category] || CATEGORIES.str;
         const opt = document.createElement('option');
         opt.value = q.id;
-        opt.textContent = `${q.icon || cat.icon} q.title（{cat.name} / +${q.exp} EXP）`;
+        opt.textContent = `${q.icon || cat.icon} ${q.title}（${cat.name} / +${q.exp} EXP）`;
         if (selectedQuestId && q.id === selectedQuestId) {
           opt.selected = true;
         }
@@ -1486,7 +1489,7 @@
         const log = appState.logs.find(l => l.id === logId);
         if (!log) return;
         const dObj = new Date(log.timestamp || Date.now());
-        const tStr = `String(dObj.getHours()).padStart(2,'0'):{String(dObj.getMinutes()).padStart(2, '0')}`;
+        const tStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
 
         editIdEl.value = log.id;
         questIdEl.value = log.questId || '';
@@ -1539,7 +1542,7 @@
       const title = titleInput.value.trim();
       const exp = Math.max(10, parseInt(expInput.value, 10) || 100);
       const memo = memoInput.value.trim();
-      const customTs = new Date(`dateStrT{timeStr}:00`).getTime() || Date.now();
+      const customTs = new Date(`${dateStr}T${timeStr}:00`).getTime() || Date.now();
 
       if (!title) return;
 
@@ -1568,7 +1571,7 @@
         titleInput.value = '';
         memoInput.value = '';
         closeCustomLogModal();
-        showToast(`「title」を記録！+{exp} EXP 🌸`);
+        showToast(`「${title}」を記録！ +${exp} EXP 🌸`);
       }
     }
 
@@ -1717,7 +1720,7 @@
               <span>${cat.icon}</span>
               <span>${cat.name}</span>
             </span>
-            <span class="font-black text-cute-vivid">Lv.info.level<spanclass="text-[10px]text-cute-magentafont-bold">({info.totalExp})</span></span>
+            <span class="font-black text-cute-vivid">Lv.${info.level} <span class="text-[10px] text-cute-magenta font-bold">(${info.totalExp})</span></span>
           </div>
           <div class="w-full h-2 bg-cute-baby/50 rounded-full overflow-hidden border border-cute-baby">
             <div class="h-full rounded-full bg-gradient-to-r ${cat.barClass} bar-transition" style="width: ${info.progressPercent}%"></div>
@@ -1946,7 +1949,7 @@
         dayLogs.forEach((log, idx) => {
           const cat = CATEGORIES[log.category] || CATEGORIES.str;
           const timeObj = new Date(log.timestamp);
-          const timeStr = `String(timeObj.getHours()).padStart(2,'0'):{String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
           const isFirst = idx === 0;
           const isLast = idx === dayLogs.length - 1;
           const memoHtml = log.memo
@@ -2048,7 +2051,7 @@
 
       const year = calendarViewYear;
       const month = calendarViewMonth;
-      const monthStrPrefix = `year-{String(month + 1).padStart(2, '0')}`;
+      const monthStrPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
       monthLabelEl.textContent = `${year}年 ${month + 1}月`;
 
       // 日ごとのEXP合計マップを作成
@@ -2074,7 +2077,7 @@
         }
       });
       if (monthSummaryEl) {
-        monthSummaryEl.textContent = `今月の達成: activeDaysInMonth日/+{totalExpInMonth.toLocaleString()} EXP`;
+        monthSummaryEl.textContent = `今月の達成: ${activeDaysInMonth}日 / +${totalExpInMonth.toLocaleString()} EXP`;
       }
 
       const firstDayOfWeek = new Date(year, month, 1).getDay();
@@ -2093,7 +2096,7 @@
 
       // 1日〜末日までのセル
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `year-{String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayExp = expByDate[dateStr] || 0;
         const hasBody = Boolean(bodyByDate[dateStr]);
         const isProtected = protectedSet.has(dateStr);
@@ -2194,14 +2197,14 @@
         dayLogs.forEach(log => {
           const cat = CATEGORIES[log.category] || CATEGORIES.str;
           const timeObj = new Date(log.timestamp);
-          const timeStr = `String(timeObj.getHours()).padStart(2,'0'):{String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
           logsHtml += `
             <div class="flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-2 text-xs">
               <div class="flex items-center gap-2 min-w-0 pr-2">
                 <span class="text-base shrink-0">${escapeHtml(log.icon || cat.icon)}</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-cute-ink truncate">${escapeHtml(log.title)}</div>
-                  <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ cat.name{log.memo ? ` ・ 📝${escapeHtml(log.memo)}` : ''}</div>
+                  <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ ${cat.name}${log.memo ? ` ・ 📝${escapeHtml(log.memo)}` : ''}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -2384,9 +2387,9 @@
               <span class="text-base shrink-0">${escapeHtml(q.icon || cat.icon)}</span>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-cute-ink truncate">
-                  q.favorite?'<spanclass="text-cute-vivid">★</span>':''{escapeHtml(q.title)}
+                  ${q.favorite ? '<span class="text-cute-vivid">★</span> ' : ''}${escapeHtml(q.title)}
                 </div>
-                <div class="text-[10px] font-bold text-cute-magenta">cat.name・+{q.exp} EXP</div>
+                <div class="text-[10px] font-bold text-cute-magenta">${cat.name} ・ +${q.exp} EXP</div>
               </div>
             </div>
           </div>
@@ -2680,7 +2683,7 @@
       const todayLogs = appState.logs.filter(l => l.dateStr === getTodayStr());
       const todayExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
 
-      const text = `💖 今日の自分磨きリザルト\n現在 Lv.levelInfo.level（{levelInfo.title}）\n本日獲得: +todayExpEXP（{todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
+      const text = `💖 今日の自分磨きリザルト\n現在 Lv.${levelInfo.level}（${levelInfo.title}）\n本日獲得: +${todayExp} EXP（${todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
 
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
@@ -2944,13 +2947,13 @@
         }
 
         const latest = valid[valid.length - 1][key];
-        valEl.innerHTML = `latest.toFixed(decimals)<spanclass="text-[10px]font-boldml-0.5">{unit}</span>`;
+        valEl.innerHTML = `${latest.toFixed(decimals)}<span class="text-[10px] font-bold ml-0.5">${unit}</span>`;
 
         if (valid.length >= 2) {
           const prev = valid[valid.length - 2][key];
           const diff = latest - prev;
           const sign = diff > 0 ? '+' : '';
-          diffEl.textContent = `前回比 sign{diff.toFixed(decimals)}${unit}`;
+          diffEl.textContent = `前回比 ${sign}${diff.toFixed(decimals)}${unit}`;
           diffEl.className = diff <= 0
             ? 'text-[10px] font-black mt-0.5 text-cute-vivid'
             : 'text-[10px] font-black mt-0.5 text-cute-magenta';
@@ -3122,7 +3125,7 @@
         const catInfo = GOAL_CATEGORIES[g.category] || GOAL_CATEGORIES.gen;
         const opt = document.createElement('option');
         opt.value = g.id;
-        opt.textContent = `🔓 「g.title」（{catInfo.name}）達成後に解放`;
+        opt.textContent = `🔓 「${g.title}」（${catInfo.name}）達成後に解放`;
         if (selectedParentId && g.id === selectedParentId) {
           opt.selected = true;
         }
@@ -3549,7 +3552,7 @@
 
         // 先端の小さな下向き矢印（▼）
         const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        arrow.setAttribute('points', `endX,{endY + 3} endX-4.5,{endY - 4} endX+4.5,{endY - 4}`);
+        arrow.setAttribute('points', `${endX},${endY + 3} ${endX - 4.5},${endY - 4} ${endX + 4.5},${endY - 4}`);
         arrow.setAttribute('fill', g.completed ? '#e51943' : isLineUnlocked ? '#f05a7e' : '#a1a1aa');
         svg.appendChild(arrow);
       });
@@ -3632,7 +3635,7 @@
 
       const prereqHtml = parentGoal
         ? `<div class="mt-2 text-[11px] font-extrabold ${parentGoal.completed ? 'text-cute-leaf bg-emerald-50 border-emerald-200' : 'text-cute-magenta bg-cute-softBg border-cute-salmon'} border rounded-xl px-2.5 py-1.5">
-            parentGoal.completed?'✅':'🔑'解放条件：「{escapeHtml(parentGoal.title)}」の達成
+            ${parentGoal.completed ? '✅' : '🔑'} 解放条件：「${escapeHtml(parentGoal.title)}」の達成
           </div>`
         : '';
 
@@ -3915,8 +3918,8 @@
 
       entries.forEach((entry, idx) => {
         const dObj = new Date(entry.timestamp || Date.now());
-        const timeStr = `String(dObj.getHours()).padStart(2,'0'):{String(dObj.getMinutes()).padStart(2, '0')}`;
-        const dateLabel = entry.dateStr === todayStr ? `今日 timeStr`:`{(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
+        const timeStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+        const dateLabel = entry.dateStr === todayStr ? `今日 ${timeStr}` : `${(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
         const moodText = MOOD_LABELS[entry.mood] || 'メモ';
         const isLast = idx === entries.length - 1;
 
@@ -4039,3 +4042,5 @@
   </script>
 </body>
 </html>
+
+
