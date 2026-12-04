@@ -63,6 +63,12 @@
       background-position: 0 0, 12px 12px;
     }
 
+    /* スキルツリー盤面（ダークネイビー＆円環グリッドで参考画像の雰囲気を再現） */
+    .skill-tree-board {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.96) 68%, rgba(9, 13, 26, 1) 100%);
+    }
+
     /* スクロールバー装飾 */
     ::-webkit-scrollbar {
       width: 4px;
@@ -416,8 +422,8 @@
         </div>
       </section>
 
-      <!-- ==================== タブ3: 目標ツリー（スキルツリー風） ==================== -->
-      <section id="tab-goals" class="hidden space-y-4">
+      <!-- ==================== タブ3: 目標スキルツリー ==================== -->
+      <section id="tab-goals" class="hidden space-y-3.5">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
             <span>🎯</span> 目標スキルツリー
@@ -425,60 +431,157 @@
           <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="goalsProgressLabel">0 / 0 達成</span>
         </div>
 
-        <!-- 目標入力フォーム -->
-        <form onsubmit="handleGoalSubmit(event)" id="goalForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
-          <div class="flex items-center justify-between">
-            <span id="goalFormModeLabel" class="text-xs font-black text-cute-ink flex items-center gap-1.5">
-              <span>🌱</span> 新しい目標をツリーに追加
-            </span>
-            <button type="button" id="cancelEditGoalBtn" onclick="resetGoalForm()" class="hidden text-[11px] font-bold text-cute-vivid underline">
-              キャンセル
-            </button>
-          </div>
-          <input type="hidden" id="editGoalId" value="">
-
-          <div class="grid grid-cols-12 gap-2">
-            <div class="col-span-3">
-              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">アイコン</label>
-              <input type="text" id="goalIconInput" value="🎯" maxlength="2" required
-                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-center text-base focus:outline-none focus:border-cute-vivid">
-            </div>
-            <div class="col-span-9">
-              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">目標タイトル</label>
-              <input type="text" id="goalTitleInput" placeholder="例：体脂肪率20%以下、貯金50万円" required
-                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
-            </div>
-          </div>
-
-          <div>
-            <input type="text" id="goalNoteInput" placeholder="メモ・達成条件など（任意）"
-              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
-          </div>
-
-          <button type="submit" id="goalSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white font-black text-xs py-2.5 rounded-2xl shadow-pink-glow">
-            ツリーに追加する ✨
+        <!-- 画面切り替えボタン（スキルツリー網 / リスト管理） -->
+        <div class="flex items-center gap-1.5 bg-white/85 p-1 rounded-full border-2 border-cute-baby shadow-2xs">
+          <button type="button" onclick="setGoalViewMode('tree')" data-goal-view="tree"
+            class="goal-view-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
+            🕸️ スキルツリー表示
           </button>
-        </form>
+          <button type="button" onclick="setGoalViewMode('list')" data-goal-view="list"
+            class="goal-view-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink">
+            📋 入力・入替リスト
+          </button>
+        </div>
 
-        <!-- 画面切り替えボタン（すべて / 未達成 / 達成済み） -->
-        <div class="flex items-center gap-1.5 bg-white/80 p-1.5 rounded-full border-2 border-cute-baby shadow-2xs">
+        <!-- 分類（カテゴリ）切り替えバー -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="goalCategoryTabs">
+          <button type="button" onclick="setGoalCategory('all')" data-goal-cat="all"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-black border transition bg-cute-ink text-white border-cute-ink shadow-2xs">
+            すべて
+          </button>
+          <button type="button" onclick="setGoalCategory('gen')" data-goal-cat="gen"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+            🌟 総合
+          </button>
+          <button type="button" onclick="setGoalCategory('str')" data-goal-cat="str"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+            💪 筋力
+          </button>
+          <button type="button" onclick="setGoalCategory('vit')" data-goal-cat="vit"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+            🥗 健康
+          </button>
+          <button type="button" onclick="setGoalCategory('int')" data-goal-cat="int"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+            📚 知力
+          </button>
+          <button type="button" onclick="setGoalCategory('cha')" data-goal-cat="cha"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+            ✨ 魅力
+          </button>
+          <button type="button" onclick="setGoalCategory('sav')" data-goal-cat="sav"
+            class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby">
+            💰 節約
+          </button>
+        </div>
+
+        <!-- 達成状態フィルタ（すべて / 未達成 / 達成済み） -->
+        <div class="flex items-center gap-1.5 bg-white/75 p-1 rounded-full border border-cute-baby">
           <button type="button" onclick="setGoalFilter('all')" data-goal-filter="all"
-            class="goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
-            🌳 すべて
+            class="goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-black transition bg-cute-vivid text-white">
+            すべて
           </button>
           <button type="button" onclick="setGoalFilter('pending')" data-goal-filter="pending"
-            class="goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink">
+            class="goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-extrabold transition text-cute-ink">
             🌱 未達成
           </button>
           <button type="button" onclick="setGoalFilter('completed')" data-goal-filter="completed"
-            class="goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink">
+            class="goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-extrabold transition text-cute-ink">
             🏆 達成済み
           </button>
         </div>
 
-        <!-- スキルツリー風 目標リスト -->
-        <div id="goalTreeContainer" class="space-y-3 pt-1">
-          <!-- JSで動的生成 -->
+        <!-- 【ツリー表示モード】参考画像風のスキルツリー網＋タップ詳細カード -->
+        <div id="goalTreeView" class="space-y-3">
+          <div class="skill-tree-board border-2 border-cute-vivid rounded-3xl p-3 shadow-xl relative overflow-hidden">
+            <div class="flex items-center justify-between text-[10px] font-bold text-sky-200/90 mb-2 px-1">
+              <span id="treeCategoryHeader">🌟 目標スキルツリー網</span>
+              <span>アイコンをタップして詳細を見る</span>
+            </div>
+
+            <!-- ライン描画SVG＋アイコンノード配置エリア -->
+            <div id="skillTreeCanvasArea" class="relative w-full h-80 rounded-2xl overflow-hidden select-none">
+              <svg id="skillTreeSvg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+              <div id="skillTreeNodesLayer" class="absolute inset-0"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 mt-2 px-1">
+              <span class="flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-cute-vivid border border-white"></span> 達成済み
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-700 border border-sky-300/70 ml-1"></span> 未達成
+              </span>
+              <span id="treeNodeCountLabel">0 ノード</span>
+            </div>
+          </div>
+
+          <!-- 選択中アイコンの詳細カード（タップで表示・達成切替・編集・削除・入替） -->
+          <div id="selectedGoalDetailCard" class="bg-white border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+
+        <!-- 【リスト表示モード】目標の入力・順番入れ替え・管理 -->
+        <div id="goalListView" class="hidden space-y-3.5">
+          <!-- 目標入力フォーム -->
+          <form onsubmit="handleGoalSubmit(event)" id="goalForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="goalFormModeLabel" class="text-xs font-black text-cute-ink flex items-center gap-1.5">
+                <span>🌱</span> 新しい目標をツリーに追加
+              </span>
+              <button type="button" id="cancelEditGoalBtn" onclick="resetGoalForm()" class="hidden text-[11px] font-bold text-cute-vivid underline">
+                キャンセル
+              </button>
+            </div>
+            <input type="hidden" id="editGoalId" value="">
+
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-3">
+                <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">アイコン</label>
+                <input type="text" id="goalIconInput" value="🎯" maxlength="2" required
+                  class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-center text-base focus:outline-none focus:border-cute-vivid">
+              </div>
+              <div class="col-span-5">
+                <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">分類（カテゴリ）</label>
+                <select id="goalCategoryInput"
+                  class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+                  <option value="gen">🌟 総合</option>
+                  <option value="str">💪 筋力</option>
+                  <option value="vit">🥗 健康</option>
+                  <option value="int">📚 知力</option>
+                  <option value="cha">✨ 魅力</option>
+                  <option value="sav">💰 節約</option>
+                </select>
+              </div>
+              <div class="col-span-4">
+                <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">状態</label>
+                <select id="goalCompletedInput"
+                  class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-xs font-bold text-cute-ink focus:outline-none focus:border-cute-vivid">
+                  <option value="0">🌱 未達成</option>
+                  <option value="1">🏆 達成済み</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">目標タイトル</label>
+              <input type="text" id="goalTitleInput" placeholder="例：体脂肪率20%以下、貯金50万円" required
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+            </div>
+
+            <div>
+              <input type="text" id="goalNoteInput" placeholder="メモ・達成条件・効果など（タップ時に表示されます）"
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+            </div>
+
+            <button type="submit" id="goalSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white font-black text-xs py-2.5 rounded-2xl shadow-pink-glow">
+              ツリーに追加する ✨
+            </button>
+          </form>
+
+          <!-- 順番入替・管理リスト -->
+          <div id="goalListContainer" class="space-y-2.5">
+            <!-- JSで動的生成 -->
+          </div>
         </div>
       </section>
 
@@ -925,6 +1028,16 @@
       sav: { id: 'sav', name: '節約', sub: '貯金・自炊・節制', icon: '💰', color: '#0284c7', barClass: 'from-[#0284c7] to-[#38bdf8]', badgeBg: 'bg-sky-50 text-[#0284c7] border-sky-300' }
     };
 
+    // 目標の分類定義（総合＋5ステータス）
+    const GOAL_CATEGORIES = {
+      gen: { id: 'gen', name: '総合', icon: '🌟', badgeBg: 'bg-purple-50 text-purple-700 border-purple-200' },
+      str: { id: 'str', name: '筋力', icon: '💪', badgeBg: CATEGORIES.str.badgeBg },
+      vit: { id: 'vit', name: '健康', icon: '🥗', badgeBg: CATEGORIES.vit.badgeBg },
+      int: { id: 'int', name: '知力', icon: '📚', badgeBg: CATEGORIES.int.badgeBg },
+      cha: { id: 'cha', name: '魅力', icon: '✨', badgeBg: CATEGORIES.cha.badgeBg },
+      sav: { id: 'sav', name: '節約', icon: '💰', badgeBg: CATEGORIES.sav.badgeBg }
+    };
+
     const MOOD_LABELS = {
       '🍓': 'ごきげん',
       '🌸': 'ほっこり',
@@ -966,21 +1079,34 @@
       { id: 'q6', icon: '🧹', title: '部屋の片付け・掃除', category: 'cha', exp: 120, favorite: false }
     ];
 
+    // 初期サンプル目標（分類ごとに見やすいツリーが作れるように配置）
+    const DEFAULT_GOALS = [
+      { id: 'goal_init_1', icon: '🔥', category: 'str', title: '週3回の運動を習慣化', note: 'まずは1回15分からでもOK。継続が土台になる。', completed: true, completedAt: '2026-11-20' },
+      { id: 'goal_init_2', icon: '🏋️', category: 'str', title: '体幹・プランク1分キープ', note: '姿勢改善と基礎筋力アップのステップ。', completed: false, completedAt: null },
+      { id: 'goal_init_3', icon: '🥗', category: 'vit', title: '毎日野菜＆タンパク質を意識', note: 'コンビニや外食でも一品プラスする習慣。', completed: true, completedAt: '2026-11-25' },
+      { id: 'goal_init_4', icon: '😴', category: 'vit', title: '睡眠7時間を安定確保', note: '寝る30分前にスマホを置いてコンディションを整える。', completed: false, completedAt: null },
+      { id: 'goal_init_5', icon: '📖', category: 'int', title: '月3冊の本を読み切る', note: '通勤・寝る前の15分読書の積み重ね。', completed: false, completedAt: null },
+      { id: 'goal_init_6', icon: '💰', category: 'sav', title: '先取り貯金口座を作る', note: 'お給料日に一定額を別口座へ移す仕組み化。', completed: false, completedAt: null }
+    ];
+
     // アプリの状態データ
     let appState = {
       quests: [],
       logs: [],
       bodyRecords: [], // { dateStr: 'YYYY-MM-DD', weight: number|null, fat: number|null, age: number|null }
       diaryEntries: [], // { id, mood, title, body, dateStr, timestamp }
-      goals: [] // { id, icon, title, note, completed, completedAt }
+      goals: [] // { id, icon, category, title, note, completed, completedAt }
     };
 
     // 検索・タブフィルタ状態（初期は「★ お気に入り」）
     let currentQuestFilter = 'fav';
     let currentQuestSearch = '';
 
-    // 目標ツリーフィルタ状態（'all' | 'pending' | 'completed'）
-    let currentGoalFilter = 'all';
+    // 目標ツリー画面状態
+    let currentGoalViewMode = 'tree'; // 'tree' | 'list'
+    let currentGoalCategory = 'all'; // 'all' | 'gen' | 'str' | 'vit' | 'int' | 'cha' | 'sav'
+    let currentGoalFilter = 'all'; // 'all' | 'pending' | 'completed'
+    let selectedGoalId = null;
 
     // ボディ折れ線グラフ状態
     let currentBodyMetric = 'weight'; // 'weight' | 'fat' | 'age'
@@ -999,6 +1125,9 @@
         if (!document.getElementById('tab-body').classList.contains('hidden')) {
           drawBodyLineChart();
         }
+        if (!document.getElementById('tab-goals').classList.contains('hidden') && currentGoalViewMode === 'tree') {
+          renderSkillTreeGraph();
+        }
       });
     }
 
@@ -1013,14 +1142,16 @@
           appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           appState.bodyRecords = Array.isArray(parsed.bodyRecords) ? parsed.bodyRecords : [];
           appState.diaryEntries = Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [];
-          appState.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+          appState.goals = Array.isArray(parsed.goals)
+            ? parsed.goals.map(g => ({ ...g, category: GOAL_CATEGORIES[g.category] ? g.category : 'gen' }))
+            : [...DEFAULT_GOALS];
           saveState();
         } else {
           appState.quests = [...DEFAULT_QUESTS];
           appState.logs = [];
           appState.bodyRecords = [];
           appState.diaryEntries = [];
-          appState.goals = [];
+          appState.goals = [...DEFAULT_GOALS];
           saveState();
         }
       } catch (e) {
@@ -1028,7 +1159,7 @@
         appState.logs = [];
         appState.bodyRecords = [];
         appState.diaryEntries = [];
-        appState.goals = [];
+        appState.goals = [...DEFAULT_GOALS];
       }
     }
 
@@ -1476,7 +1607,6 @@
       drawRadarChart(statLevelsForRadar);
     }
 
-    // レトロいちごミルク・レーダーチャート描画（5角形対応）
     function drawRadarChart(statLevels) {
       const canvas = document.getElementById('radarChart');
       if (!canvas) return;
@@ -1556,7 +1686,6 @@
       });
     }
 
-    // ワンタップクエストボタン描画（検索＆お気に入り絞り込み対応）
     function renderQuestButtons() {
       const grid = document.getElementById('questGrid');
       grid.innerHTML = '';
@@ -1632,7 +1761,6 @@
       });
     }
 
-    // ホーム下部の「今日の積み上げログ」描画
     function renderTodayMiniLogs() {
       const container = document.getElementById('todayMiniLogs');
       const todayStr = getTodayStr();
@@ -1661,7 +1789,6 @@
       });
     }
 
-    // 履歴タイムライン描画
     function renderHistory() {
       const container = document.getElementById('historyList');
       document.getElementById('totalLogsCount').textContent = `全 ${appState.logs.length} 件`;
@@ -2251,7 +2378,9 @@
             logs: importedData.logs,
             bodyRecords: Array.isArray(importedData.bodyRecords) ? importedData.bodyRecords : [],
             diaryEntries: Array.isArray(importedData.diaryEntries) ? importedData.diaryEntries : [],
-            goals: Array.isArray(importedData.goals) ? importedData.goals : []
+            goals: Array.isArray(importedData.goals)
+              ? importedData.goals.map(g => ({ ...g, category: GOAL_CATEGORIES[g.category] ? g.category : 'gen' }))
+              : []
           };
           saveState();
           renderAll();
@@ -2607,23 +2736,69 @@
     }
 
     // ==========================================
-    // 11. 目標スキルツリー機能
+    // 11. 目標スキルツリー（分類別＋参考画像風ツリー網＋タップ詳細）
     // ==========================================
-    function setGoalFilter(filterKey) {
-      currentGoalFilter = filterKey;
-      document.querySelectorAll('.goal-filter-btn').forEach(btn => {
-        if (btn.dataset.goalFilter === filterKey) {
-          btn.className = 'goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs';
+    function setGoalViewMode(mode) {
+      currentGoalViewMode = mode;
+      document.querySelectorAll('.goal-view-btn').forEach(btn => {
+        if (btn.dataset.goalView === mode) {
+          btn.className = 'goal-view-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs';
         } else {
-          btn.className = 'goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink';
+          btn.className = 'goal-view-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink';
+        }
+      });
+
+      const treeEl = document.getElementById('goalTreeView');
+      const listEl = document.getElementById('goalListView');
+      if (mode === 'tree') {
+        treeEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+      } else {
+        treeEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+      }
+      renderGoalsSection();
+    }
+
+    function setGoalCategory(catKey) {
+      currentGoalCategory = catKey;
+      document.querySelectorAll('.goal-cat-btn').forEach(btn => {
+        if (btn.dataset.goalCat === catKey) {
+          btn.className = 'goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-black border transition bg-cute-ink text-white border-cute-ink shadow-2xs';
+        } else {
+          btn.className = 'goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border transition bg-white text-cute-ink border-cute-baby';
         }
       });
       renderGoalsSection();
     }
 
+    function setGoalFilter(filterKey) {
+      currentGoalFilter = filterKey;
+      document.querySelectorAll('.goal-filter-btn').forEach(btn => {
+        if (btn.dataset.goalFilter === filterKey) {
+          btn.className = 'goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-black transition bg-cute-vivid text-white';
+        } else {
+          btn.className = 'goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-extrabold transition text-cute-ink';
+        }
+      });
+      renderGoalsSection();
+    }
+
+    function getFilteredGoals() {
+      return appState.goals.filter(g => {
+        const catOk = currentGoalCategory === 'all' || (g.category || 'gen') === currentGoalCategory;
+        if (!catOk) return false;
+        if (currentGoalFilter === 'pending') return !g.completed;
+        if (currentGoalFilter === 'completed') return Boolean(g.completed);
+        return true;
+      });
+    }
+
     function resetGoalForm() {
       document.getElementById('editGoalId').value = '';
       document.getElementById('goalIconInput').value = '🎯';
+      document.getElementById('goalCategoryInput').value = currentGoalCategory !== 'all' ? currentGoalCategory : 'gen';
+      document.getElementById('goalCompletedInput').value = '0';
       document.getElementById('goalTitleInput').value = '';
       document.getElementById('goalNoteInput').value = '';
       document.getElementById('goalFormModeLabel').innerHTML = '<span>🌱</span> 新しい目標をツリーに追加';
@@ -2635,8 +2810,15 @@
       const g = appState.goals.find(item => item.id === goalId);
       if (!g) return;
 
+      selectedGoalId = g.id;
+      if (currentGoalViewMode !== 'list') {
+        setGoalViewMode('list');
+      }
+
       document.getElementById('editGoalId').value = g.id;
       document.getElementById('goalIconInput').value = g.icon || '🎯';
+      document.getElementById('goalCategoryInput').value = g.category || 'gen';
+      document.getElementById('goalCompletedInput').value = g.completed ? '1' : '0';
       document.getElementById('goalTitleInput').value = g.title || '';
       document.getElementById('goalNoteInput').value = g.note || '';
       document.getElementById('goalFormModeLabel').innerHTML = '<span>✏️</span> 目標を編集中';
@@ -2651,6 +2833,8 @@
       e.preventDefault();
       const editId = document.getElementById('editGoalId').value;
       const icon = document.getElementById('goalIconInput').value.trim() || '🎯';
+      const category = document.getElementById('goalCategoryInput').value || 'gen';
+      const completed = document.getElementById('goalCompletedInput').value === '1';
       const title = document.getElementById('goalTitleInput').value.trim();
       const note = document.getElementById('goalNoteInput').value.trim();
 
@@ -2659,23 +2843,41 @@
       if (editId) {
         const idx = appState.goals.findIndex(g => g.id === editId);
         if (idx !== -1) {
-          appState.goals[idx] = { ...appState.goals[idx], icon, title, note };
+          const prev = appState.goals[idx];
+          appState.goals[idx] = {
+            ...prev,
+            icon,
+            category,
+            title,
+            note,
+            completed,
+            completedAt: completed ? (prev.completedAt || getTodayStr()) : null
+          };
+          selectedGoalId = editId;
           showToast('目標を更新しました 🎯');
         }
       } else {
+        const newId = 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
         appState.goals.push({
-          id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+          id: newId,
           icon,
+          category,
           title,
           note,
-          completed: false,
-          completedAt: null
+          completed,
+          completedAt: completed ? getTodayStr() : null
         });
+        selectedGoalId = newId;
         showToast('目標ツリーに追加しました 🌱');
       }
 
       saveState();
       resetGoalForm();
+      renderGoalsSection();
+    }
+
+    function selectGoalNode(goalId) {
+      selectedGoalId = goalId;
       renderGoalsSection();
     }
 
@@ -2685,6 +2887,7 @@
 
       g.completed = !g.completed;
       g.completedAt = g.completed ? getTodayStr() : null;
+      selectedGoalId = g.id;
       saveState();
       renderGoalsSection();
       showToast(g.completed ? '目標達成おめでとう！🏆' : '未達成に戻しました 🌱');
@@ -2699,6 +2902,7 @@
       appState.goals[currentIndex] = appState.goals[targetIndex];
       appState.goals[targetIndex] = temp;
 
+      selectedGoalId = goalId;
       saveState();
       renderGoalsSection();
     }
@@ -2708,125 +2912,346 @@
         resetGoalForm();
       }
       appState.goals = appState.goals.filter(g => g.id !== goalId);
+      if (selectedGoalId === goalId) selectedGoalId = null;
       saveState();
       renderGoalsSection();
       showToast('目標を削除しました');
     }
 
     function renderGoalsSection() {
-      const container = document.getElementById('goalTreeContainer');
       const progressEl = document.getElementById('goalsProgressLabel');
-      const totalCount = appState.goals.length;
-      const doneCount = appState.goals.filter(g => g.completed).length;
+      const catScopedGoals = currentGoalCategory === 'all'
+        ? appState.goals
+        : appState.goals.filter(g => (g.category || 'gen') === currentGoalCategory);
+      const totalCount = catScopedGoals.length;
+      const doneCount = catScopedGoals.filter(g => g.completed).length;
 
-      if (progressEl) progressEl.textContent = `${doneCount} / ${totalCount} 達成`;
-      if (!container) return;
+      if (progressEl) {
+        const catName = currentGoalCategory === 'all' ? '全体' : (GOAL_CATEGORIES[currentGoalCategory]?.name || '');
+        progressEl.textContent = `${catName} ${doneCount} / ${totalCount} 達成`;
+      }
 
-      const filtered = appState.goals.filter(g => {
-        if (currentGoalFilter === 'pending') return !g.completed;
-        if (currentGoalFilter === 'completed') return Boolean(g.completed);
-        return true;
+      const filtered = getFilteredGoals();
+      if (filtered.length > 0 && !filtered.some(g => g.id === selectedGoalId)) {
+        selectedGoalId = filtered[0].id;
+      } else if (filtered.length === 0) {
+        selectedGoalId = null;
+      }
+
+      if (currentGoalViewMode === 'tree') {
+        renderSkillTreeGraph(filtered);
+        renderSelectedGoalDetail(filtered);
+      } else {
+        renderGoalListItems(filtered);
+      }
+    }
+
+    // 参考画像のような中心＋放射・枝分かれスキルツリー網の描画
+    function renderSkillTreeGraph(filteredGoals) {
+      const area = document.getElementById('skillTreeCanvasArea');
+      const svg = document.getElementById('skillTreeSvg');
+      const nodesLayer = document.getElementById('skillTreeNodesLayer');
+      const headerEl = document.getElementById('treeCategoryHeader');
+      const countEl = document.getElementById('treeNodeCountLabel');
+
+      if (!area || !svg || !nodesLayer) return;
+
+      const catMeta = currentGoalCategory === 'all'
+        ? { icon: '🕸️', name: '全分類' }
+        : (GOAL_CATEGORIES[currentGoalCategory] || GOAL_CATEGORIES.gen);
+      if (headerEl) headerEl.textContent = `${catMeta.icon} ${catMeta.name} スキルツリー網`;
+      if (countEl) countEl.textContent = `${filteredGoals.length} ノード`;
+
+      svg.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      const W = area.clientWidth || 340;
+      const H = area.clientHeight || 320;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const cx = W / 2;
+      const cy = H / 2;
+
+      // 背景の同心円リング（参考画像のスキルツリー網の雰囲気）
+      [0.24, 0.44].forEach(rRatio => {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', cx);
+        ring.setAttribute('cy', cy);
+        ring.setAttribute('r', Math.min(W, H) * rRatio);
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', 'rgba(125, 211, 252, 0.16)');
+        ring.setAttribute('stroke-width', '1.2');
+        ring.setAttribute('stroke-dasharray', '4 4');
+        svg.appendChild(ring);
       });
 
-      if (filtered.length === 0) {
-        const emptyMsg = currentGoalFilter === 'completed'
-          ? 'まだ達成済みの目標がありません 🏆<br>目標を達成したら「達成にする」をタップしよう！'
-          : currentGoalFilter === 'pending'
-            ? '未達成の目標はありません 🎉<br>新しい目標を追加してツリーを伸ばそう！'
-            : 'まだ目標が登録されていません 🌱<br>上のフォームから最初の目標を追加してツリーを作ろう！';
+      // 中心コアノード（起点）
+      const coreCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      coreCircle.setAttribute('cx', cx);
+      coreCircle.setAttribute('cy', cy);
+      coreCircle.setAttribute('r', '18');
+      coreCircle.setAttribute('fill', 'rgba(56, 189, 248, 0.25)');
+      coreCircle.setAttribute('stroke', '#7dd3fc');
+      coreCircle.setAttribute('stroke-width', '2');
+      svg.appendChild(coreCircle);
 
+      if (filteredGoals.length === 0) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'w-full h-full flex flex-col items-center justify-center text-center px-4 text-xs font-bold text-sky-200/80';
+        emptyDiv.innerHTML = `
+          <div class="text-2xl mb-1.5">🌱</div>
+          <div>この条件に合う目標がありません</div>
+          <div class="text-[10px] text-sky-300/70 mt-1">上の「📋 入力・入替リスト」から目標を追加しよう！</div>
+        `;
+        nodesLayer.appendChild(emptyDiv);
+        return;
+      }
+
+      // ノード座標の算出（中心からリング状に枝分かれ＋外周へ拡張）
+      const coords = filteredGoals.map((g, idx) => {
+        const n = filteredGoals.length;
+        if (n === 1) {
+          return { x: cx, y: cy - 68, parent: null };
+        }
+        const innerCount = Math.min(n, 6);
+        if (idx < innerCount) {
+          const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / innerCount;
+          const rx = Math.min(W * 0.27, 92);
+          const ry = Math.min(H * 0.25, 82);
+          return {
+            x: cx + Math.cos(angle) * rx,
+            y: cy + Math.sin(angle) * ry,
+            parent: null
+          };
+        } else {
+          const outerIdx = idx - innerCount;
+          const outerTotal = n - innerCount;
+          const parentIdx = outerIdx % innerCount;
+          const parentCoord = {
+            x: cx + Math.cos(-Math.PI / 2 + (parentIdx * 2 * Math.PI) / innerCount) * Math.min(W * 0.27, 92),
+            y: cy + Math.sin(-Math.PI / 2 + (parentIdx * 2 * Math.PI) / innerCount) * Math.min(H * 0.25, 82)
+          };
+          const baseAngle = Math.atan2(parentCoord.y - cy, parentCoord.x - cx);
+          const spread = outerTotal === 1 ? 0 : ((outerIdx % 3) - 1) * 0.35;
+          const angle = baseAngle + spread;
+          const dist = Math.min(W * 0.19, 64);
+          const clampX = Math.max(30, Math.min(W - 30, parentCoord.x + Math.cos(angle) * dist));
+          const clampY = Math.max(30, Math.min(H - 30, parentCoord.y + Math.sin(angle) * dist));
+          return { x: clampX, y: clampY, parent: parentCoord };
+        }
+      });
+
+      // 接続ラインを描画（達成済みラインは明るく強調）
+      coords.forEach((pt, idx) => {
+        const g = filteredGoals[idx];
+        const fromX = pt.parent ? pt.parent.x : cx;
+        const fromY = pt.parent ? pt.parent.y : cy;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', fromX);
+        line.setAttribute('y1', fromY);
+        line.setAttribute('x2', pt.x);
+        line.setAttribute('y2', pt.y);
+        line.setAttribute('stroke', g.completed ? '#f43f5e' : 'rgba(148, 163, 184, 0.45)');
+        line.setAttribute('stroke-width', g.completed ? '3.5' : '2');
+        svg.appendChild(line);
+      });
+
+      // 中心コアのラベル
+      const coreBtn = document.createElement('div');
+      coreBtn.style.left = `${cx}px`;
+      coreBtn.style.top = `${cy}px`;
+      coreBtn.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900 border-2 border-sky-300 flex items-center justify-center text-sm shadow-md pointer-events-none';
+      coreBtn.textContent = catMeta.icon;
+      nodesLayer.appendChild(coreBtn);
+
+      // 各目標アイコンノードを配置（タップで詳細カード表示）
+      filteredGoals.forEach((g, idx) => {
+        const pt = coords[idx];
+        const isSelected = g.id === selectedGoalId;
+        const nodeBtn = document.createElement('button');
+        nodeBtn.type = 'button';
+        nodeBtn.onclick = () => selectGoalNode(g.id);
+        nodeBtn.style.left = `${pt.x}px`;
+        nodeBtn.style.top = `${pt.y}px`;
+
+        const statusRing = g.completed
+          ? 'bg-gradient-to-br from-cute-vivid to-cute-rose text-white border-2 border-white shadow-[0_0_14px_rgba(229,25,67,0.85)]'
+          : 'bg-slate-800/95 text-white border-2 border-sky-300/80 shadow-md';
+
+        const selectedRing = isSelected ? 'ring-4 ring-amber-300 scale-110 z-20' : 'hover:scale-105 z-10';
+
+        nodeBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition ${selectedRing}`;
+        nodeBtn.innerHTML = `
+          <div class="w-11 h-11 rounded-full ${statusRing} flex items-center justify-center text-lg relative">
+            <span>${escapeHtml(g.icon || '🎯')}</span>
+            ${g.completed ? '<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white text-cute-vivid text-[9px] font-black flex items-center justify-center shadow-2xs">✓</span>' : ''}
+          </div>
+          <span class="mt-0.5 max-w-[68px] truncate px-1.5 py-0.2 rounded-full text-[9px] font-black ${
+            g.completed ? 'bg-cute-vivid text-white' : 'bg-slate-900/90 text-sky-100 border border-slate-700'
+          }">
+            ${escapeHtml(g.title)}
+          </span>
+        `;
+        nodesLayer.appendChild(nodeBtn);
+      });
+    }
+
+    // アイコンタップ時に表示される詳細カード（参考画像の右側説明パネルのイメージ）
+    function renderSelectedGoalDetail(filteredGoals) {
+      const card = document.getElementById('selectedGoalDetailCard');
+      if (!card) return;
+
+      const target = filteredGoals.find(g => g.id === selectedGoalId) || filteredGoals[0];
+      if (!target) {
+        card.innerHTML = `
+          <div class="text-center py-3 text-xs font-bold text-cute-magenta">
+            ツリー上のアイコンをタップすると、ここに目標の詳細と操作ボタンが表示されます ✨
+          </div>
+        `;
+        return;
+      }
+
+      const catInfo = GOAL_CATEGORIES[target.category] || GOAL_CATEGORIES.gen;
+      const globalIdx = appState.goals.findIndex(item => item.id === target.id);
+      const canUp = globalIdx > 0;
+      const canDown = globalIdx !== -1 && globalIdx < appState.goals.length - 1;
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl ${
+              target.completed
+                ? 'bg-gradient-to-br from-cute-vivid to-cute-rose text-white shadow-pink-glow'
+                : 'bg-cute-softBg text-cute-ink border-2 border-cute-salmon'
+            } flex items-center justify-center text-2xl shrink-0">
+              ${escapeHtml(target.icon || '🎯')}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${catInfo.badgeBg}">
+                  ${catInfo.icon} ${catInfo.name}
+                </span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${
+                  target.completed
+                    ? 'bg-cute-vivid text-white'
+                    : 'bg-cute-softBg text-cute-magenta border border-cute-baby'
+                }">
+                  ${target.completed ? `🏆 達成済み${target.completedAt ? ` (${target.completedAt.slice(5).replace('-', '/')})` : ''}` : '🌱 未達成'}
+                </span>
+              </div>
+              <h3 class="text-sm font-black text-cute-ink break-words">${escapeHtml(target.title)}</h3>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveGoalOrder('${target.id}', -1)" ${!canUp ? 'disabled' : ''}
+              class="w-6 h-6 rounded-lg bg-cute-softBg border border-cute-baby text-[10px] font-black ${!canUp ? 'opacity-30 cursor-not-allowed' : 'text-cute-vivid active:scale-90'}">
+              ↑
+            </button>
+            <button type="button" onclick="moveGoalOrder('${target.id}', 1)" ${!canDown ? 'disabled' : ''}
+              class="w-6 h-6 rounded-lg bg-cute-softBg border border-cute-baby text-[10px] font-black ${!canDown ? 'opacity-30 cursor-not-allowed' : 'text-cute-vivid active:scale-90'}">
+              ↓
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 bg-cute-softBg border border-cute-baby rounded-2xl p-3 text-xs font-bold text-cute-ink/85 leading-relaxed">
+          ${target.note ? escapeHtml(target.note) : 'メモはまだ入力されていません。「編集」から達成条件やメモを追加できます。'}
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <button type="button" onclick="toggleGoalCompleted('${target.id}')"
+            class="flex-1 py-2 px-3 rounded-2xl text-xs font-black transition active:scale-95 ${
+              target.completed
+                ? 'bg-cute-softBg text-cute-magenta border border-cute-salmon'
+                : 'bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-pink-glow'
+            }">
+            ${target.completed ? '↩ 未達成に戻す' : '✓ 達成にする！'}
+          </button>
+          <button type="button" onclick="startEditGoal('${target.id}')"
+            class="px-3 py-2 rounded-2xl bg-cute-softBg text-cute-vivid text-xs font-extrabold border border-cute-baby">
+            編集
+          </button>
+          <button type="button" onclick="deleteGoalItem('${target.id}')"
+            class="px-3 py-2 rounded-2xl bg-white text-cute-wine text-xs font-extrabold border border-rose-200">
+            削除
+          </button>
+        </div>
+      `;
+    }
+
+    // リスト表示モード（入力・順番入れ替え・管理用）
+    function renderGoalListItems(filteredGoals) {
+      const container = document.getElementById('goalListContainer');
+      if (!container) return;
+
+      if (filteredGoals.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-10 px-4 bg-white border-2 border-dashed border-cute-salmon rounded-3xl text-xs font-bold text-cute-magenta leading-relaxed shadow-card-soft">
-            ${emptyMsg}
+          <div class="text-center py-8 px-4 bg-white border-2 border-dashed border-cute-salmon rounded-3xl text-xs font-bold text-cute-magenta">
+            この条件に一致する目標はありません 🌱<br>上のフォームから新しい目標を追加しよう！
           </div>
         `;
         return;
       }
 
       container.innerHTML = '';
-
-      filtered.forEach((g, idx) => {
-        const isLast = idx === filtered.length - 1;
+      filteredGoals.forEach((g, idx) => {
+        const catInfo = GOAL_CATEGORIES[g.category] || GOAL_CATEGORIES.gen;
         const globalIdx = appState.goals.findIndex(item => item.id === g.id);
-        const isFirstGlobal = globalIdx === 0;
-        const isLastGlobal = globalIdx === appState.goals.length - 1;
+        const isFirst = globalIdx === 0;
+        const isLast = globalIdx === appState.goals.length - 1;
 
-        const node = document.createElement('div');
-        node.className = 'relative pl-8';
+        const row = document.createElement('div');
+        row.className = `bg-white border-2 ${g.completed ? 'border-cute-vivid' : 'border-cute-baby'} rounded-3xl p-3 shadow-card-soft space-y-2`;
 
-        const connectorLine = !isLast
-          ? `<div class="absolute left-[13px] top-8 bottom-[-14px] w-1 ${g.completed ? 'bg-cute-vivid' : 'bg-cute-salmon/60'} rounded-full"></div>`
-          : '';
-
-        const nodeCircle = g.completed
-          ? `<div class="absolute left-0 top-3.5 w-7 h-7 rounded-full bg-gradient-to-br from-cute-vivid to-cute-rose border-2 border-white shadow-pink-glow flex items-center justify-center text-white text-xs font-black">✓</div>`
-          : `<div class="absolute left-0 top-3.5 w-7 h-7 rounded-full bg-white border-2 border-cute-salmon shadow-2xs flex items-center justify-center text-xs font-black text-cute-vivid">${idx + 1}</div>`;
-
-        const cardStyle = g.completed
-          ? 'bg-gradient-to-br from-white to-cute-softBg border-2 border-cute-vivid shadow-pink-glow'
-          : 'bg-white border-2 border-cute-baby shadow-card-soft';
-
-        const noteHtml = g.note
-          ? `<p class="text-[11px] font-bold text-cute-ink/75 mt-1 leading-relaxed">${escapeHtml(g.note)}</p>`
-          : '';
-
-        const completedBadge = g.completed
-          ? `<span class="text-[10px] font-black text-white bg-cute-vivid px-2 py-0.5 rounded-full">🏆 達成${g.completedAt ? ` (${g.completedAt.slice(5).replace('-', '/')})` : ''}</span>`
-          : `<span class="text-[10px] font-extrabold text-cute-magenta bg-cute-softBg border border-cute-baby px-2 py-0.5 rounded-full">🌱 挑戦中</span>`;
-
-        node.innerHTML = `
-          ${connectorLine}
-          ${nodeCircle}
-          <div class="${cardStyle} rounded-3xl p-3.5 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2 min-w-0 flex-1">
-                <span class="text-xl shrink-0 mt-0.5">${escapeHtml(g.icon || '🎯')}</span>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-                    ${completedBadge}
-                  </div>
-                  <div class="text-xs font-black text-cute-ink leading-snug ${g.completed ? 'text-cute-vivid' : ''}">
-                    ${escapeHtml(g.title)}
-                  </div>
-                  ${noteHtml}
-                </div>
+        row.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2 min-w-0 flex-1">
+              <div class="flex flex-col gap-0.5 shrink-0 mt-0.5">
+                <button type="button" onclick="moveGoalOrder('${g.id}', -1)" ${isFirst ? 'disabled' : ''}
+                  class="w-5 h-4 rounded bg-cute-softBg border border-cute-baby text-[9px] font-black flex items-center justify-center ${isFirst ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
+                  ↑
+                </button>
+                <button type="button" onclick="moveGoalOrder('${g.id}', 1)" ${isLast ? 'disabled' : ''}
+                  class="w-5 h-4 rounded bg-cute-softBg border border-cute-baby text-[9px] font-black flex items-center justify-center ${isLast ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
+                  ↓
+                </button>
               </div>
-
-              ${appState.goals.length > 1 ? `
-                <div class="flex flex-col gap-0.5 shrink-0">
-                  <button type="button" onclick="moveGoalOrder('${g.id}', -1)" ${isFirstGlobal ? 'disabled' : ''}
-                    class="w-6 h-5 rounded-lg bg-cute-softBg border border-cute-baby text-[10px] font-black flex items-center justify-center ${isFirstGlobal ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
-                    ↑
-                  </button>
-                  <button type="button" onclick="moveGoalOrder('${g.id}', 1)" ${isLastGlobal ? 'disabled' : ''}
-                    class="w-6 h-5 rounded-lg bg-cute-softBg border border-cute-baby text-[10px] font-black flex items-center justify-center ${isLastGlobal ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
-                    ↓
-                  </button>
+              <span class="text-lg shrink-0">${escapeHtml(g.icon || '🎯')}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${catInfo.badgeBg}">
+                    ${catInfo.icon} ${catInfo.name}
+                  </span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${
+                    g.completed ? 'bg-cute-vivid text-white' : 'bg-cute-softBg text-cute-magenta'
+                  }">
+                    ${g.completed ? '🏆 達成' : '🌱 未達成'}
+                  </span>
                 </div>
-              ` : ''}
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-cute-baby/70">
-              <button type="button" onclick="toggleGoalCompleted('${g.id}')"
-                class="px-3 py-1 rounded-full text-[11px] font-black transition active:scale-95 ${
-                  g.completed
-                    ? 'bg-cute-softBg text-cute-magenta border border-cute-salmon'
-                    : 'bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs'
-                }">
-                ${g.completed ? '↩ 未達成に戻す' : '✓ 達成にする！'}
-              </button>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="startEditGoal('${g.id}')" class="px-2.5 py-1 rounded-full bg-cute-softBg text-cute-vivid text-[10px] font-extrabold">
-                  編集
-                </button>
-                <button type="button" onclick="deleteGoalItem('${g.id}')" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-cute-wine text-[10px] font-extrabold">
-                  削除
-                </button>
+                <div class="text-xs font-black text-cute-ink break-words">${idx + 1}. ${escapeHtml(g.title)}</div>
+                ${g.note ? `<div class="text-[11px] font-bold text-cute-ink/75 mt-0.5">${escapeHtml(g.note)}</div>` : ''}
               </div>
             </div>
           </div>
+          <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-cute-baby/70">
+            <button type="button" onclick="toggleGoalCompleted('${g.id}')"
+              class="px-2.5 py-1 rounded-full text-[10px] font-black ${
+                g.completed ? 'bg-cute-softBg text-cute-magenta border border-cute-salmon' : 'bg-cute-vivid text-white'
+              }">
+              ${g.completed ? '↩ 未達成に戻す' : '✓ 達成にする'}
+            </button>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="startEditGoal('${g.id}')" class="px-2.5 py-1 rounded-full bg-cute-softBg text-cute-vivid text-[10px] font-extrabold">
+                編集
+              </button>
+              <button type="button" onclick="deleteGoalItem('${g.id}')" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-cute-wine text-[10px] font-extrabold">
+                削除
+              </button>
+            </div>
+          </div>
         `;
-        container.appendChild(node);
+        container.appendChild(row);
       });
     }
 
@@ -3008,7 +3433,12 @@
 
       if (tabName === 'history') renderHistory();
       if (tabName === 'body') renderBodySection();
-      if (tabName === 'goals') renderGoalsSection();
+      if (tabName === 'goals') {
+        renderGoalsSection();
+        if (currentGoalViewMode === 'tree') {
+          requestAnimationFrame(() => renderSkillTreeGraph(getFilteredGoals()));
+        }
+      }
       if (tabName === 'diary') renderDiarySection();
     }
 
