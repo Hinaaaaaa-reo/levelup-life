@@ -1229,9 +1229,93 @@
     let selectedCalendarDate = null;
 
     // ==========================================
-    // 2. 初期化・データ永続化 (localStorage)
+    // 2. 初期化・データ永続化＋古い保存データの自動修復
     // ==========================================
+    function sanitizeDateStr(val, fallback) {
+      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+      return fallback;
+    }
+
+    function sanitizeStoredState(raw) {
+      const today = getTodayStr();
+      const quests = Array.isArray(raw.quests)
+        ? raw.quests
+            .filter(q => q && typeof q === 'object' && q.title)
+            .map((q, idx) => ({
+              id: String(q.id || `q_migrated_${idx}`),
+              icon: typeof q.icon === 'string' && q.icon.trim() ? q.icon : (CATEGORIES[q.category]?.icon || '💖'),
+              title: String(q.title),
+              category: CATEGORIES[q.category] ? q.category : 'str',
+              exp: Number(q.exp) > 0 ? Number(q.exp) : 100,
+              favorite: Boolean(q.favorite)
+            }))
+        : [...DEFAULT_QUESTS];
+
+      const logs = Array.isArray(raw.logs)
+        ? raw.logs
+            .filter(l => l && typeof l === 'object')
+            .map((l, idx) => ({
+              id: String(l.id || `log_migrated_${idx}_${Date.now()}`),
+              questId: l.questId || null,
+              dateStr: sanitizeDateStr(l.dateStr, today),
+              timestamp: typeof l.timestamp === 'number' && !Number.isNaN(l.timestamp) ? l.timestamp : Date.now(),
+              order: typeof l.order === 'number' ? l.order : idx,
+              icon: typeof l.icon === 'string' && l.icon.trim() ? l.icon : (GOAL_CATEGORIES[l.category]?.icon || CATEGORIES[l.category]?.icon || '🌟'),
+              title: String(l.title || '記録'),
+              category: GOAL_CATEGORIES[l.category] || CATEGORIES[l.category] ? l.category : 'str',
+              exp: Number(l.exp) >= 0 ? Number(l.exp) : 0,
+              memo: typeof l.memo === 'string' ? l.memo : ''
+            }))
+        : [];
+
+      const bodyRecords = Array.isArray(raw.bodyRecords)
+        ? raw.bodyRecords
+            .filter(r => r && typeof r === 'object' && sanitizeDateStr(r.dateStr, ''))
+            .map(r => ({
+              dateStr: sanitizeDateStr(r.dateStr, today),
+              weight: r.weight !== null && r.weight !== undefined && !Number.isNaN(Number(r.weight)) ? Number(r.weight) : null,
+              fat: r.fat !== null && r.fat !== undefined && !Number.isNaN(Number(r.fat)) ? Number(r.fat) : null,
+              age: r.age !== null && r.age !== undefined && !Number.isNaN(Number(r.age)) ? Number(r.age) : null
+            }))
+        : [];
+
+      const diaryEntries = Array.isArray(raw.diaryEntries)
+        ? raw.diaryEntries
+            .filter(d => d && typeof d === 'object' && d.body)
+            .map((d, idx) => ({
+              id: String(d.id || `diary_migrated_${idx}`),
+              mood: typeof d.mood === 'string' ? d.mood : '😊',
+              title: typeof d.title === 'string' ? d.title : '',
+              body: String(d.body),
+              dateStr: sanitizeDateStr(d.dateStr, today),
+              timestamp: typeof d.timestamp === 'number' && !Number.isNaN(d.timestamp) ? d.timestamp : Date.now()
+            }))
+        : [];
+
+      const goals = Array.isArray(raw.goals)
+        ? raw.goals
+            .filter(g => g && typeof g === 'object' && g.title)
+            .map((g, idx) => ({
+              id: String(g.id || `goal_migrated_${idx}`),
+              parentId: g.parentId || null,
+              treeName: typeof g.treeName === 'string' ? g.treeName : '',
+              exp: typeof g.exp === 'number' && !Number.isNaN(g.exp) ? g.exp : 500,
+              icon: typeof g.icon === 'string' && g.icon.trim() ? g.icon : '🌟',
+              category: GOAL_CATEGORIES[g.category] ? g.category : 'gen',
+              title: String(g.title),
+              note: typeof g.note === 'string' ? g.note : '',
+              completed: Boolean(g.completed),
+              completedAt: g.completed ? sanitizeDateStr(g.completedAt, today) : null
+            }))
+        : [...DEFAULT_GOALS];
+
+      return { quests, logs, bodyRecords, diaryEntries, goals };
+    }
+
+    let _appInitialized = false;
     function initApp() {
+      if (_appInitialized) return;
+      _appInitialized = true;
       try {
         loadState();
         selectedCalendarDate = getTodayStr();
@@ -1243,10 +1327,10 @@
           const bodyTab = document.getElementById('tab-body');
           const goalsTab = document.getElementById('tab-goals');
           if (bodyTab && !bodyTab.classList.contains('hidden')) {
-            drawBodyLineChart();
+            try { drawBodyLineChart(); } catch (e) {}
           }
           if (goalsTab && !goalsTab.classList.contains('hidden') && currentGoalViewMode === 'tree') {
-            renderSkillTreeGraph(getFilteredGoals());
+            try { renderSkillTreeGraph(getFilteredGoals()); } catch (e) {}
           }
         });
       } catch (err) {
@@ -1259,36 +1343,26 @@
         const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('level_up_life_devil_v1');
         if (saved) {
           const parsed = JSON.parse(saved);
-          appState.quests = Array.isArray(parsed.quests)
-            ? parsed.quests.map(q => ({ ...q, favorite: Boolean(q.favorite) }))
-            : [...DEFAULT_QUESTS];
-          appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
-          appState.bodyRecords = Array.isArray(parsed.bodyRecords) ? parsed.bodyRecords : [];
-          appState.diaryEntries = Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [];
-          appState.goals = Array.isArray(parsed.goals)
-            ? parsed.goals.map(g => ({
-                ...g,
-                parentId: g.parentId || null,
-                treeName: typeof g.treeName === 'string' ? g.treeName : '',
-                exp: typeof g.exp === 'number' ? g.exp : 500,
-                category: GOAL_CATEGORIES[g.category] ? g.category : 'gen'
-              }))
-            : [...DEFAULT_GOALS];
+          appState = sanitizeStoredState(parsed || {});
           saveState();
         } else {
-          appState.quests = [...DEFAULT_QUESTS];
-          appState.logs = [];
-          appState.bodyRecords = [];
-          appState.diaryEntries = [];
-          appState.goals = [...DEFAULT_GOALS];
+          appState = {
+            quests: [...DEFAULT_QUESTS],
+            logs: [],
+            bodyRecords: [],
+            diaryEntries: [],
+            goals: [...DEFAULT_GOALS]
+          };
           saveState();
         }
       } catch (e) {
-        appState.quests = [...DEFAULT_QUESTS];
-        appState.logs = [];
-        appState.bodyRecords = [];
-        appState.diaryEntries = [];
-        appState.goals = [...DEFAULT_GOALS];
+        appState = {
+          quests: [...DEFAULT_QUESTS],
+          logs: [],
+          bodyRecords: [],
+          diaryEntries: [],
+          goals: [...DEFAULT_GOALS]
+        };
       }
     }
 
@@ -1305,13 +1379,13 @@
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
-      return `y-{m}-${d}`;
+      return `${y}-${m}-${d}`;
     }
 
     function updateHeaderDate() {
       const now = new Date();
       const days = ['日', '月', '火', '水', '木', '金', '土'];
-      const text = `now.getMonth()+1月{now.getDate()}日 (${days[now.getDay()]})`;
+      const text = `${now.getMonth() + 1}月${now.getDate()}日 (${days[now.getDay()]})`;
       const headerEl = document.getElementById('headerDate');
       if (headerEl) headerEl.textContent = text;
     }
@@ -1364,7 +1438,7 @@
       const addDays = (dateStr, days) => {
         const d = new Date(dateStr + 'T00:00:00');
         d.setDate(d.getDate() + days);
-        return `d.getFullYear()-{String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       };
 
       let cursor = sortedAsc[0];
@@ -1466,7 +1540,7 @@
 
     function getCurrentTimeStr() {
       const now = new Date();
-      return `String(now.getHours()).padStart(2,'0'):{String(now.getMinutes()).padStart(2, '0')}`;
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
     function populatePresetQuestSelect(selectedQuestId = '') {
@@ -1478,7 +1552,7 @@
         const cat = CATEGORIES[q.category] || CATEGORIES.str;
         const opt = document.createElement('option');
         opt.value = q.id;
-        opt.textContent = `${q.icon || cat.icon} q.title（{cat.name} / +${q.exp} EXP）`;
+        opt.textContent = `${q.icon || cat.icon} ${q.title}（${cat.name} / +${q.exp} EXP）`;
         if (selectedQuestId && q.id === selectedQuestId) {
           opt.selected = true;
         }
@@ -1529,7 +1603,7 @@
         const log = appState.logs.find(l => l.id === logId);
         if (!log) return;
         const dObj = new Date(log.timestamp || Date.now());
-        const tStr = `String(dObj.getHours()).padStart(2,'0'):{String(dObj.getMinutes()).padStart(2, '0')}`;
+        const tStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
 
         editIdEl.value = log.id;
         questIdEl.value = log.questId || '';
@@ -1582,7 +1656,7 @@
       const title = titleInput.value.trim();
       const exp = Math.max(10, parseInt(expInput.value, 10) || 100);
       const memo = memoInput.value.trim();
-      const customTs = new Date(`dateStrT{timeStr}:00`).getTime() || Date.now();
+      const customTs = new Date(`${dateStr}T${timeStr}:00`).getTime() || Date.now();
 
       if (!title) return;
 
@@ -1611,7 +1685,7 @@
         titleInput.value = '';
         memoInput.value = '';
         closeCustomLogModal();
-        showToast(`「title」を記録！+{exp} EXP 🌸`);
+        showToast(`「${title}」を記録！ +${exp} EXP 🌸`);
       }
     }
 
@@ -1705,16 +1779,16 @@
     }
 
     // ==========================================
-    // 5. UIレンダリング
+    // 5. UIレンダリング（個別エラーガード付き）
     // ==========================================
     function renderAll() {
-      renderDashboard();
-      renderQuestButtons();
-      renderTodayMiniLogs();
-      renderHistory();
-      renderBodySection();
-      renderGoalsSection();
-      renderDiarySection();
+      try { renderDashboard(); } catch (e) { console.error('renderDashboard:', e); }
+      try { renderQuestButtons(); } catch (e) { console.error('renderQuestButtons:', e); }
+      try { renderTodayMiniLogs(); } catch (e) { console.error('renderTodayMiniLogs:', e); }
+      try { renderHistory(); } catch (e) { console.error('renderHistory:', e); }
+      try { renderBodySection(); } catch (e) { console.error('renderBodySection:', e); }
+      try { renderGoalsSection(); } catch (e) { console.error('renderGoalsSection:', e); }
+      try { renderDiarySection(); } catch (e) { console.error('renderDiarySection:', e); }
     }
 
     function renderDashboard() {
@@ -1765,7 +1839,7 @@
               <span>${cat.icon}</span>
               <span>${cat.name}</span>
             </span>
-            <span class="font-black text-cute-vivid">Lv.info.level<spanclass="text-[10px]text-cute-magentafont-bold">({info.totalExp})</span></span>
+            <span class="font-black text-cute-vivid">Lv.${info.level} <span class="text-[10px] text-cute-magenta font-bold">(${info.totalExp})</span></span>
           </div>
           <div class="w-full h-2 bg-cute-baby/50 rounded-full overflow-hidden border border-cute-baby">
             <div class="h-full rounded-full bg-gradient-to-r ${cat.barClass} bar-transition" style="width: ${info.progressPercent}%"></div>
@@ -1994,7 +2068,7 @@
         dayLogs.forEach((log, idx) => {
           const cat = GOAL_CATEGORIES[log.category] || CATEGORIES[log.category] || CATEGORIES.str;
           const timeObj = new Date(log.timestamp);
-          const timeStr = `String(timeObj.getHours()).padStart(2,'0'):{String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
           const isFirst = idx === 0;
           const isLast = idx === dayLogs.length - 1;
           const memoHtml = log.memo
@@ -2096,7 +2170,7 @@
 
       const year = calendarViewYear;
       const month = calendarViewMonth;
-      const monthStrPrefix = `year-{String(month + 1).padStart(2, '0')}`;
+      const monthStrPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
       monthLabelEl.textContent = `${year}年 ${month + 1}月`;
 
       const expByDate = {};
@@ -2120,7 +2194,7 @@
         }
       });
       if (monthSummaryEl) {
-        monthSummaryEl.textContent = `今月の達成: activeDaysInMonth日/+{totalExpInMonth.toLocaleString()} EXP`;
+        monthSummaryEl.textContent = `今月の達成: ${activeDaysInMonth}日 / +${totalExpInMonth.toLocaleString()} EXP`;
       }
 
       const firstDayOfWeek = new Date(year, month, 1).getDay();
@@ -2137,7 +2211,7 @@
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `year-{String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayExp = expByDate[dateStr] || 0;
         const hasBody = Boolean(bodyByDate[dateStr]);
         const isProtected = protectedSet.has(dateStr);
@@ -2238,14 +2312,14 @@
         dayLogs.forEach(log => {
           const cat = GOAL_CATEGORIES[log.category] || CATEGORIES[log.category] || CATEGORIES.str;
           const timeObj = new Date(log.timestamp);
-          const timeStr = `String(timeObj.getHours()).padStart(2,'0'):{String(timeObj.getMinutes()).padStart(2, '0')}`;
+          const timeStr = `${String(timeObj.getHours()).padStart(2, '0')}:${String(timeObj.getMinutes()).padStart(2, '0')}`;
           logsHtml += `
             <div class="flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-2 text-xs">
               <div class="flex items-center gap-2 min-w-0 pr-2">
                 <span class="text-base shrink-0">${escapeHtml(log.icon || cat.icon)}</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-cute-ink truncate">${escapeHtml(log.title)}</div>
-                  <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ cat.name{log.memo ? ` ・ 📝${escapeHtml(log.memo)}` : ''}</div>
+                  <div class="text-[10px] font-bold text-cute-magenta">${timeStr} ・ ${cat.name}${log.memo ? ` ・ 📝${escapeHtml(log.memo)}` : ''}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -2428,9 +2502,9 @@
               <span class="text-base shrink-0">${escapeHtml(q.icon || cat.icon)}</span>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-cute-ink truncate">
-                  q.favorite?'<spanclass="text-cute-vivid">★</span>':''{escapeHtml(q.title)}
+                  ${q.favorite ? '<span class="text-cute-vivid">★</span> ' : ''}${escapeHtml(q.title)}
                 </div>
-                <div class="text-[10px] font-bold text-cute-magenta">cat.name・+{q.exp} EXP</div>
+                <div class="text-[10px] font-bold text-cute-magenta">${cat.name} ・ +${q.exp} EXP</div>
               </div>
             </div>
           </div>
@@ -2729,7 +2803,7 @@
       const todayLogs = appState.logs.filter(l => l.dateStr === getTodayStr());
       const todayExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
 
-      const text = `💖 今日の自分磨きリザルト\n現在 Lv.levelInfo.level（{levelInfo.title}）\n本日獲得: +todayExpEXP（{todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
+      const text = `💖 今日の自分磨きリザルト\n現在 Lv.${levelInfo.level}（${levelInfo.title}）\n本日獲得: +${todayExp} EXP（${todayLogs.length}件達成✨）\n#自分磨きRPG #今日の積み上げ`;
 
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
@@ -2783,21 +2857,7 @@
             throw new Error('不正なファイル形式');
           }
 
-          appState = {
-            quests: importedData.quests.map(q => ({ ...q, favorite: Boolean(q.favorite) })),
-            logs: importedData.logs,
-            bodyRecords: Array.isArray(importedData.bodyRecords) ? importedData.bodyRecords : [],
-            diaryEntries: Array.isArray(importedData.diaryEntries) ? importedData.diaryEntries : [],
-            goals: Array.isArray(importedData.goals)
-              ? importedData.goals.map(g => ({
-                  ...g,
-                  parentId: g.parentId || null,
-                  treeName: typeof g.treeName === 'string' ? g.treeName : '',
-                  exp: typeof g.exp === 'number' ? g.exp : 500,
-                  category: GOAL_CATEGORIES[g.category] ? g.category : 'gen'
-                }))
-              : []
-          };
+          appState = sanitizeStoredState(importedData);
           saveState();
           renderAll();
           showToast('バックアップからデータを復元しました💖');
@@ -2995,13 +3055,13 @@
         }
 
         const latest = valid[valid.length - 1][key];
-        valEl.innerHTML = `latest.toFixed(decimals)<spanclass="text-[10px]font-boldml-0.5">{unit}</span>`;
+        valEl.innerHTML = `${latest.toFixed(decimals)}<span class="text-[10px] font-bold ml-0.5">${unit}</span>`;
 
         if (valid.length >= 2) {
           const prev = valid[valid.length - 2][key];
           const diff = latest - prev;
           const sign = diff > 0 ? '+' : '';
-          diffEl.textContent = `前回比 sign{diff.toFixed(decimals)}${unit}`;
+          diffEl.textContent = `前回比 ${sign}${diff.toFixed(decimals)}${unit}`;
           diffEl.className = diff <= 0
             ? 'text-[10px] font-black mt-0.5 text-cute-vivid'
             : 'text-[10px] font-black mt-0.5 text-cute-magenta';
@@ -3226,7 +3286,7 @@
       groups.forEach((info, key) => {
         const opt = document.createElement('option');
         opt.value = key;
-        opt.textContent = `info.label（{info.count}件）`;
+        opt.textContent = `${info.label}（${info.count}件）`;
         if (currentGoalTreeGroup === key) opt.selected = true;
         select.appendChild(opt);
       });
@@ -3259,7 +3319,7 @@
         hintEl.textContent = `🌟 「総合」は達成時に5つのパラメータへ均等（各 +${perStat} EXP）に割り振られます`;
       } else {
         const catInfo = GOAL_CATEGORIES[cat] || GOAL_CATEGORIES.str;
-        hintEl.textContent = `catInfo.icon達成時に「{catInfo.name}」へ +${exp} EXP が加算されます`;
+        hintEl.textContent = `${catInfo.icon} 達成時に「${catInfo.name}」へ +${exp} EXP が加算されます`;
       }
     }
 
@@ -3274,7 +3334,7 @@
         const tPrefix = (g.treeName || '').trim() ? `[${g.treeName.trim()}] ` : '';
         const opt = document.createElement('option');
         opt.value = g.id;
-        opt.textContent = `🔓 tPrefix「{g.title}」（${catInfo.name}）達成後に解放`;
+        opt.textContent = `🔓 ${tPrefix}「${g.title}」（${catInfo.name}）達成後に解放`;
         if (selectedParentId && g.id === selectedParentId) {
           opt.selected = true;
         }
@@ -3488,7 +3548,7 @@
         }
         const unlockedChildren = appState.goals.filter(child => child.parentId === g.id && !child.completed);
         if (unlockedChildren.length > 0) {
-          showToast(`🎉 達成(+rewardExpEXP)！次の目標「{unlockedChildren[0].title}」が解放！`);
+          showToast(`🎉 達成(+${rewardExp} EXP)！次の目標「${unlockedChildren[0].title}」が解放！`);
         } else {
           showToast(`🎉 目標達成おめでとう！ +${rewardExp} EXP獲得！`);
         }
@@ -3812,7 +3872,7 @@
 
       const prereqHtml = parentGoal
         ? `<div class="mt-2 text-[11px] font-extrabold ${parentGoal.completed ? 'text-cute-leaf bg-emerald-50 border-emerald-200' : 'text-cute-magenta bg-cute-softBg border-cute-salmon'} border rounded-xl px-2.5 py-1.5">
-            parentGoal.completed?'✅':'🔑'解放条件：「{escapeHtml(parentGoal.title)}」の達成
+            ${parentGoal.completed ? '✅' : '🔑'} 解放条件：「${escapeHtml(parentGoal.title)}」の達成
           </div>`
         : '';
 
@@ -4104,8 +4164,8 @@
 
       entries.forEach((entry, idx) => {
         const dObj = new Date(entry.timestamp || Date.now());
-        const timeStr = `String(dObj.getHours()).padStart(2,'0'):{String(dObj.getMinutes()).padStart(2, '0')}`;
-        const dateLabel = entry.dateStr === todayStr ? `今日 timeStr`:`{(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
+        const timeStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+        const dateLabel = entry.dateStr === todayStr ? `今日 ${timeStr}` : `${(entry.dateStr || '').replace(/-/g, '/')} ${timeStr}`;
         const moodText = MOOD_LABELS[entry.mood] || 'メモ';
         const isLast = idx === entries.length - 1;
 
@@ -4154,16 +4214,22 @@
     // ==========================================
     function switchTab(tabName) {
       ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const tabEl = document.getElementById(`tab-${t}`);
+        if (tabEl) tabEl.classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
-        navBtn.classList.remove('text-cute-vivid');
-        navBtn.classList.add('text-cute-salmon');
+        if (navBtn) {
+          navBtn.classList.remove('text-cute-vivid');
+          navBtn.classList.add('text-cute-salmon');
+        }
       });
 
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`tab-${tabName}`);
+      if (activeTab) activeTab.classList.remove('hidden');
       const activeNav = document.getElementById(`nav-${tabName}`);
-      activeNav.classList.remove('text-cute-salmon');
-      activeNav.classList.add('text-cute-vivid');
+      if (activeNav) {
+        activeNav.classList.remove('text-cute-salmon');
+        activeNav.classList.add('text-cute-vivid');
+      }
 
       if (tabName === 'history') renderHistory();
       if (tabName === 'body') renderBodySection();
@@ -4231,5 +4297,3 @@
   </script>
 </body>
 </html>
-
-
