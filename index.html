@@ -416,7 +416,73 @@
         </div>
       </section>
 
-      <!-- ==================== タブ3: 日記（気が向いた時に連なるメモ） ==================== -->
+      <!-- ==================== タブ3: 目標ツリー（スキルツリー風） ==================== -->
+      <section id="tab-goals" class="hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
+            <span>🎯</span> 目標スキルツリー
+          </h2>
+          <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="goalsProgressLabel">0 / 0 達成</span>
+        </div>
+
+        <!-- 目標入力フォーム -->
+        <form onsubmit="handleGoalSubmit(event)" id="goalForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="goalFormModeLabel" class="text-xs font-black text-cute-ink flex items-center gap-1.5">
+              <span>🌱</span> 新しい目標をツリーに追加
+            </span>
+            <button type="button" id="cancelEditGoalBtn" onclick="resetGoalForm()" class="hidden text-[11px] font-bold text-cute-vivid underline">
+              キャンセル
+            </button>
+          </div>
+          <input type="hidden" id="editGoalId" value="">
+
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-3">
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">アイコン</label>
+              <input type="text" id="goalIconInput" value="🎯" maxlength="2" required
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-center text-base focus:outline-none focus:border-cute-vivid">
+            </div>
+            <div class="col-span-9">
+              <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">目標タイトル</label>
+              <input type="text" id="goalTitleInput" placeholder="例：体脂肪率20%以下、貯金50万円" required
+                class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+            </div>
+          </div>
+
+          <div>
+            <input type="text" id="goalNoteInput" placeholder="メモ・達成条件など（任意）"
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+          </div>
+
+          <button type="submit" id="goalSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white font-black text-xs py-2.5 rounded-2xl shadow-pink-glow">
+            ツリーに追加する ✨
+          </button>
+        </form>
+
+        <!-- 画面切り替えボタン（すべて / 未達成 / 達成済み） -->
+        <div class="flex items-center gap-1.5 bg-white/80 p-1.5 rounded-full border-2 border-cute-baby shadow-2xs">
+          <button type="button" onclick="setGoalFilter('all')" data-goal-filter="all"
+            class="goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
+            🌳 すべて
+          </button>
+          <button type="button" onclick="setGoalFilter('pending')" data-goal-filter="pending"
+            class="goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink">
+            🌱 未達成
+          </button>
+          <button type="button" onclick="setGoalFilter('completed')" data-goal-filter="completed"
+            class="goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink">
+            🏆 達成済み
+          </button>
+        </div>
+
+        <!-- スキルツリー風 目標リスト -->
+        <div id="goalTreeContainer" class="space-y-3 pt-1">
+          <!-- JSで動的生成 -->
+        </div>
+      </section>
+
+      <!-- ==================== タブ4: 日記（気が向いた時に連なるメモ） ==================== -->
       <section id="tab-diary" class="hidden space-y-4">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
@@ -486,7 +552,7 @@
         </div>
       </section>
 
-      <!-- ==================== タブ4: 履歴タイムライン ==================== -->
+      <!-- ==================== タブ5: 履歴タイムライン ==================== -->
       <section id="tab-history" class="hidden space-y-4">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
@@ -505,7 +571,7 @@
         </div>
       </section>
 
-      <!-- ==================== タブ5: 設定・称号・機種変更バックアップ ==================== -->
+      <!-- ==================== タブ6: 設定・称号・機種変更バックアップ ==================== -->
       <section id="tab-settings" class="hidden space-y-4">
         <h2 class="text-base font-black text-cute-ink flex items-center gap-2 px-1">
           <span>⚙️</span> 設定・称号・データ引き継ぎ
@@ -531,7 +597,7 @@
             <h3 class="text-sm font-black text-cute-ink">機種変更用データ引き継ぎ（ファイル保存）</h3>
           </div>
           <p class="text-xs text-cute-ink/80 leading-relaxed">
-            iPhoneの<strong class="text-cute-vivid">「ファイル」アプリ</strong>（iCloud Driveなど）にバックアップファイル（<code class="bg-cute-softBg text-cute-magenta px-1.5 py-0.5 rounded">.json</code>）を保存し、新しいiPhoneでアップロードすればレベル・履歴・クエスト・日記をそのまま引き継げます。
+            iPhoneの<strong class="text-cute-vivid">「ファイル」アプリ</strong>（iCloud Driveなど）にバックアップファイル（<code class="bg-cute-softBg text-cute-magenta px-1.5 py-0.5 rounded">.json</code>）を保存し、新しいiPhoneでアップロードすればレベル・履歴・クエスト・目標・日記をそのまま引き継げます。
           </p>
 
           <!-- ファイルに保存（エクスポート） -->
@@ -573,27 +639,31 @@
 
     </main>
 
-    <!-- 下部ナビゲーションバー（5タブ構成：ホーム / ボディ / 日記 / 履歴 / 設定） -->
+    <!-- 下部ナビゲーションバー（6タブ構成：ホーム / ボディ / 目標 / 日記 / 履歴 / 設定） -->
     <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-30 shadow-lg">
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-vivid transition">
-        <span class="text-lg mb-0.5">🏠</span>
-        <span class="text-[10px] font-black">ホーム</span>
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid transition">
+        <span class="text-base mb-0.5">🏠</span>
+        <span class="text-[9.5px] font-black">ホーム</span>
       </button>
-      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-lg mb-0.5">📊</span>
-        <span class="text-[10px] font-bold">ボディ</span>
+      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5">📊</span>
+        <span class="text-[9.5px] font-bold">ボディ</span>
       </button>
-      <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-lg mb-0.5">📔</span>
-        <span class="text-[10px] font-bold">日記</span>
+      <button onclick="switchTab('goals')" id="nav-goals" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5">🎯</span>
+        <span class="text-[9.5px] font-bold">目標</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-lg mb-0.5">📖</span>
-        <span class="text-[10px] font-bold">履歴</span>
+      <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5">📔</span>
+        <span class="text-[9.5px] font-bold">日記</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/5 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-lg mb-0.5">⚙️</span>
-        <span class="text-[10px] font-bold">設定</span>
+      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5">📖</span>
+        <span class="text-[9.5px] font-bold">履歴</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5">⚙️</span>
+        <span class="text-[9.5px] font-bold">設定</span>
       </button>
     </nav>
   </div>
@@ -825,7 +895,7 @@
     <div class="bg-white border-2 border-cute-rose w-full max-w-xs rounded-3xl p-5 text-center space-y-4 shadow-xl">
       <div class="text-3xl">⚠️</div>
       <h3 class="text-base font-black text-cute-ink">本当にリセットしますか？</h3>
-      <p class="text-xs text-neutral-600">これまでのレベルと記録履歴がすべて消去されます（登録したクエストや日記は残ります）。</p>
+      <p class="text-xs text-neutral-600">これまでのレベルと記録履歴がすべて消去されます（登録したクエスト・目標・日記は残ります）。</p>
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="closeResetConfirmModal()" class="bg-cute-offwhite text-cute-ink text-xs font-extrabold py-2.5 rounded-2xl">キャンセル</button>
         <button onclick="executeResetData()" class="bg-cute-wine text-white text-xs font-extrabold py-2.5 rounded-2xl">リセットする</button>
@@ -901,12 +971,16 @@
       quests: [],
       logs: [],
       bodyRecords: [], // { dateStr: 'YYYY-MM-DD', weight: number|null, fat: number|null, age: number|null }
-      diaryEntries: [] // { id, mood, title, body, dateStr, timestamp }
+      diaryEntries: [], // { id, mood, title, body, dateStr, timestamp }
+      goals: [] // { id, icon, title, note, completed, completedAt }
     };
 
     // 検索・タブフィルタ状態（初期は「★ お気に入り」）
     let currentQuestFilter = 'fav';
     let currentQuestSearch = '';
+
+    // 目標ツリーフィルタ状態（'all' | 'pending' | 'completed'）
+    let currentGoalFilter = 'all';
 
     // ボディ折れ線グラフ状態
     let currentBodyMetric = 'weight'; // 'weight' | 'fat' | 'age'
@@ -939,12 +1013,14 @@
           appState.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           appState.bodyRecords = Array.isArray(parsed.bodyRecords) ? parsed.bodyRecords : [];
           appState.diaryEntries = Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [];
+          appState.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
           saveState();
         } else {
           appState.quests = [...DEFAULT_QUESTS];
           appState.logs = [];
           appState.bodyRecords = [];
           appState.diaryEntries = [];
+          appState.goals = [];
           saveState();
         }
       } catch (e) {
@@ -952,6 +1028,7 @@
         appState.logs = [];
         appState.bodyRecords = [];
         appState.diaryEntries = [];
+        appState.goals = [];
       }
     }
 
@@ -1344,6 +1421,7 @@
       renderTodayMiniLogs();
       renderHistory();
       renderBodySection();
+      renderGoalsSection();
       renderDiarySection();
     }
 
@@ -2172,7 +2250,8 @@
             quests: importedData.quests.map(q => ({ ...q, favorite: Boolean(q.favorite) })),
             logs: importedData.logs,
             bodyRecords: Array.isArray(importedData.bodyRecords) ? importedData.bodyRecords : [],
-            diaryEntries: Array.isArray(importedData.diaryEntries) ? importedData.diaryEntries : []
+            diaryEntries: Array.isArray(importedData.diaryEntries) ? importedData.diaryEntries : [],
+            goals: Array.isArray(importedData.goals) ? importedData.goals : []
           };
           saveState();
           renderAll();
@@ -2528,7 +2607,231 @@
     }
 
     // ==========================================
-    // 11. 日記（気が向いた時に連なるメモ）機能
+    // 11. 目標スキルツリー機能
+    // ==========================================
+    function setGoalFilter(filterKey) {
+      currentGoalFilter = filterKey;
+      document.querySelectorAll('.goal-filter-btn').forEach(btn => {
+        if (btn.dataset.goalFilter === filterKey) {
+          btn.className = 'goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs';
+        } else {
+          btn.className = 'goal-filter-btn flex-1 py-1.5 rounded-full text-xs font-extrabold transition text-cute-ink';
+        }
+      });
+      renderGoalsSection();
+    }
+
+    function resetGoalForm() {
+      document.getElementById('editGoalId').value = '';
+      document.getElementById('goalIconInput').value = '🎯';
+      document.getElementById('goalTitleInput').value = '';
+      document.getElementById('goalNoteInput').value = '';
+      document.getElementById('goalFormModeLabel').innerHTML = '<span>🌱</span> 新しい目標をツリーに追加';
+      document.getElementById('goalSubmitBtn').textContent = 'ツリーに追加する ✨';
+      document.getElementById('cancelEditGoalBtn').classList.add('hidden');
+    }
+
+    function startEditGoal(goalId) {
+      const g = appState.goals.find(item => item.id === goalId);
+      if (!g) return;
+
+      document.getElementById('editGoalId').value = g.id;
+      document.getElementById('goalIconInput').value = g.icon || '🎯';
+      document.getElementById('goalTitleInput').value = g.title || '';
+      document.getElementById('goalNoteInput').value = g.note || '';
+      document.getElementById('goalFormModeLabel').innerHTML = '<span>✏️</span> 目標を編集中';
+      document.getElementById('goalSubmitBtn').textContent = '変更を保存する ✨';
+      document.getElementById('cancelEditGoalBtn').classList.remove('hidden');
+
+      const formEl = document.getElementById('goalForm');
+      if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function handleGoalSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editGoalId').value;
+      const icon = document.getElementById('goalIconInput').value.trim() || '🎯';
+      const title = document.getElementById('goalTitleInput').value.trim();
+      const note = document.getElementById('goalNoteInput').value.trim();
+
+      if (!title) return;
+
+      if (editId) {
+        const idx = appState.goals.findIndex(g => g.id === editId);
+        if (idx !== -1) {
+          appState.goals[idx] = { ...appState.goals[idx], icon, title, note };
+          showToast('目標を更新しました 🎯');
+        }
+      } else {
+        appState.goals.push({
+          id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+          icon,
+          title,
+          note,
+          completed: false,
+          completedAt: null
+        });
+        showToast('目標ツリーに追加しました 🌱');
+      }
+
+      saveState();
+      resetGoalForm();
+      renderGoalsSection();
+    }
+
+    function toggleGoalCompleted(goalId) {
+      const g = appState.goals.find(item => item.id === goalId);
+      if (!g) return;
+
+      g.completed = !g.completed;
+      g.completedAt = g.completed ? getTodayStr() : null;
+      saveState();
+      renderGoalsSection();
+      showToast(g.completed ? '目標達成おめでとう！🏆' : '未達成に戻しました 🌱');
+    }
+
+    function moveGoalOrder(goalId, direction) {
+      const currentIndex = appState.goals.findIndex(g => g.id === goalId);
+      const targetIndex = currentIndex + direction;
+      if (currentIndex === -1 || targetIndex < 0 || targetIndex >= appState.goals.length) return;
+
+      const temp = appState.goals[currentIndex];
+      appState.goals[currentIndex] = appState.goals[targetIndex];
+      appState.goals[targetIndex] = temp;
+
+      saveState();
+      renderGoalsSection();
+    }
+
+    function deleteGoalItem(goalId) {
+      if (document.getElementById('editGoalId').value === goalId) {
+        resetGoalForm();
+      }
+      appState.goals = appState.goals.filter(g => g.id !== goalId);
+      saveState();
+      renderGoalsSection();
+      showToast('目標を削除しました');
+    }
+
+    function renderGoalsSection() {
+      const container = document.getElementById('goalTreeContainer');
+      const progressEl = document.getElementById('goalsProgressLabel');
+      const totalCount = appState.goals.length;
+      const doneCount = appState.goals.filter(g => g.completed).length;
+
+      if (progressEl) progressEl.textContent = `${doneCount} / ${totalCount} 達成`;
+      if (!container) return;
+
+      const filtered = appState.goals.filter(g => {
+        if (currentGoalFilter === 'pending') return !g.completed;
+        if (currentGoalFilter === 'completed') return Boolean(g.completed);
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const emptyMsg = currentGoalFilter === 'completed'
+          ? 'まだ達成済みの目標がありません 🏆<br>目標を達成したら「達成にする」をタップしよう！'
+          : currentGoalFilter === 'pending'
+            ? '未達成の目標はありません 🎉<br>新しい目標を追加してツリーを伸ばそう！'
+            : 'まだ目標が登録されていません 🌱<br>上のフォームから最初の目標を追加してツリーを作ろう！';
+
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 bg-white border-2 border-dashed border-cute-salmon rounded-3xl text-xs font-bold text-cute-magenta leading-relaxed shadow-card-soft">
+            ${emptyMsg}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+
+      filtered.forEach((g, idx) => {
+        const isLast = idx === filtered.length - 1;
+        const globalIdx = appState.goals.findIndex(item => item.id === g.id);
+        const isFirstGlobal = globalIdx === 0;
+        const isLastGlobal = globalIdx === appState.goals.length - 1;
+
+        const node = document.createElement('div');
+        node.className = 'relative pl-8';
+
+        const connectorLine = !isLast
+          ? `<div class="absolute left-[13px] top-8 bottom-[-14px] w-1 ${g.completed ? 'bg-cute-vivid' : 'bg-cute-salmon/60'} rounded-full"></div>`
+          : '';
+
+        const nodeCircle = g.completed
+          ? `<div class="absolute left-0 top-3.5 w-7 h-7 rounded-full bg-gradient-to-br from-cute-vivid to-cute-rose border-2 border-white shadow-pink-glow flex items-center justify-center text-white text-xs font-black">✓</div>`
+          : `<div class="absolute left-0 top-3.5 w-7 h-7 rounded-full bg-white border-2 border-cute-salmon shadow-2xs flex items-center justify-center text-xs font-black text-cute-vivid">${idx + 1}</div>`;
+
+        const cardStyle = g.completed
+          ? 'bg-gradient-to-br from-white to-cute-softBg border-2 border-cute-vivid shadow-pink-glow'
+          : 'bg-white border-2 border-cute-baby shadow-card-soft';
+
+        const noteHtml = g.note
+          ? `<p class="text-[11px] font-bold text-cute-ink/75 mt-1 leading-relaxed">${escapeHtml(g.note)}</p>`
+          : '';
+
+        const completedBadge = g.completed
+          ? `<span class="text-[10px] font-black text-white bg-cute-vivid px-2 py-0.5 rounded-full">🏆 達成${g.completedAt ? ` (${g.completedAt.slice(5).replace('-', '/')})` : ''}</span>`
+          : `<span class="text-[10px] font-extrabold text-cute-magenta bg-cute-softBg border border-cute-baby px-2 py-0.5 rounded-full">🌱 挑戦中</span>`;
+
+        node.innerHTML = `
+          ${connectorLine}
+          ${nodeCircle}
+          <div class="${cardStyle} rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
+                <span class="text-xl shrink-0 mt-0.5">${escapeHtml(g.icon || '🎯')}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                    ${completedBadge}
+                  </div>
+                  <div class="text-xs font-black text-cute-ink leading-snug ${g.completed ? 'text-cute-vivid' : ''}">
+                    ${escapeHtml(g.title)}
+                  </div>
+                  ${noteHtml}
+                </div>
+              </div>
+
+              ${appState.goals.length > 1 ? `
+                <div class="flex flex-col gap-0.5 shrink-0">
+                  <button type="button" onclick="moveGoalOrder('${g.id}', -1)" ${isFirstGlobal ? 'disabled' : ''}
+                    class="w-6 h-5 rounded-lg bg-cute-softBg border border-cute-baby text-[10px] font-black flex items-center justify-center ${isFirstGlobal ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
+                    ↑
+                  </button>
+                  <button type="button" onclick="moveGoalOrder('${g.id}', 1)" ${isLastGlobal ? 'disabled' : ''}
+                    class="w-6 h-5 rounded-lg bg-cute-softBg border border-cute-baby text-[10px] font-black flex items-center justify-center ${isLastGlobal ? 'opacity-30 cursor-not-allowed text-cute-salmon' : 'text-cute-vivid active:scale-90'}">
+                    ↓
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-cute-baby/70">
+              <button type="button" onclick="toggleGoalCompleted('${g.id}')"
+                class="px-3 py-1 rounded-full text-[11px] font-black transition active:scale-95 ${
+                  g.completed
+                    ? 'bg-cute-softBg text-cute-magenta border border-cute-salmon'
+                    : 'bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs'
+                }">
+                ${g.completed ? '↩ 未達成に戻す' : '✓ 達成にする！'}
+              </button>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="startEditGoal('${g.id}')" class="px-2.5 py-1 rounded-full bg-cute-softBg text-cute-vivid text-[10px] font-extrabold">
+                  編集
+                </button>
+                <button type="button" onclick="deleteGoalItem('${g.id}')" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-cute-wine text-[10px] font-extrabold">
+                  削除
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(node);
+      });
+    }
+
+    // ==========================================
+    // 12. 日記（気が向いた時に連なるメモ）機能
     // ==========================================
     function selectDiaryMood(mood) {
       document.getElementById('diaryMoodInput').value = mood;
@@ -2688,10 +2991,10 @@
     }
 
     // ==========================================
-    // 12. タブ切り替え・ユーティリティ
+    // 13. タブ切り替え・ユーティリティ
     // ==========================================
     function switchTab(tabName) {
-      ['home', 'body', 'diary', 'history', 'settings'].forEach(t => {
+      ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
         navBtn.classList.remove('text-cute-vivid');
@@ -2705,6 +3008,7 @@
 
       if (tabName === 'history') renderHistory();
       if (tabName === 'body') renderBodySection();
+      if (tabName === 'goals') renderGoalsSection();
       if (tabName === 'diary') renderDiarySection();
     }
 
