@@ -120,7 +120,7 @@
 
     /* iPhoneセーフエリア対応 */
     .pb-safe {
-      padding-bottom: calc(5.8rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(6.2rem + env(safe-area-inset-bottom));
     }
     .nav-safe {
       padding-bottom: env(safe-area-inset-bottom);
@@ -161,7 +161,7 @@
           <span class="text-[10px] font-black bg-white text-cute-vivid px-1.5 py-0.2 rounded-full" id="restTicketBadge" title="おやすみチケット所持数">🌼0</span>
         </button>
         <!-- SNSシェア画像生成ボタン -->
-        <button onclick="openShareModal()" class="bg-white hover:bg-cute-softBg active:scale-95 transition text-cute-vivid text-xs font-black px-3 py-1 rounded-full shadow-xs flex items-center gap-1">
+        <button type="button" onclick="openShareModal()" class="bg-white hover:bg-cute-softBg active:scale-95 transition text-cute-vivid text-xs font-black px-3 py-1 rounded-full shadow-xs flex items-center gap-1">
           <span>📸</span>
           <span>戦績画像</span>
         </button>
@@ -169,7 +169,7 @@
     </header>
 
     <!-- メインコンテンツ領域 -->
-    <main class="flex-1 px-4 pt-4 pb-safe space-y-4 overflow-y-auto">
+    <main class="flex-1 px-4 pt-4 pb-safe space-y-4">
 
       <!-- ==================== タブ1: ホーム ==================== -->
       <section id="tab-home" class="space-y-4">
@@ -180,7 +180,7 @@
           <!-- レベル＆称号バッジ -->
           <div class="flex items-end justify-between mb-3 relative z-10">
             <div>
-              <button onclick="openTitlesModal()" title="タップして全称号一覧を見る"
+              <button type="button" onclick="openTitlesModal()" title="タップして全称号一覧を見る"
                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cute-baby/80 border border-cute-salmon text-cute-ink text-xs font-black mb-1.5 active:scale-95 transition">
                 <span>🍓</span>
                 <span id="userTitle">目覚めしチャレンジャー</span>
@@ -197,7 +197,7 @@
             </div>
           </div>
 
-          <!-- 総合経験値バー（1,000 EXPで1レベルアップ） -->
+          <!-- 総合経験値バー（レベルごとに必要EXP増加） -->
           <div class="mb-4 relative z-10">
             <div class="flex justify-between text-[11px] font-extrabold mb-1">
               <span class="text-cute-ink/80">次のレベルまで</span>
@@ -230,10 +230,10 @@
               <h2 class="text-sm font-black text-cute-ink">ワンタップ記録</h2>
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="openCustomLogModal()" class="text-xs font-extrabold text-cute-vivid bg-white hover:bg-pink-50 border border-cute-rose px-2.5 py-1 rounded-full active:scale-95 transition shadow-2xs">
+              <button type="button" onclick="openCustomLogModal()" class="text-xs font-extrabold text-cute-vivid bg-white hover:bg-pink-50 border border-cute-rose px-2.5 py-1 rounded-full active:scale-95 transition shadow-2xs">
                 ＋ 自由記録
               </button>
-              <button onclick="openQuestManager()" class="text-xs font-extrabold text-white bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 px-2.5 py-1 rounded-full active:scale-95 transition shadow-2xs">
+              <button type="button" onclick="openQuestManager()" class="text-xs font-extrabold text-white bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 px-2.5 py-1 rounded-full active:scale-95 transition shadow-2xs">
                 ⚙️ 追加・編集
               </button>
             </div>
@@ -312,6 +312,7 @@
               🌟 今年
             </button>
           </div>
+
           <!-- ToDo追加フォーム（スマホ幅ではみ出さない2段レイアウト） -->
           <form onsubmit="handleAddTodo(event)" class="space-y-1.5">
             <input type="text" id="todoNewInput" placeholder="例：水2L飲む、美容院予約、資格の申込" required
@@ -768,7 +769,7 @@
             <span>📖</span> 自分磨き履歴・カレンダー
           </h2>
           <div class="flex items-center gap-1.5">
-            <button onclick="openLogEditorModal()" class="text-xs font-black text-white bg-gradient-to-r from-cute-vivid to-cute-rose px-3 py-1 rounded-full shadow-2xs active:scale-95 transition">
+            <button type="button" onclick="openLogEditorModal()" class="text-xs font-black text-white bg-gradient-to-r from-cute-vivid to-cute-rose px-3 py-1 rounded-full shadow-2xs active:scale-95 transition">
               ＋ 過去分を追加
             </button>
             <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="totalLogsCount">全 0 件</span>
@@ -864,7 +865,7 @@
             </div>
             <p class="text-xs text-pink-100 mt-0.5">全18段階の自分磨き称号を確認できます</p>
           </div>
-          <button onclick="openTitlesModal()" class="shrink-0 bg-white text-cute-vivid text-xs font-black px-3.5 py-2 rounded-full shadow-sm active:scale-95 transition">
+          <button type="button" onclick="openTitlesModal()" class="shrink-0 bg-white text-cute-vivid text-xs font-black px-3.5 py-2 rounded-full shadow-sm active:scale-95 transition">
             一覧を見る
           </button>
         </div>
@@ -880,7 +881,7 @@
           </p>
 
           <!-- ファイルに保存（エクスポート） -->
-          <button onclick="downloadBackupFile()" class="w-full bg-cute-baby/70 hover:bg-cute-baby active:scale-[0.98] transition text-cute-ink text-xs font-black py-3.5 rounded-2xl border-2 border-cute-rose flex items-center justify-center gap-2">
+          <button type="button" onclick="downloadBackupFile()" class="w-full bg-cute-baby/70 hover:bg-cute-baby active:scale-[0.98] transition text-cute-ink text-xs font-black py-3.5 rounded-2xl border-2 border-cute-rose flex items-center justify-center gap-2">
             <span>📥</span>
             <span>ファイルに保存（バックアップ）</span>
           </button>
@@ -888,7 +889,7 @@
           <!-- ファイルを選んで復元（インポート） -->
           <div class="pt-1 border-t border-cute-baby">
             <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden">
-            <button onclick="document.getElementById('backupFileInput').click()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white text-xs font-black py-3.5 rounded-2xl shadow-pink-glow flex items-center justify-center gap-2">
+            <button type="button" onclick="document.getElementById('backupFileInput').click()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white text-xs font-black py-3.5 rounded-2xl shadow-pink-glow flex items-center justify-center gap-2">
               <span>📤</span>
               <span>ファイルを選んで復元</span>
             </button>
@@ -910,7 +911,7 @@
         <div class="bg-white border border-rose-200 rounded-3xl p-4 space-y-2">
           <h3 class="text-sm font-black text-cute-wine">データの初期化</h3>
           <p class="text-xs text-neutral-500">すべてのレベルと記録履歴をリセットしてLv.1からやり直します。</p>
-          <button onclick="openResetConfirmModal()" class="w-full bg-rose-50 hover:bg-rose-100 border border-rose-300 text-cute-wine text-xs font-black py-2.5 rounded-2xl transition">
+          <button type="button" onclick="openResetConfirmModal()" class="w-full bg-rose-50 hover:bg-rose-100 border border-rose-300 text-cute-wine text-xs font-black py-2.5 rounded-2xl transition">
             データを初期状態にリセット
           </button>
         </div>
@@ -919,30 +920,30 @@
     </main>
 
     <!-- 下部ナビゲーションバー（6タブ構成：ホーム / ボディ / 目標 / 日記 / 履歴 / 設定） -->
-    <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-30 shadow-lg">
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid transition">
-        <span class="text-base mb-0.5">🏠</span>
-        <span class="text-[9.5px] font-black">ホーム</span>
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-40 shadow-lg">
+      <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid transition">
+        <span class="text-base mb-0.5 pointer-events-none">🏠</span>
+        <span class="text-[9.5px] font-black pointer-events-none">ホーム</span>
       </button>
-      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5">📊</span>
-        <span class="text-[9.5px] font-bold">ボディ</span>
+      <button type="button" onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5 pointer-events-none">📊</span>
+        <span class="text-[9.5px] font-bold pointer-events-none">ボディ</span>
       </button>
-      <button onclick="switchTab('goals')" id="nav-goals" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5">🌳</span>
-        <span class="text-[9.5px] font-bold">目標</span>
+      <button type="button" onclick="switchTab('goals')" id="nav-goals" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5 pointer-events-none">🌳</span>
+        <span class="text-[9.5px] font-bold pointer-events-none">目標</span>
       </button>
-      <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5">📔</span>
-        <span class="text-[9.5px] font-bold">日記</span>
+      <button type="button" onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5 pointer-events-none">📔</span>
+        <span class="text-[9.5px] font-bold pointer-events-none">日記</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5">📖</span>
-        <span class="text-[9.5px] font-bold">履歴</span>
+      <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5 pointer-events-none">📖</span>
+        <span class="text-[9.5px] font-bold pointer-events-none">履歴</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5">⚙️</span>
-        <span class="text-[9.5px] font-bold">設定</span>
+      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
+        <span class="text-base mb-0.5 pointer-events-none">⚙️</span>
+        <span class="text-[9.5px] font-bold pointer-events-none">設定</span>
       </button>
     </nav>
   </div>
@@ -952,7 +953,7 @@
     <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cute-baby pb-3">
         <h3 id="logModalTitle" class="text-base font-black text-cute-ink">✍️ 自由入力で記録する</h3>
-        <button onclick="closeCustomLogModal()" class="w-8 h-8 rounded-full bg-cute-baby text-cute-ink flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeCustomLogModal()" class="w-8 h-8 rounded-full bg-cute-baby text-cute-ink flex items-center justify-center font-bold">✕</button>
       </div>
 
       <form onsubmit="handleCustomLogSubmit(event)" class="space-y-3.5">
@@ -1028,7 +1029,7 @@
     <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl">
       <div class="p-4 flex items-center justify-between bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-t-3xl">
         <h3 class="text-base font-black">⚙️ クエストの追加・編集</h3>
-        <button onclick="closeQuestManager()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeQuestManager()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
       </div>
 
       <div class="p-4 overflow-y-auto space-y-5 flex-1">
@@ -1100,7 +1101,7 @@
           <h3 class="text-base font-black">👑 自分磨き称号リスト</h3>
           <p class="text-[11px] font-bold text-pink-100">Lv.1〜Lv.400までの全18段階の称号</p>
         </div>
-        <button onclick="closeTitlesModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeTitlesModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
       </div>
       <div id="titlesListContainer" class="p-4 overflow-y-auto space-y-2 flex-1 bg-cute-softBg">
         <!-- JSで動的生成 -->
@@ -1116,7 +1117,7 @@
           <span>📸</span>
           <h3 class="text-sm font-black">今日の戦績カード（SNSシェア用）</h3>
         </div>
-        <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
       </div>
 
       <div class="p-4 overflow-y-auto flex-1 flex flex-col items-center space-y-3.5 bg-cute-softBg">
@@ -1134,11 +1135,11 @@
         <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
 
         <div class="w-full grid grid-cols-1 gap-2 pt-1">
-          <button onclick="downloadShareImage()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <button type="button" onclick="downloadShareImage()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-[0.98] transition flex items-center justify-center gap-2">
             <span>📥</span>
             <span>画像を保存する（ダウンロード）</span>
           </button>
-          <button onclick="copyShareText()" class="w-full bg-white hover:bg-pink-50 text-cute-vivid font-extrabold text-xs py-2.5 rounded-2xl border border-cute-rose transition">
+          <button type="button" onclick="copyShareText()" class="w-full bg-white hover:bg-pink-50 text-cute-vivid font-extrabold text-xs py-2.5 rounded-2xl border border-cute-rose transition">
             投稿用テキストもコピーする
           </button>
         </div>
@@ -1163,7 +1164,7 @@
         </div>
       </div>
 
-      <button onclick="closeLevelUpModal()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-95 transition">
+      <button type="button" onclick="closeLevelUpModal()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow active:scale-95 transition">
         やったー！さらに磨く 💖
       </button>
     </div>
@@ -1176,8 +1177,8 @@
       <h3 class="text-base font-black text-cute-ink">本当にリセットしますか？</h3>
       <p class="text-xs text-neutral-600">これまでのレベルと記録履歴がすべて消去されます（登録したクエスト・目標・日記は残ります）。</p>
       <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeResetConfirmModal()" class="bg-cute-offwhite text-cute-ink text-xs font-extrabold py-2.5 rounded-2xl">キャンセル</button>
-        <button onclick="executeResetData()" class="bg-cute-wine text-white text-xs font-extrabold py-2.5 rounded-2xl">リセットする</button>
+        <button type="button" onclick="closeResetConfirmModal()" class="bg-cute-offwhite text-cute-ink text-xs font-extrabold py-2.5 rounded-2xl">キャンセル</button>
+        <button type="button" onclick="executeResetData()" class="bg-cute-wine text-white text-xs font-extrabold py-2.5 rounded-2xl">リセットする</button>
       </div>
     </div>
   </div>
@@ -1409,17 +1410,6 @@
       if (_appInitialized) return;
       _appInitialized = true;
       try {
-        // 下部ナビゲーションの6タブに確実なイベントリスナーを直接バインド
-        ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(tabName => {
-          const btn = document.getElementById(`nav-${tabName}`);
-          if (btn) {
-            btn.addEventListener('click', (e) => {
-              e.preventDefault();
-              switchTab(tabName);
-            });
-          }
-        });
-
         loadState();
         selectedCalendarDate = getTodayStr();
         updateHeaderDate();
@@ -2225,10 +2215,10 @@
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <span class="text-xs font-black text-cute-vivid mr-0.5">+${log.exp}</span>
-                  <button onclick="openLogEditorModal('${log.id}')" class="text-[10px] font-extrabold text-white bg-cute-vivid px-2 py-0.5 rounded-full">
+                  <button type="button" onclick="openLogEditorModal('${log.id}')" class="text-[10px] font-extrabold text-white bg-cute-vivid px-2 py-0.5 rounded-full">
                     編集・メモ
                   </button>
-                  <button onclick="deleteLog('${log.id}')" class="text-[10px] font-bold text-cute-magenta hover:text-cute-wine px-2 py-0.5 rounded-full bg-cute-softBg">
+                  <button type="button" onclick="deleteLog('${log.id}')" class="text-[10px] font-bold text-cute-magenta hover:text-cute-wine px-2 py-0.5 rounded-full bg-cute-softBg">
                     取消
                   </button>
                 </div>
@@ -3731,7 +3721,6 @@
         return;
       }
 
-      // 広めの正方形星座盤を用意し、真ん中の⭕から全方向へ配置
       const boardSize = Math.max(540, Math.min(760, 440 + filteredGoals.length * 18));
       inner.style.width = `${boardSize}px`;
       inner.style.height = `${boardSize}px`;
@@ -3740,7 +3729,6 @@
       const cx = boardSize / 2;
       const cy = boardSize / 2;
 
-      // 同心円ガイドリング（星座盤の軌道）
       [96, 178, 256].forEach(r => {
         const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         ring.setAttribute('cx', cx);
@@ -3765,7 +3753,6 @@
       const roots = childrenMap['ROOT'] || [];
       const rootCount = Math.max(1, roots.length);
 
-      // 各ルートに扇形の角度領域（セクター）を割り当てて再帰配置
       function layoutBranch(goal, depth, angleCenter, angleSpan) {
         const radius = depth === 1 ? 96 : 96 + (depth - 1) * 82;
         const x = cx + Math.cos(angleCenter) * radius;
@@ -3790,7 +3777,6 @@
         layoutBranch(rootGoal, 1, angle, sectorSpan);
       });
 
-      // 接続ラインを描画
       filteredGoals.forEach(g => {
         const pos = nodePositions[g.id];
         if (!pos) return;
@@ -3812,7 +3798,6 @@
         svg.appendChild(line);
       });
 
-      // 真ん中のコアノード（⭕ START）
       const coreEl = document.createElement('div');
       coreEl.style.left = `${cx}px`;
       coreEl.style.top = `${cy}px`;
@@ -3820,7 +3805,6 @@
       coreEl.innerHTML = `<span class="text-sm leading-none">⭕</span><span class="text-[8px] font-black tracking-tighter mt-0.5">START</span>`;
       nodesLayer.appendChild(coreEl);
 
-      // 各目標ノード配置
       filteredGoals.forEach(g => {
         const pos = nodePositions[g.id];
         if (!pos) return;
@@ -3865,7 +3849,6 @@
         nodesLayer.appendChild(nodeBtn);
       });
 
-      // 中央コアが見やすい位置へ自動スクロール
       requestAnimationFrame(() => {
         area.scrollLeft = Math.max(0, cx - area.clientWidth / 2);
         area.scrollTop = Math.max(0, cy - area.clientHeight / 2);
@@ -4062,7 +4045,6 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          // localStorage容量圧迫を防ぐため最大幅800px・JPEG品質0.78で軽量圧縮
           const maxDim = 800;
           let targetW = img.width;
           let targetH = img.height;
@@ -4380,7 +4362,6 @@
       }
 
       container.innerHTML = '';
-      // 未完了を上に、完了済みを下に並べて見やすく表示
       const ordered = [
         ...scopedTodos.filter(t => !t.completed),
         ...scopedTodos.filter(t => t.completed)
@@ -4441,6 +4422,8 @@
         activeNav.classList.add('text-cute-vivid');
       }
 
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
       try {
         if (tabName === 'history') renderHistory();
         if (tabName === 'body') renderBodySection();
@@ -4455,6 +4438,7 @@
         console.error('switchTab render error:', err);
       }
     }
+    window.switchTab = switchTab;
 
     function showLevelUpModal(newLevel, newTitle) {
       document.getElementById('modalNewLevel').textContent = newLevel;
