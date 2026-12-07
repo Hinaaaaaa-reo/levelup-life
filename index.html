@@ -1189,6 +1189,14 @@
   </div>
 
   <script>
+    // 万が一の構文・実行エラーを検知する安全ガード
+    window.onerror = function(msg, url, line) {
+      var banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#8f0b27;color:#fff;font-size:11px;padding:8px 12px;font-weight:bold;';
+      banner.textContent = '⚠️ エラー検知 (行 ' + line + '): ' + msg;
+      if (document.body) document.body.appendChild(banner);
+    };
+
     // ==========================================
     // 1. 定数・マスターデータ定義
     // ==========================================
@@ -1309,8 +1317,13 @@
     // ==========================================
     // 2. 初期化・データ永続化＋古い保存データの自動修復
     // ==========================================
+    function isValidDateFormat(val) {
+      if (typeof val !== 'string' || val.length !== 10) return false;
+      return val.charAt(4) === '-' && val.charAt(7) === '-';
+    }
+
     function sanitizeDateStr(val, fallback) {
-      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+      if (isValidDateFormat(val)) return val;
       return fallback;
     }
 
@@ -1550,7 +1563,7 @@
         return { streak: 0, tickets: 0, protectedDates: [] };
       }
 
-      const validDates = appState.logs.map(l => l.dateStr).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
+      const validDates = appState.logs.map(l => l.dateStr).filter(d => isValidDateFormat(d));
       if (validDates.length === 0) {
         return { streak: 0, tickets: 0, protectedDates: [] };
       }
@@ -2922,7 +2935,13 @@
       const todayLogs = appState.logs.filter(l => l.dateStr === getTodayStr());
       const todayExp = todayLogs.reduce((sum, l) => sum + l.exp, 0);
 
-      const text = `🍓 今日の自分磨きリザルト\n現在 Lv.levelInfo.level（{levelInfo.title}）\n本日獲得: +todayExpEXP（{todayLogs.length}件達成🌸）\n#自分磨きRPG #今日の積み上げ`;
+      const nl = String.fromCharCode(10);
+      const text = [
+        '🍓 今日の自分磨きリザルト',
+        '現在 Lv.' + levelInfo.level + '（' + levelInfo.title + '）',
+        '本日獲得: +' + todayExp + ' EXP（' + todayLogs.length + '件達成🌸）',
+        '#自分磨きRPG #今日の積み上げ'
+      ].join(nl);
 
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
