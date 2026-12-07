@@ -49,7 +49,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-cute-vivid font-black text-lg">🍓</div>
         <div>
-          <h1 class="text-sm font-black tracking-wider text-white">LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 rounded-full">v4.1</span></h1>
+          <h1 class="text-sm font-black tracking-wider text-white">LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 rounded-full">v4.2</span></h1>
           <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
         </div>
       </div>
@@ -454,9 +454,9 @@
       <form onsubmit="handleCustomLogSubmit(event)" class="space-y-3">
         <input type="hidden" id="editLogId" value=""><input type="hidden" id="customQuestId" value="">
         <select id="presetQuestSelect" onchange="applyPresetQuestToLogModal(this.value)" class="w-full bg-cute-softBg border border-cute-salmon rounded-xl px-3 py-2 text-xs font-bold text-cute-ink"><option value="">-- クエストから選ぶ（任意） --</option></select>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-extrabold text-cute-magenta mb-1">日付</label>
           <input type="date" id="customDate" required class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-extrabold">
-          <input type="time" id="customTime" required class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-extrabold">
         </div>
         <div class="grid grid-cols-12 gap-2">
           <input type="text" id="customIcon" value="💪" maxlength="2" required class="col-span-3 bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-center text-base">
@@ -468,7 +468,7 @@
           </select>
           <input type="number" id="customExp" min="10" max="2000" step="10" value="200" required class="bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold">
         </div>
-        <input type="text" id="customMemo" placeholder="メモ（任意）" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold">
+        <input type="text" id="customMemo" placeholder="メモ（例：腹筋も追加した！体重計乗った）" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2 text-xs font-bold">
         <button type="submit" id="logModalSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-sm py-3 rounded-2xl shadow-pink-glow">経験値をゲットする 💖</button>
       </form>
     </div>
@@ -501,6 +501,10 @@
           <label class="flex items-center gap-2 text-xs font-extrabold text-cute-ink"><input type="checkbox" id="questFavInput" checked class="accent-[#e51943] w-4 h-4"><span>★ お気に入りタブに表示する</span></label>
           <button type="submit" id="saveQuestSubmitBtn" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-xs py-2.5 rounded-2xl">クエストを登録する</button>
         </form>
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-black text-cute-ink">登録済みクエスト一覧</span>
+          <span class="text-[10px] font-bold text-cute-magenta">☰ を上下にドラッグして並び替え</span>
+        </div>
         <div id="editableQuestList" class="space-y-2"></div>
       </div>
     </div>
@@ -825,7 +829,6 @@
     function clearQuestSearch() { document.getElementById('questSearchInput').value = ''; handleQuestSearch(''); }
 
     function openCustomLogModal() { openLogEditorModal(null, getTodayStr()); }
-    function getCurrentTimeStr() { var n = new Date(); return pad2(n.getHours()) + ':' + pad2(n.getMinutes()); }
 
     function populatePresetQuestSelect(selId) {
       var s = document.getElementById('presetQuestSelect');
@@ -859,14 +862,12 @@
       if (logId) {
         var l = appState.logs.find(function(x) { return x.id === logId; });
         if (!l) return;
-        var d = new Date(l.timestamp || Date.now());
         document.getElementById('editLogId').value = l.id;
         document.getElementById('customQuestId').value = l.questId || '';
         populatePresetQuestSelect(l.questId || '');
         document.getElementById('logModalTitle').textContent = '✏️ 履歴を編集';
         document.getElementById('logModalSubmitBtn').textContent = '変更を保存する 💖';
         document.getElementById('customDate').value = l.dateStr;
-        document.getElementById('customTime').value = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
         document.getElementById('customIcon').value = l.icon;
         document.getElementById('customTitle').value = l.title;
         document.getElementById('customCategory').value = l.category === 'gen' ? 'str' : l.category;
@@ -879,7 +880,6 @@
         document.getElementById('logModalTitle').textContent = defaultDate ? '📅 過去の記録を追加' : '✍️ 自由入力で記録';
         document.getElementById('logModalSubmitBtn').textContent = '記録を保存する 💖';
         document.getElementById('customDate').value = defaultDate || getTodayStr();
-        document.getElementById('customTime').value = getCurrentTimeStr();
         document.getElementById('customIcon').value = '💪';
         document.getElementById('customTitle').value = '';
         document.getElementById('customCategory').value = 'str';
@@ -900,13 +900,12 @@
       var editId = document.getElementById('editLogId').value;
       var questId = document.getElementById('customQuestId').value || null;
       var dateStr = document.getElementById('customDate').value || getTodayStr();
-      var timeStr = document.getElementById('customTime').value || getCurrentTimeStr();
       var category = document.getElementById('customCategory').value;
       var icon = document.getElementById('customIcon').value.trim() || CATEGORIES[category].icon;
       var title = document.getElementById('customTitle').value.trim();
       var exp = Math.max(10, parseInt(document.getElementById('customExp').value, 10) || 100);
       var memo = document.getElementById('customMemo').value.trim();
-      var ts = new Date(dateStr + 'T' + timeStr + ':00').getTime() || Date.now();
+      var ts = new Date(dateStr + 'T12:00:00').getTime() || Date.now();
       if (!title) return;
 
       if (editId) {
@@ -1068,8 +1067,99 @@
       var logs = getSortedLogsForDate(getTodayStr());
       document.getElementById('todayLogCountLabel').textContent = logs.length + '件達成';
       box.innerHTML = logs.length ? logs.map(function(l) {
-        return '<div class="flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-1.5 text-xs"><span class="font-bold truncate">' + escapeHtml(l.icon) + ' ' + escapeHtml(l.title) + '</span><span class="font-black text-cute-vivid shrink-0">+' + l.exp + ' EXP</span></div>';
+        var memoTag = l.memo ? '<div class="text-[10.5px] font-bold text-cute-magenta mt-0.5 truncate">📝 ' + escapeHtml(l.memo) + '</div>' : '';
+        return '<div class="flex items-center justify-between gap-2 bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-1.5 text-xs"><div class="min-w-0 flex-1"><div class="font-bold truncate">' + escapeHtml(l.icon) + ' ' + escapeHtml(l.title) + '</div>' + memoTag + '</div><span class="font-black text-cute-vivid shrink-0">+' + l.exp + ' EXP</span></div>';
       }).join('') : '<div class="text-center py-3 text-xs text-cute-magenta/80">上のクエストをタップして今日の自分磨きを記録しよう🍓</div>';
+    }
+
+    function reorderLogsForDate(dateStr, fromIndex, toIndex) {
+      if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+      var sorted = getSortedLogsForDate(dateStr);
+      if (fromIndex >= sorted.length || toIndex >= sorted.length) return;
+      var moved = sorted.splice(fromIndex, 1)[0];
+      sorted.splice(toIndex, 0, moved);
+      sorted.forEach(function(item, idx) { item.order = idx; });
+      saveState();
+      renderAll();
+      showToast('履歴の順番を入れ替えました ✨');
+    }
+
+    function attachDragAndDropReorder(container, itemSelector, handleSelector, onReorderCallback) {
+      if (!container) return;
+      var items = Array.prototype.slice.call(container.querySelectorAll(itemSelector));
+      var dragIndex = -1;
+
+      items.forEach(function(el, idx) {
+        var handle = el.querySelector(handleSelector) || el;
+        el.setAttribute('draggable', 'true');
+
+        el.addEventListener('dragstart', function(e) {
+          dragIndex = idx;
+          el.classList.add('opacity-50', 'scale-[0.98]');
+          if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx)); }
+        });
+        el.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          el.classList.add('ring-2', 'ring-cute-vivid');
+        });
+        el.addEventListener('dragleave', function() {
+          el.classList.remove('ring-2', 'ring-cute-vivid');
+        });
+        el.addEventListener('drop', function(e) {
+          e.preventDefault();
+          el.classList.remove('ring-2', 'ring-cute-vivid');
+          if (dragIndex !== -1 && dragIndex !== idx) {
+            onReorderCallback(dragIndex, idx);
+          }
+          dragIndex = -1;
+        });
+        el.addEventListener('dragend', function() {
+          el.classList.remove('opacity-50', 'scale-[0.98]', 'ring-2', 'ring-cute-vivid');
+          dragIndex = -1;
+        });
+
+        /* スマホの指タッチドラッグ対応 */
+        var touchDragging = false;
+        var currentTargetIdx = idx;
+        handle.style.touchAction = 'none';
+        handle.addEventListener('touchstart', function() {
+          touchDragging = true;
+          currentTargetIdx = idx;
+          el.classList.add('opacity-60', 'ring-2', 'ring-cute-vivid', 'bg-pink-100');
+        }, { passive: true });
+
+        handle.addEventListener('touchmove', function(e) {
+          if (!touchDragging || !e.touches || !e.touches.length) return;
+          e.preventDefault();
+          var touchY = e.touches[0].clientY;
+          items.forEach(function(otherEl, otherIdx) {
+            otherEl.classList.remove('border-t-4', 'border-b-4', 'border-cute-vivid');
+            var rect = otherEl.getBoundingClientRect();
+            if (touchY >= rect.top && touchY <= rect.bottom) {
+              currentTargetIdx = otherIdx;
+              if (otherIdx < idx) otherEl.classList.add('border-t-4', 'border-cute-vivid');
+              else if (otherIdx > idx) otherEl.classList.add('border-b-4', 'border-cute-vivid');
+            }
+          });
+        }, { passive: false });
+
+        handle.addEventListener('touchend', function() {
+          if (!touchDragging) return;
+          touchDragging = false;
+          items.forEach(function(otherEl) {
+            otherEl.classList.remove('opacity-60', 'ring-2', 'ring-cute-vivid', 'bg-pink-100', 'border-t-4', 'border-b-4', 'border-cute-vivid');
+          });
+          if (currentTargetIdx !== idx) {
+            onReorderCallback(idx, currentTargetIdx);
+          }
+        });
+      });
+    }
+
+    function buildLogRowHtml(l, showReorderHandle) {
+      var handleHtml = showReorderHandle ? '<span class="log-drag-handle cursor-grab active:cursor-grabbing text-cute-salmon hover:text-cute-vivid px-1.5 py-1 text-sm select-none shrink-0" title="ドラッグで並び替え">☰</span>' : '';
+      var memoHtml = l.memo ? '<div class="mt-1 inline-flex items-center gap-1 bg-white border border-cute-salmon/70 text-cute-ink text-[11px] font-bold px-2.5 py-0.5 rounded-xl max-w-full break-words"><span>📝</span><span>' + escapeHtml(l.memo) + '</span></div>' : '';
+      return '<div class="log-draggable-row flex items-start justify-between gap-2 bg-cute-softBg border border-cute-baby rounded-2xl px-2.5 py-2 text-xs transition">' + handleHtml + '<div class="min-w-0 flex-1"><div class="font-extrabold text-cute-ink break-words">' + escapeHtml(l.icon) + ' ' + escapeHtml(l.title) + '</div>' + memoHtml + '</div><div class="flex items-center gap-1 shrink-0 pt-0.5"><span class="font-black text-cute-vivid mr-0.5">+' + l.exp + '</span><button type="button" onclick="openLogEditorModal(\'' + l.id + '\')" class="text-[10px] font-black bg-cute-vivid text-white px-2 py-0.5 rounded-full">編集</button><button type="button" onclick="deleteLog(\'' + l.id + '\')" class="text-[10px] font-bold bg-white border border-cute-baby text-cute-magenta px-2 py-0.5 rounded-full">取消</button></div></div>';
     }
 
     function renderHistory() {
@@ -1083,78 +1173,114 @@
       var dates = Array.from(new Set(appState.logs.map(function(l) { return l.dateStr; }))).sort().reverse(), today = getTodayStr();
       container.innerHTML = dates.map(function(ds) {
         var list = getSortedLogsForDate(ds), sum = list.reduce(function(s, l) { return s + l.exp; }, 0);
-        var itemsHtml = list.map(function(l) {
-          return '<div class="flex items-center justify-between py-1 text-xs"><span class="font-bold truncate">' + escapeHtml(l.icon) + ' ' + escapeHtml(l.title) + '</span><div class="flex items-center gap-1 shrink-0"><span class="font-black text-cute-vivid">+' + l.exp + '</span><button type="button" onclick="openLogEditorModal(\'' + l.id + '\')" class="text-[10px] bg-cute-vivid text-white px-2 py-0.5 rounded-full">編集</button><button type="button" onclick="deleteLog(\'' + l.id + '\')" class="text-[10px] bg-cute-softBg text-cute-magenta px-2 py-0.5 rounded-full">取消</button></div></div>';
-        }).join('');
-        return '<div class="bg-white border-2 border-cute-baby rounded-3xl p-4 space-y-2 shadow-card-soft"><div class="flex justify-between pb-2 border-b border-cute-baby"><span class="text-xs font-black">📅 ' + (ds === today ? '今日' : ds) + '</span><span class="text-xs font-black text-white bg-cute-vivid px-2.5 py-0.5 rounded-full">+' + sum.toLocaleString() + ' EXP</span></div>' + itemsHtml + '</div>';
+        var itemsHtml = list.map(function(l) { return buildLogRowHtml(l, true); }).join('');
+        return '<div class="history-day-card bg-white border-2 border-cute-baby rounded-3xl p-4 space-y-2 shadow-card-soft" data-date="' + ds + '"><div class="flex justify-between items-center pb-2 border-b border-cute-baby"><span class="text-xs font-black">📅 ' + (ds === today ? '今日 (' + ds + ')' : ds) + '</span><div class="flex items-center gap-1.5"><span class="text-[10px] font-bold text-cute-magenta">☰ で入替</span><span class="text-xs font-black text-white bg-cute-vivid px-2.5 py-0.5 rounded-full">+' + sum.toLocaleString() + ' EXP</span></div></div><div class="history-day-logs space-y-1.5">' + itemsHtml + '</div></div>';
       }).join('');
+
+      container.querySelectorAll('.history-day-card').forEach(function(dayCard) {
+        var ds = dayCard.getAttribute('data-date');
+        var listBox = dayCard.querySelector('.history-day-logs');
+        attachDragAndDropReorder(listBox, '.log-draggable-row', '.log-drag-handle', function(fromIdx, toIdx) {
+          reorderLogsForDate(ds, fromIdx, toIdx);
+        });
+      });
     }
 
-    function setHistoryViewMode(mode) {
-      currentHistoryViewMode = mode;
+    function setHistoryViewMode(m) {
+      currentHistoryViewMode = m;
       document.querySelectorAll('.history-view-btn').forEach(function(b) {
-        b.className = b.dataset.historyView === mode ? 'history-view-btn flex-1 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'history-view-btn flex-1 py-1.5 rounded-full text-xs font-extrabold text-cute-ink';
+        b.className = b.dataset.historyView === m
+          ? 'history-view-btn flex-1 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white'
+          : 'history-view-btn flex-1 py-1.5 rounded-full text-xs font-extrabold text-cute-ink';
       });
-      document.getElementById('historyCalendarView').classList.toggle('hidden', mode !== 'calendar');
-      document.getElementById('historyList').classList.toggle('hidden', mode === 'calendar');
+      document.getElementById('historyCalendarView').classList.toggle('hidden', m !== 'calendar');
+      document.getElementById('historyList').classList.toggle('hidden', m === 'calendar');
       renderHistory();
     }
 
-    function changeCalendarMonth(d) {
-      calendarViewMonth += d;
+    function changeCalendarMonth(delta) {
+      calendarViewMonth += delta;
       if (calendarViewMonth < 0) { calendarViewMonth = 11; calendarViewYear--; }
       else if (calendarViewMonth > 11) { calendarViewMonth = 0; calendarViewYear++; }
       renderHistoryCalendar();
     }
 
-    function onClickCalendarDate(ds) { selectedCalendarDate = ds; renderHistoryCalendar(); }
+    function selectCalendarDate(ds) {
+      selectedCalendarDate = ds;
+      renderHistoryCalendar();
+    }
 
     function renderHistoryCalendar() {
-      var y = calendarViewYear, m = calendarViewMonth, pref = y + '-' + pad2(m + 1);
-      document.getElementById('calendarMonthLabel').textContent = y + '年 ' + (m + 1) + '月';
-      var expMap = {}, bodyMap = {};
-      appState.logs.forEach(function(l) { expMap[l.dateStr] = (expMap[l.dateStr] || 0) + l.exp; });
-      appState.bodyRecords.forEach(function(r) { bodyMap[r.dateStr] = r; });
-      var protSet = new Set(calculateStreakInfo().protectedDates);
-
-      var actDays = 0, mExp = 0;
-      Object.keys(expMap).forEach(function(d) { if (d.indexOf(pref) === 0) { actDays++; mExp += expMap[d]; } });
-      document.getElementById('calendarMonthSummary').textContent = '今月の達成: ' + actDays + '日 / +' + mExp.toLocaleString() + ' EXP';
-
-      var firstDow = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate(), today = getTodayStr();
-      if (!selectedCalendarDate) selectedCalendarDate = today;
+      var label = document.getElementById('calendarMonthLabel');
+      var summary = document.getElementById('calendarMonthSummary');
       var grid = document.getElementById('calendarDaysGrid');
-      grid.innerHTML = '';
-      for (var i = 0; i < firstDow; i++) grid.innerHTML += '<div class="h-12"></div>';
+      if (!label || !grid) return;
 
-      for (var d = 1; d <= dim; d++) {
-        var ds = pref + '-' + pad2(d), e = expMap[ds] || 0;
-        var bg = 'background:#fdebf1;border-color:#f9c6d7;color:#261114;';
-        if (e >= 1200) bg = 'background:#b80d32;border-color:#8f0b27;color:#fff;';
-        else if (e >= 950) bg = 'background:#e51943;border-color:#c91238;color:#fff;';
-        else if (e >= 750) bg = 'background:#f04879;border-color:#e51943;color:#fff;';
-        else if (e >= 550) bg = 'background:#f9749e;border-color:#f04879;color:#fff;';
-        else if (e >= 400) bg = 'background:#ff9ec0;border-color:#f9749e;color:#261114;';
-        else if (e >= 250) bg = 'background:#ffc4d9;border-color:#ff9ec0;color:#261114;';
-        else if (e >= 120) bg = 'background:#ffe0eb;border-color:#f3a4bd;color:#261114;';
-        else if (e > 0) bg = 'background:#fff0f5;border-color:#f9c6d7;color:#261114;';
+      var y = calendarViewYear, m = calendarViewMonth;
+      label.textContent = y + '年 ' + (m + 1) + '月';
 
-        var ring = ds === selectedCalendarDate ? 'ring-2 ring-cute-ink' : ds === today ? 'ring-2 ring-cute-vivid' : '';
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        (function(targetDs) { btn.onclick = function() { onClickCalendarDate(targetDs); }; })(ds);
-        btn.style.cssText = bg;
-        btn.className = 'h-12 rounded-xl border flex flex-col items-center justify-between py-1 px-0.5 ' + ring;
-        btn.innerHTML = '<div class="w-full flex justify-between px-1"><span class="text-[10px] font-black">' + d + '</span>' + (bodyMap[ds] ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>' : '') + '</div><span class="text-xs leading-none">' + (e > 0 ? '🌸' : protSet.has(ds) ? '🌼' : '・') + '</span>';
-        grid.appendChild(btn);
+      var expMap = {};
+      appState.logs.forEach(function(l) {
+        expMap[l.dateStr] = (expMap[l.dateStr] || 0) + l.exp;
+      });
+
+      var streakInfo = calculateStreakInfo();
+      var protectedSet = new Set(streakInfo.protectedDates || []);
+
+      var monthPrefix = y + '-' + pad2(m + 1) + '-';
+      var activeDays = 0, monthExp = 0;
+      Object.keys(expMap).forEach(function(ds) {
+        if (ds.indexOf(monthPrefix) === 0 && expMap[ds] > 0) {
+          activeDays++;
+          monthExp += expMap[ds];
+        }
+      });
+      if (summary) summary.textContent = '今月の達成: ' + activeDays + '日 / +' + monthExp.toLocaleString() + ' EXP';
+
+      var firstDay = new Date(y, m, 1).getDay();
+      var daysInMonth = new Date(y, m + 1, 0).getDate();
+      var todayStr = getTodayStr();
+      if (!selectedCalendarDate) selectedCalendarDate = todayStr;
+
+      var html = '';
+      for (var i = 0; i < firstDay; i++) {
+        html += '<div class="aspect-square"></div>';
       }
+
+      for (var d = 1; d <= daysInMonth; d++) {
+        var ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
+        var exp = expMap[ds] || 0;
+        var isProtected = protectedSet.has(ds);
+        var isSelected = ds === selectedCalendarDate;
+        var isToday = ds === todayStr;
+
+        var cellClass = 'bg-cute-softBg/60 border-cute-baby/70 text-cute-ink';
+        var mark = '';
+        if (exp >= 1500) { cellClass = 'bg-[#8f0b27] border-[#8f0b27] text-white'; mark = '👑'; }
+        else if (exp >= 1000) { cellClass = 'bg-[#b80d32] border-[#b80d32] text-white'; mark = '💎'; }
+        else if (exp >= 750) { cellClass = 'bg-[#e51943] border-[#e51943] text-white'; mark = '🌸'; }
+        else if (exp >= 500) { cellClass = 'bg-[#f05a7e] border-[#f05a7e] text-white'; mark = '🌸'; }
+        else if (exp >= 350) { cellClass = 'bg-[#f47b98] border-[#f47b98] text-white'; mark = '🌸'; }
+        else if (exp >= 200) { cellClass = 'bg-[#f79bb3] border-[#f79bb3] text-cute-ink'; mark = '🌷'; }
+        else if (exp >= 100) { cellClass = 'bg-[#fab8cb] border-[#fab8cb] text-cute-ink'; mark = '🌱'; }
+        else if (exp > 0) { cellClass = 'bg-[#fdd6e2] border-[#fdd6e2] text-cute-ink'; mark = '🌱'; }
+        else if (isProtected) { cellClass = 'bg-amber-50 border-amber-300 text-amber-800'; mark = '🌼'; }
+
+        var ringClass = isSelected ? ' ring-2 ring-cute-ink scale-105 z-10' : (isToday ? ' ring-2 ring-cute-vivid' : '');
+        html += '<button type="button" onclick="selectCalendarDate(\'' + ds + '\')" class="aspect-square rounded-xl border flex flex-col items-center justify-center p-0.5 transition ' + cellClass + ringClass + '"><span class="text-[10px] font-black leading-none">' + d + '</span><span class="text-[10px] leading-none mt-0.5">' + (mark || '&nbsp;') + '</span></button>';
+      }
+      grid.innerHTML = html;
 
       var card = document.getElementById('calendarSelectedDayDetail');
       var dLogs = getSortedLogsForDate(selectedCalendarDate), dExp = expMap[selectedCalendarDate] || 0;
       var detailRows = dLogs.length ? dLogs.map(function(l) {
-        return '<div class="flex justify-between bg-cute-softBg rounded-2xl px-3 py-2 text-xs"><span class="font-bold truncate">' + escapeHtml(l.icon) + ' ' + escapeHtml(l.title) + '</span><span class="font-black text-cute-vivid">+' + l.exp + '</span></div>';
+        return buildLogRowHtml(l, true);
       }).join('') : '<div class="text-center py-3 text-xs text-cute-magenta">記録はありません</div>';
-      card.innerHTML = '<div class="flex justify-between pb-2 border-b border-cute-baby"><span class="text-xs font-black">📅 ' + selectedCalendarDate + '</span><div class="flex gap-1.5"><span class="text-[11px] font-black text-cute-vivid">+' + dExp + ' EXP</span><button type="button" onclick="openLogEditorModal(null,\'' + selectedCalendarDate + '\')" class="text-[10px] font-black text-white bg-cute-vivid px-2 py-0.5 rounded-full">＋追加</button></div></div><div class="space-y-1.5">' + detailRows + '</div>';
+      card.innerHTML = '<div class="flex justify-between items-center pb-2 border-b border-cute-baby"><span class="text-xs font-black">📅 ' + selectedCalendarDate + '</span><div class="flex items-center gap-1.5"><span class="text-[11px] font-black text-cute-vivid">+' + dExp + ' EXP</span><button type="button" onclick="openLogEditorModal(null,\'' + selectedCalendarDate + '\')" class="text-[10px] font-black text-white bg-cute-vivid px-2 py-0.5 rounded-full">＋追加</button></div></div><div id="calendarDayLogsSortable" class="space-y-1.5">' + detailRows + '</div>';
+      var calLogsBox = document.getElementById('calendarDayLogsSortable');
+      attachDragAndDropReorder(calLogsBox, '.log-draggable-row', '.log-drag-handle', function(fromIdx, toIdx) {
+        reorderLogsForDate(selectedCalendarDate, fromIdx, toIdx);
+      });
     }
 
     function openQuestManager() { resetQuestForm(); renderEditableQuestList(); var m = document.getElementById('questManagerModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -1179,187 +1305,637 @@
       saveState(); resetQuestForm(); renderEditableQuestList(); renderAll(); showToast('クエストを保存しました💖');
     }
     function deleteQuestItem(id) { appState.quests = appState.quests.filter(function(x) { return x.id !== id; }); saveState(); renderEditableQuestList(); renderQuestButtons(); }
+    function reorderQuestItems(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= appState.quests.length || toIdx >= appState.quests.length) return;
+      var moved = appState.quests.splice(fromIdx, 1)[0];
+      appState.quests.splice(toIdx, 0, moved);
+      saveState();
+      renderEditableQuestList();
+      renderQuestButtons();
+      showToast('クエストの順番を変更しました 💖');
+    }
     function renderEditableQuestList() {
-      document.getElementById('editableQuestList').innerHTML = appState.quests.map(function(q) {
-        return '<div class="bg-cute-softBg border border-cute-baby rounded-2xl p-2.5 flex items-center justify-between text-xs"><span class="font-bold truncate">' + escapeHtml(q.icon) + ' ' + escapeHtml(q.title) + ' (+' + q.exp + ')</span><div class="flex gap-1"><button type="button" onclick="startEditQuest(\'' + q.id + '\')" class="px-2 py-0.5 rounded bg-cute-vivid text-white text-[10px]">編集</button><button type="button" onclick="deleteQuestItem(\'' + q.id + '\')" class="px-2 py-0.5 rounded bg-white text-cute-wine text-[10px]">削除</button></div></div>';
+      var box = document.getElementById('editableQuestList');
+      box.innerHTML = appState.quests.map(function(q) {
+        var cat = CATEGORIES[q.category] || CATEGORIES.str;
+        return '<div class="quest-draggable-row bg-cute-softBg border border-cute-baby rounded-2xl p-2.5 flex items-center justify-between gap-2 text-xs transition"><div class="flex items-center gap-1.5 min-w-0 flex-1"><span class="quest-drag-handle cursor-grab active:cursor-grabbing text-cute-salmon hover:text-cute-vivid px-1.5 py-1 text-base select-none shrink-0" title="ドラッグで並び替え">☰</span><span class="font-bold truncate">' + escapeHtml(q.icon) + ' ' + escapeHtml(q.title) + '</span><span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full border shrink-0 ' + cat.badgeBg + '">' + cat.name + ' +' + q.exp + '</span></div><div class="flex gap-1 shrink-0"><button type="button" onclick="startEditQuest(\'' + q.id + '\')" class="px-2 py-0.5 rounded-full bg-cute-vivid text-white text-[10px] font-bold">編集</button><button type="button" onclick="deleteQuestItem(\'' + q.id + '\')" class="px-2 py-0.5 rounded-full bg-white border border-cute-baby text-cute-wine text-[10px] font-bold">削除</button></div></div>';
       }).join('');
+      attachDragAndDropReorder(box, '.quest-draggable-row', '.quest-drag-handle', function(fromIdx, toIdx) {
+        reorderQuestItems(fromIdx, toIdx);
+      });
     }
 
+    /* ToDoリスト機能（日・週・月・年＋期限切れ＋0 EXP対応＋完了時履歴移行） */
+    function getCurrentPeriodKey(scope) {
+      var n = new Date();
+      var y = n.getFullYear();
+      var m = pad2(n.getMonth() + 1);
+      var d = pad2(n.getDate());
+      if (scope === 'daily') return y + '-' + m + '-' + d;
+      if (scope === 'monthly') return y + '-' + m;
+      if (scope === 'yearly') return String(y);
+      var day = n.getDay();
+      var diffToMon = (day === 0 ? -6 : 1 - day);
+      var mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() + diffToMon);
+      return mon.getFullYear() + '-W-' + pad2(mon.getMonth() + 1) + '-' + pad2(mon.getDate());
+    }
+
+    function setTodoScope(sc) {
+      currentTodoScope = sc;
+      document.querySelectorAll('.todo-scope-btn').forEach(function(b) {
+        b.className = b.dataset.todoScope === sc
+          ? 'todo-scope-btn py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white'
+          : 'todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
+      });
+      renderTodoSection();
+    }
+
+    function handleAddTodo(e) {
+      e.preventDefault();
+      var titleInput = document.getElementById('todoNewInput');
+      var title = titleInput.value.trim();
+      if (!title) return;
+      var category = document.getElementById('todoNewCategory').value || 'gen';
+      var parsedExp = parseInt(document.getElementById('todoNewExp').value, 10);
+      var exp = !Number.isNaN(parsedExp) && parsedExp >= 0 ? parsedExp : 0;
+      var dueDate = document.getElementById('todoNewDueDate').value || '';
+
+      appState.todos.unshift({
+        id: 'todo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        scope: currentTodoScope,
+        periodKey: getCurrentPeriodKey(currentTodoScope),
+        title: title,
+        category: category,
+        exp: exp,
+        dueDate: dueDate
+      });
+      saveState();
+      titleInput.value = '';
+      document.getElementById('todoNewExp').value = '0';
+      document.getElementById('todoNewDueDate').value = '';
+      renderTodoSection();
+      showToast('ToDoを追加しました ✅');
+    }
+
+    function completeTodoItem(todoId, event) {
+      var idx = appState.todos.findIndex(function(t) { return t.id === todoId; });
+      if (idx === -1) return;
+      var t = appState.todos[idx];
+      appState.todos.splice(idx, 1);
+
+      var catObj = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
+      if (t.exp > 0) {
+        if (event) spawnExpFloater(event.clientX, event.clientY, '+' + t.exp + ' EXP 💖');
+        addExperienceLog('✅', 'ToDo完了: ' + t.title, t.category, t.exp, getTodayStr(), 'ToDoリスト達成', null);
+      } else {
+        appState.logs.unshift({
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          questId: null,
+          dateStr: getTodayStr(),
+          timestamp: Date.now(),
+          order: 0,
+          icon: '✅',
+          title: 'ToDo完了: ' + t.title,
+          category: t.category,
+          exp: 0,
+          memo: 'ToDoリスト達成'
+        });
+        saveState();
+        renderAll();
+        showToast('「' + t.title + '」を完了しました ✅');
+      }
+    }
+
+    function deleteTodoItem(todoId) {
+      appState.todos = appState.todos.filter(function(t) { return t.id !== todoId; });
+      saveState();
+      renderTodoSection();
+      showToast('ToDoを削除しました');
+    }
+
+    function renderTodoSection() {
+      var listBox = document.getElementById('todoListContainer');
+      var overdueSec = document.getElementById('overdueTodoSection');
+      var overdueBox = document.getElementById('overdueTodoListContainer');
+      var progLabel = document.getElementById('todoProgressLabel');
+      if (!listBox) return;
+
+      var today = getTodayStr();
+      var currentKey = getCurrentPeriodKey(currentTodoScope);
+      var scopeNames = { daily: '今日', weekly: '今週', monthly: '今月', yearly: '今年' };
+
+      var overdueList = appState.todos.filter(function(t) {
+        return t.dueDate && t.dueDate < today;
+      }).sort(function(a, b) { return a.dueDate.localeCompare(b.dueDate); });
+
+      var activeList = appState.todos.filter(function(t) {
+        if (t.dueDate && t.dueDate < today) return false;
+        if (currentTodoScope === 'daily') {
+          return (t.scope === 'daily' && t.periodKey === currentKey) || t.dueDate === today;
+        }
+        return t.scope === currentTodoScope && t.periodKey === currentKey;
+      });
+
+      if (progLabel) progLabel.textContent = '残り ' + activeList.length + ' 件';
+
+      listBox.innerHTML = activeList.length ? activeList.map(function(t) {
+        var cat = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
+        var dueBadge = t.dueDate ? '<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full ' + (t.dueDate === today ? 'bg-cute-vivid text-white' : 'bg-white border border-cute-salmon text-cute-magenta') + '">期限: ' + t.dueDate + '</span>' : '';
+        var scopeBadge = (currentTodoScope === 'daily' && t.scope !== 'daily') ? '<span class="text-[9px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">' + scopeNames[t.scope] + 'の期限</span>' : '';
+        var expBadge = t.exp > 0 ? '<span class="text-[10px] font-black text-cute-vivid bg-white border border-cute-baby px-1.5 py-0.5 rounded-full">+' + t.exp + '</span>' : '';
+        return '<div class="flex items-center justify-between gap-2 bg-cute-softBg border border-cute-baby rounded-2xl px-2.5 py-2 text-xs"><button type="button" onclick="completeTodoItem(\'' + t.id + '\', event)" class="w-6 h-6 rounded-lg border-2 border-cute-vivid bg-white flex items-center justify-center text-cute-vivid font-black shrink-0 active:scale-90 transition">✓</button><div class="min-w-0 flex-1"><div class="font-extrabold text-cute-ink break-words">' + escapeHtml(t.title) + '</div><div class="flex items-center gap-1 flex-wrap mt-0.5"><span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full border ' + cat.badgeBg + '">' + cat.icon + cat.name + '</span>' + scopeBadge + dueBadge + expBadge + '</div></div><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="text-[10px] font-bold text-cute-magenta px-1.5 py-1 shrink-0">✕</button></div>';
+      }).join('') : '<div class="text-center py-3 text-[11px] font-bold text-cute-magenta/80">' + scopeNames[currentTodoScope] + 'の未完了タスクはありません 🌸</div>';
+
+      if (overdueSec && overdueBox) {
+        if (overdueList.length > 0) {
+          overdueSec.classList.remove('hidden');
+          document.getElementById('overdueTodoCountLabel').textContent = overdueList.length + '件';
+          overdueBox.innerHTML = overdueList.map(function(t) {
+            var cat = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
+            var expBadge = t.exp > 0 ? '<span class="text-[10px] font-black text-cute-vivid bg-white px-1.5 py-0.5 rounded-full">+' + t.exp + '</span>' : '';
+            return '<div class="flex items-center justify-between gap-2 bg-rose-50 border border-rose-300 rounded-2xl px-2.5 py-2 text-xs"><button type="button" onclick="completeTodoItem(\'' + t.id + '\', event)" class="w-6 h-6 rounded-lg border-2 border-cute-wine bg-white flex items-center justify-center text-cute-wine font-black shrink-0">✓</button><div class="min-w-0 flex-1"><div class="font-extrabold text-cute-wine break-words">' + escapeHtml(t.title) + '</div><div class="flex items-center gap-1 flex-wrap mt-0.5"><span class="text-[9.5px] font-black bg-cute-wine text-white px-1.5 py-0.5 rounded-full">期限切れ: ' + t.dueDate + '</span><span class="text-[9px] font-bold px-1.5 rounded-full border ' + cat.badgeBg + '">' + cat.icon + cat.name + '</span>' + expBadge + '</div></div><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="text-[10px] font-bold text-cute-wine px-1.5 py-1 shrink-0">✕</button></div>';
+          }).join('');
+        } else {
+          overdueSec.classList.add('hidden');
+        }
+      }
+    }
+
+    /* 称号一覧・戦績カード・レベルアップ・リセット */
     function openTitlesModal() {
-      var lv = calculateTotalLevelInfo(appState.logs.reduce(function(s, l) { return s + l.exp; }, 0)).level;
-      document.getElementById('titlesListContainer').innerHTML = TITLES.map(function(t, i) {
-        var un = lv >= t.minLv, cur = un && (!TITLES[i + 1] || lv < TITLES[i + 1].minLv);
-        return '<div class="rounded-2xl p-3 border-2 flex justify-between items-center ' + (cur ? 'bg-cute-vivid text-white border-cute-vivid' : un ? 'bg-white border-cute-salmon' : 'bg-white/60 text-neutral-400 border-cute-baby') + '"><div><div class="text-xs font-black">' + (un ? '👑' : '🔒') + ' ' + t.title + '</div><div class="text-[10px]">解放条件: Lv.' + t.minLv + '</div></div><span class="text-[10px] font-black">' + (cur ? '現在' : un ? '解放済' : '未解放') + '</span></div>';
+      var totalExp = appState.logs.reduce(function(s, l) { return s + l.exp; }, 0);
+      var currentLv = calculateTotalLevelInfo(totalExp).level;
+      var box = document.getElementById('titlesListContainer');
+      box.innerHTML = TITLES.map(function(t) {
+        var unlocked = currentLv >= t.minLv;
+        return '<div class="flex items-center justify-between p-3 rounded-2xl border-2 ' + (unlocked ? 'bg-white border-cute-rose' : 'bg-white/50 border-cute-baby opacity-60') + '"><div class="flex items-center gap-2.5"><span class="text-lg">' + (unlocked ? '👑' : '🔒') + '</span><div><div class="text-xs font-black text-cute-ink">' + escapeHtml(t.title) + '</div><div class="text-[10px] font-bold text-cute-magenta">解放条件: TOTAL Lv.' + t.minLv + '〜</div></div></div><span class="text-[10px] font-black px-2 py-0.5 rounded-full ' + (unlocked ? 'bg-cute-vivid text-white' : 'bg-neutral-200 text-neutral-500') + '">' + (unlocked ? '解放済' : '未解放') + '</span></div>';
       }).join('');
-      var m = document.getElementById('titlesModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      var m = document.getElementById('titlesModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeTitlesModal() { var m = document.getElementById('titlesModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function closeLevelUpModal() { var m = document.getElementById('levelUpModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openResetConfirmModal() { var m = document.getElementById('resetConfirmModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeResetConfirmModal() { var m = document.getElementById('resetConfirmModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function executeResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = sanitizeStoredState({});
+      saveState();
+      closeResetConfirmModal();
+      renderAll();
+      showToast('データを初期状態にリセットしました');
+    }
 
     function openShareModal() {
-      var canvas = document.getElementById('shareCanvas'), ctx = canvas.getContext('2d'), W = 1080, H = 1350;
-      var info = calculateTotalLevelInfo(appState.logs.reduce(function(s, l) { return s + l.exp; }, 0)), st = calculateStreakInfo().streak;
-      var today = getTodayStr(), tLogs = getSortedLogsForDate(today), tExp = tLogs.reduce(function(s, l) { return s + l.exp; }, 0);
-      ctx.fillStyle = '#f9c6d7'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(60, 60, W - 120, H - 120);
-      ctx.fillStyle = '#e51943'; ctx.font = '900 44px sans-serif'; ctx.fillText('🍓 LEVEL UP LIFE', 110, 150);
-      ctx.fillStyle = '#261114'; ctx.font = '900 72px sans-serif'; ctx.fillText('Lv.' + info.level + ' ' + info.title, 110, 280);
-      ctx.fillStyle = '#e51943'; ctx.font = '900 64px sans-serif'; ctx.fillText('TODAY +' + tExp + ' EXP / 🔥' + st + '日連続', 110, 400);
-      document.getElementById('generatedShareImage').src = canvas.toDataURL('image/png');
-      var m = document.getElementById('shareModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      generateShareCardImage();
+      var m = document.getElementById('shareModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeShareModal() { var m = document.getElementById('shareModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function downloadShareImage() { var a = document.createElement('a'); a.download = 'levelup-' + getTodayStr() + '.png'; a.href = document.getElementById('generatedShareImage').src; a.click(); }
+
+    function generateShareCardImage() {
+      var canvas = document.getElementById('shareCanvas');
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width, h = canvas.height;
+      var totalExp = appState.logs.reduce(function(s, l) { return s + l.exp; }, 0);
+      var info = calculateTotalLevelInfo(totalExp);
+      var st = calculateStreakInfo();
+      var todayLogs = appState.logs.filter(function(l) { return l.dateStr === getTodayStr(); });
+      var todayExp = todayLogs.reduce(function(s, l) { return s + l.exp; }, 0);
+
+      var grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#e51943');
+      grad.addColorStop(1, '#f05a7e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(60, 70, w - 120, h - 140, 56);
+      ctx.fill();
+
+      ctx.fillStyle = '#e51943';
+      ctx.font = '900 44px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🍓 LEVEL UP LIFE 🍓', w / 2, 175);
+
+      ctx.fillStyle = '#8f0b27';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(getTodayStr() + ' ／ 🔥 ' + st.streak + '日連続', w / 2, 240);
+
+      ctx.fillStyle = '#fdebf1';
+      ctx.beginPath();
+      ctx.roundRect(120, 290, w - 240, 280, 40);
+      ctx.fill();
+
+      ctx.fillStyle = '#e51943';
+      ctx.font = '900 38px sans-serif';
+      ctx.fillText('👑 ' + info.title, w / 2, 370);
+      ctx.font = '900 110px sans-serif';
+      ctx.fillText('Lv.' + info.level, w / 2, 505);
+
+      ctx.fillStyle = '#261114';
+      ctx.font = '900 42px sans-serif';
+      ctx.fillText('今日の獲得経験値: +' + todayExp.toLocaleString() + ' EXP', w / 2, 655);
+
+      var totals = { str: 0, vit: 0, int: 0, cha: 0, sav: 0 };
+      var keys = Object.keys(totals);
+      appState.logs.forEach(function(l) {
+        if (l.category === 'gen') { var sh = Math.round(l.exp / 5); keys.forEach(function(k) { totals[k] += sh; }); }
+        else if (totals[l.category] !== undefined) totals[l.category] += l.exp;
+      });
+
+      var startY = 750;
+      keys.forEach(function(k, idx) {
+        var c = CATEGORIES[k];
+        var si = calculateStatLevelInfo(totals[k]);
+        var y = startY + idx * 95;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#261114';
+        ctx.font = '900 36px sans-serif';
+        ctx.fillText(c.icon + ' ' + c.name + '  Lv.' + si.level, 150, y);
+
+        ctx.fillStyle = '#fdebf1';
+        ctx.beginPath();
+        ctx.roundRect(520, y - 30, 410, 34, 17);
+        ctx.fill();
+
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.roundRect(520, y - 30, Math.max(34, Math.round(410 * (si.progressPercent / 100))), 34, 17);
+        ctx.fill();
+      });
+
+      var img = document.getElementById('generatedShareImage');
+      if (img) img.src = canvas.toDataURL('image/png');
+    }
+
+    function downloadShareImage() {
+      var img = document.getElementById('generatedShareImage');
+      if (!img || !img.src) return;
+      var a = document.createElement('a');
+      a.href = img.src;
+      a.download = 'level_up_life_' + getTodayStr() + '.png';
+      a.click();
+    }
+
     function copyShareText() {
-      var info = calculateTotalLevelInfo(appState.logs.reduce(function(s, l) { return s + l.exp; }, 0));
-      var ta = document.createElement('textarea'); ta.value = '🍓 LEVEL UP LIFE Lv.' + info.level + '（' + info.title + '） #自分磨きRPG';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-      showToast('コピーしました💖');
+      var totalExp = appState.logs.reduce(function(s, l) { return s + l.exp; }, 0);
+      var info = calculateTotalLevelInfo(totalExp);
+      var st = calculateStreakInfo();
+      var todayExp = appState.logs.filter(function(l) { return l.dateStr === getTodayStr(); }).reduce(function(s, l) { return s + l.exp; }, 0);
+      var lines = [
+        '🍓 今日の自分磨きリザルト',
+        '現在 Lv.' + info.level + '【' + info.title + '】',
+        '🔥 ' + st.streak + '日連続継続中！',
+        '✨ 今日の獲得EXP: +' + todayExp + ' EXP',
+        '#自分磨きRPG #LevelUpLife'
+      ];
+      var ta = document.createElement('textarea');
+      ta.value = lines.join(String.fromCharCode(10));
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('戦績テキストをコピーしました 📋');
     }
 
-    function downloadBackupFile() {
-      var blob = new Blob([JSON.stringify({ app: 'LEVEL UP LIFE', data: appState })], { type: 'application/json' });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'levelup_backup_' + getTodayStr() + '.json'; a.click();
-    }
-    function handleBackupFileSelect(e) {
-      var f = e.target.files && e.target.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function(ev) { try { var p = JSON.parse(ev.target.result); appState = sanitizeStoredState(p.data || p); saveState(); renderAll(); showToast('復元しました💖'); } catch (err) { showToast('読み込み失敗'); } };
-      r.readAsText(f);
+    /* ボディ記録＆折れ線グラフ */
+    function setBodyChartMetric(m) {
+      currentBodyMetric = m;
+      document.querySelectorAll('.body-metric-btn').forEach(function(b) {
+        b.className = b.dataset.metric === m
+          ? 'body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white'
+          : 'body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
+      });
+      renderBodySection();
     }
 
-    /* ボディ記録 */
-    function startEditBodyRecord(ds) {
-      var r = appState.bodyRecords.find(function(x) { return x.dateStr === ds; }); if (!r) return;
+    function setBodyChartRange(r) {
+      currentBodyRange = r;
+      document.querySelectorAll('.body-range-btn').forEach(function(b) {
+        b.className = Number(b.dataset.range) === r
+          ? 'body-range-btn px-2 py-1 rounded-full text-[10px] font-black bg-cute-ink text-cute-baby'
+          : 'body-range-btn px-2 py-1 rounded-full text-[10px] font-bold bg-cute-softBg text-cute-magenta';
+      });
+      renderBodySection();
+    }
+
+    function handleBodySubmit(e) {
+      e.preventDefault();
+      var dateStr = document.getElementById('bodyDateInput').value || getTodayStr();
+      var origDate = document.getElementById('editingBodyOriginalDate').value;
+      var wVal = document.getElementById('bodyWeightInput').value;
+      var fVal = document.getElementById('bodyFatInput').value;
+      var aVal = document.getElementById('bodyAgeInput').value;
+      var weight = wVal !== '' ? parseFloat(wVal) : null;
+      var fat = fVal !== '' ? parseFloat(fVal) : null;
+      var age = aVal !== '' ? parseInt(aVal, 10) : null;
+
+      if (weight === null && fat === null && age === null) {
+        showToast('数値を1つ以上入力してください');
+        return;
+      }
+      if (origDate && origDate !== dateStr) {
+        appState.bodyRecords = appState.bodyRecords.filter(function(r) { return r.dateStr !== origDate; });
+      }
+      var idx = appState.bodyRecords.findIndex(function(r) { return r.dateStr === dateStr; });
+      var rec = { dateStr: dateStr, weight: weight, fat: fat, age: age };
+      if (idx !== -1) appState.bodyRecords[idx] = rec;
+      else appState.bodyRecords.push(rec);
+
+      appState.bodyRecords.sort(function(a, b) { return a.dateStr.localeCompare(b.dateStr); });
+      saveState();
+      resetBodyForm();
+      renderBodySection();
+      showToast('ボディ記録を保存しました 📊');
+    }
+
+    function startEditBodyRecord(dateStr) {
+      var r = appState.bodyRecords.find(function(x) { return x.dateStr === dateStr; });
+      if (!r) return;
       document.getElementById('editingBodyOriginalDate').value = r.dateStr;
       document.getElementById('bodyDateInput').value = r.dateStr;
       document.getElementById('bodyWeightInput').value = r.weight !== null ? r.weight : '';
       document.getElementById('bodyFatInput').value = r.fat !== null ? r.fat : '';
       document.getElementById('bodyAgeInput').value = r.age !== null ? r.age : '';
+      document.getElementById('bodyFormModeLabel').innerHTML = '<span>✏️</span> ' + r.dateStr + ' の記録を編集中';
       document.getElementById('cancelEditBodyBtn').classList.remove('hidden');
     }
+
     function resetBodyForm() {
       document.getElementById('editingBodyOriginalDate').value = '';
       document.getElementById('bodyDateInput').value = getTodayStr();
       document.getElementById('bodyWeightInput').value = '';
       document.getElementById('bodyFatInput').value = '';
       document.getElementById('bodyAgeInput').value = '';
+      document.getElementById('bodyFormModeLabel').innerHTML = '<span>✍️</span> 今日の数値を記録する';
       document.getElementById('cancelEditBodyBtn').classList.add('hidden');
     }
-    function handleBodySubmit(e) {
-      e.preventDefault();
-      var orig = document.getElementById('editingBodyOriginalDate').value, ds = document.getElementById('bodyDateInput').value || getTodayStr();
-      var w = document.getElementById('bodyWeightInput').value !== '' ? parseFloat(document.getElementById('bodyWeightInput').value) : null;
-      var f = document.getElementById('bodyFatInput').value !== '' ? parseFloat(document.getElementById('bodyFatInput').value) : null;
-      var a = document.getElementById('bodyAgeInput').value !== '' ? parseInt(document.getElementById('bodyAgeInput').value, 10) : null;
-      if (w === null && f === null && a === null) return;
-      if (orig && orig !== ds) appState.bodyRecords = appState.bodyRecords.filter(function(x) { return x.dateStr !== orig; });
-      var idx = appState.bodyRecords.findIndex(function(x) { return x.dateStr === ds; });
-      if (idx !== -1) appState.bodyRecords[idx] = { dateStr: ds, weight: w, fat: f, age: a };
-      else appState.bodyRecords.push({ dateStr: ds, weight: w, fat: f, age: a });
-      appState.bodyRecords.sort(function(x, y) { return x.dateStr.localeCompare(y.dateStr); });
-      saveState(); resetBodyForm(); renderBodySection(); showToast('保存しました💖');
-    }
-    function deleteBodyRecord(ds) { appState.bodyRecords = appState.bodyRecords.filter(function(x) { return x.dateStr !== ds; }); saveState(); renderBodySection(); }
-    function setBodyChartMetric(m) {
-      currentBodyMetric = m;
-      document.querySelectorAll('.body-metric-btn').forEach(function(b) {
-        b.className = b.dataset.metric === m ? 'body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'body-metric-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
-      });
-      drawBodyLineChart();
-    }
-    function setBodyChartRange(r) {
-      currentBodyRange = r;
-      document.querySelectorAll('.body-range-btn').forEach(function(b) {
-        b.className = Number(b.dataset.range) === r ? 'body-range-btn px-2 py-1 rounded-full text-[10px] font-black bg-cute-ink text-cute-baby' : 'body-range-btn px-2 py-1 rounded-full text-[10px] font-bold bg-cute-softBg text-cute-magenta';
-      });
-      drawBodyLineChart();
-    }
-    function renderBodySection() {
-      var sorted = appState.bodyRecords.slice().sort(function(a, b) { return a.dateStr.localeCompare(b.dateStr); });
-      [['weight', 'latestWeightVal', 'diffWeightVal', 'kg', 1], ['fat', 'latestFatVal', 'diffFatVal', '%', 1], ['age', 'latestAgeVal', 'diffAgeVal', '歳', 0]].forEach(function(arr) {
-        var k = arr[0], vId = arr[1], dId = arr[2], u = arr[3], dec = arr[4];
-        var valid = sorted.filter(function(r) { return r[k] !== null && r[k] !== undefined; });
-        document.getElementById(vId).innerHTML = valid.length ? valid[valid.length - 1][k].toFixed(dec) + '<span class="text-[10px] ml-0.5">' + u + '</span>' : '--<span class="text-[10px] ml-0.5">' + u + '</span>';
-        document.getElementById(dId).textContent = valid.length >= 2 ? '前回比 ' + (valid[valid.length - 1][k] - valid[valid.length - 2][k]).toFixed(dec) + u : '前回比 --';
-      });
-      document.getElementById('bodyRecordCountLabel').textContent = sorted.length + '件';
-      document.getElementById('bodyRecordsList').innerHTML = sorted.length ? sorted.slice().reverse().map(function(r) {
-        var txt = (r.weight !== null ? r.weight + 'kg ' : '') + (r.fat !== null ? r.fat + '% ' : '') + (r.age !== null ? r.age + '歳' : '');
-        return '<div class="flex justify-between items-center bg-cute-softBg rounded-2xl px-3 py-2 text-xs"><div><div class="text-[10px] text-cute-magenta">' + r.dateStr + '</div><div class="font-black">' + txt + '</div></div><div class="flex gap-1"><button type="button" onclick="startEditBodyRecord(\'' + r.dateStr + '\')" class="bg-cute-vivid text-white text-[10px] px-2 py-0.5 rounded-full">編集</button><button type="button" onclick="deleteBodyRecord(\'' + r.dateStr + '\')" class="bg-white text-cute-wine text-[10px] px-2 py-0.5 rounded-full">削除</button></div></div>';
-      }).join('') : '<div class="text-center py-4 text-xs text-cute-magenta">まだ記録がありません📊</div>';
-      drawBodyLineChart();
-    }
-    function drawBodyLineChart() {
-      var c = document.getElementById('bodyLineChart'); if (!c) return;
-      var W = c.clientWidth || 300, H = 192; c.width = W; c.height = H;
-      var ctx = c.getContext('2d'); ctx.clearRect(0, 0, W, H);
-      var pts = appState.bodyRecords.filter(function(r) { return r[currentBodyMetric] !== null && r[currentBodyMetric] !== undefined; }).sort(function(a, b) { return a.dateStr.localeCompare(b.dateStr); });
-      if (currentBodyRange > 0) pts = pts.slice(-currentBodyRange);
-      if (!pts.length) { ctx.fillStyle = '#c91238'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('記録を追加するとグラフが表示されます🌸', W / 2, H / 2); return; }
-      var vals = pts.map(function(p) { return p[currentBodyMetric]; });
-      var min = Math.min.apply(null, vals) - 1, max = Math.max.apply(null, vals) + 1;
-      ctx.beginPath(); ctx.strokeStyle = '#e51943'; ctx.lineWidth = 2.5;
-      pts.forEach(function(p, i) {
-        var x = pts.length === 1 ? W / 2 : 30 + ((W - 60) * i) / (pts.length - 1);
-        var y = 24 + (H - 48) * (1 - (p[currentBodyMetric] - min) / (max - min));
-        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      });
-      ctx.stroke();
+
+    function deleteBodyRecord(dateStr) {
+      appState.bodyRecords = appState.bodyRecords.filter(function(r) { return r.dateStr !== dateStr; });
+      saveState();
+      renderBodySection();
+      showToast('ボディ記録を削除しました');
     }
 
-    /* 目標スキルツリー */
-    function isGoalUnlocked(g) { if (!g || !g.parentId) return true; var p = appState.goals.find(function(x) { return x.id === g.parentId; }); return !p || Boolean(p.completed); }
-    function getGoalEffectiveTreeName(g) { return g.treeName && g.treeName.trim() ? g.treeName.trim() : '標準ツリー'; }
+    function renderBodySection() {
+      var sorted = appState.bodyRecords.slice().sort(function(a, b) { return a.dateStr.localeCompare(b.dateStr); });
+      function updateMetricCard(key, unit, valId, diffId) {
+        var valid = sorted.filter(function(r) { return r[key] !== null; });
+        var vEl = document.getElementById(valId), dEl = document.getElementById(diffId);
+        if (!vEl || !dEl) return;
+        if (!valid.length) {
+          vEl.innerHTML = '--<span class="text-[10px] font-bold ml-0.5">' + unit + '</span>';
+          dEl.textContent = '前回比 --';
+          return;
+        }
+        var last = valid[valid.length - 1][key];
+        vEl.innerHTML = last + '<span class="text-[10px] font-bold ml-0.5">' + unit + '</span>';
+        if (valid.length >= 2) {
+          var prev = valid[valid.length - 2][key];
+          var diff = Math.round((last - prev) * 10) / 10;
+          dEl.textContent = '前回比 ' + (diff > 0 ? '+' + diff : diff) + unit;
+        } else {
+          dEl.textContent = '初回記録';
+        }
+      }
+      updateMetricCard('weight', 'kg', 'latestWeightVal', 'diffWeightVal');
+      updateMetricCard('fat', '%', 'latestFatVal', 'diffFatVal');
+      updateMetricCard('age', '歳', 'latestAgeVal', 'diffAgeVal');
+
+      var listBox = document.getElementById('bodyRecordsList');
+      var countLbl = document.getElementById('bodyRecordCountLabel');
+      if (countLbl) countLbl.textContent = sorted.length + '件';
+      if (listBox) {
+        var rev = sorted.slice().reverse();
+        listBox.innerHTML = rev.length ? rev.map(function(r) {
+          var parts = [];
+          if (r.weight !== null) parts.push('⚖️' + r.weight + 'kg');
+          if (r.fat !== null) parts.push('💧' + r.fat + '%');
+          if (r.age !== null) parts.push('🎂' + r.age + '歳');
+          return '<div class="flex items-center justify-between bg-cute-softBg border border-cute-baby rounded-2xl px-3 py-2 text-xs"><div><div class="font-black text-cute-ink">' + r.dateStr + '</div><div class="font-bold text-cute-magenta mt-0.5">' + parts.join(' / ') + '</div></div><div class="flex gap-1"><button type="button" onclick="startEditBodyRecord(\'' + r.dateStr + '\')" class="px-2 py-0.5 rounded-full bg-cute-vivid text-white text-[10px] font-bold">編集</button><button type="button" onclick="deleteBodyRecord(\'' + r.dateStr + '\')" class="px-2 py-0.5 rounded-full bg-white border border-cute-baby text-cute-wine text-[10px] font-bold">削除</button></div></div>';
+        }).join('') : '<div class="text-center py-4 text-xs text-cute-magenta">まだ記録がありません📊</div>';
+      }
+
+      var canvas = document.getElementById('bodyLineChart');
+      if (!canvas) return;
+      var rect = canvas.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      var cw = Math.max(260, rect.width || 300);
+      var ch = 192;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cw, ch);
+
+      var points = sorted.filter(function(r) { return r[currentBodyMetric] !== null; });
+      if (currentBodyRange > 0 && points.length > currentBodyRange) {
+        points = points.slice(points.length - currentBodyRange);
+      }
+      if (!points.length) {
+        ctx.fillStyle = '#c91238';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('記録を追加すると折れ線グラフが表示されます📈', cw / 2, ch / 2);
+        return;
+      }
+
+      var vals = points.map(function(p) { return p[currentBodyMetric]; });
+      var minV = Math.min.apply(null, vals);
+      var maxV = Math.max.apply(null, vals);
+      if (minV === maxV) { minV -= 1; maxV += 1; }
+      var pad = (maxV - minV) * 0.18;
+      minV -= pad; maxV += pad;
+
+      var left = 36, right = cw - 18, top = 20, bottom = ch - 26;
+      var plotW = right - left, plotH = bottom - top;
+
+      ctx.strokeStyle = 'rgba(229,25,67,0.15)';
+      ctx.lineWidth = 1;
+      for (var g = 0; g <= 2; g++) {
+        var gy = top + (plotH * g) / 2;
+        ctx.beginPath(); ctx.moveTo(left, gy); ctx.lineTo(right, gy); ctx.stroke();
+        var gv = maxV - ((maxV - minV) * g) / 2;
+        ctx.fillStyle = '#8f0b27'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(gv.toFixed(1), left - 5, gy + 3);
+      }
+
+      var coords = points.map(function(p, idx) {
+        var x = points.length === 1 ? (left + right) / 2 : left + (plotW * idx) / (points.length - 1);
+        var y = bottom - ((p[currentBodyMetric] - minV) / (maxV - minV)) * plotH;
+        return { x: x, y: y, label: p.dateStr.slice(5), val: p[currentBodyMetric] };
+      });
+
+      ctx.beginPath();
+      coords.forEach(function(pt, idx) { idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y); });
+      ctx.strokeStyle = '#e51943'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      coords.forEach(function(pt, idx) {
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e51943'; ctx.lineWidth = 2; ctx.stroke();
+
+        /* グラフ点の上に数値を白フチ付きでくっきり表示 */
+        if (coords.length <= 14 || idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 8) === 0) {
+          var valText = currentBodyMetric === 'age' ? String(Math.round(pt.val)) : pt.val.toFixed(1);
+          var textY = pt.y < top + 16 ? pt.y + 15 : pt.y - 8;
+          ctx.font = '900 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.strokeText(valText, pt.x, textY);
+          ctx.fillStyle = '#8f0b27';
+          ctx.fillText(valText, pt.x, textY);
+        }
+
+        if (coords.length <= 10 || idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 6) === 0) {
+          ctx.fillStyle = '#261114'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(pt.label, pt.x, ch - 8);
+        }
+      });
+    }
+
+    /* 目標スキルツリー機能 */
+    function isGoalUnlocked(goal) {
+      if (!goal.parentId) return true;
+      var parent = appState.goals.find(function(g) { return g.id === goal.parentId; });
+      return parent ? Boolean(parent.completed) : true;
+    }
+
     function setGoalViewMode(m) {
       currentGoalViewMode = m;
       document.querySelectorAll('.goal-view-btn').forEach(function(b) {
-        b.className = b.dataset.goalView === m ? 'goal-view-btn flex-1 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'goal-view-btn flex-1 py-1.5 rounded-full text-xs font-extrabold text-cute-ink';
+        b.className = b.dataset.goalView === m
+          ? 'goal-view-btn flex-1 py-1.5 rounded-full text-xs font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white'
+          : 'goal-view-btn flex-1 py-1.5 rounded-full text-xs font-extrabold text-cute-ink';
       });
       document.getElementById('goalTreeView').classList.toggle('hidden', m !== 'tree');
       document.getElementById('goalListView').classList.toggle('hidden', m === 'tree');
       renderGoalsSection();
     }
-    function setGoalCategory(c) {
-      currentGoalCategory = c;
+
+    function setGoalCategory(cat) {
+      currentGoalCategory = cat;
       document.querySelectorAll('.goal-cat-btn').forEach(function(b) {
-        b.className = b.dataset.goalCat === c ? 'goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-black border bg-cute-ink text-white border-cute-ink' : 'goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border bg-white text-cute-ink border-cute-baby';
+        b.className = b.dataset.goalCat === cat
+          ? 'goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-black border bg-cute-ink text-white border-cute-ink'
+          : 'goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border bg-white text-cute-ink border-cute-baby';
       });
       renderGoalsSection();
     }
+
     function setGoalFilter(f) {
       currentGoalFilter = f;
       document.querySelectorAll('.goal-filter-btn').forEach(function(b) {
-        b.className = b.dataset.goalFilter === f ? 'goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-black bg-cute-vivid text-white' : 'goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
+        b.className = b.dataset.goalFilter === f
+          ? 'goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-black bg-cute-vivid text-white'
+          : 'goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
       });
       renderGoalsSection();
     }
-    function setGoalTreeGroupFilter(v) { currentGoalTreeGroup = v; renderGoalsSection(); }
+
+    function setGoalTreeGroupFilter(val) {
+      currentGoalTreeGroup = val;
+      renderGoalsSection();
+    }
+
     function updateGoalExpHint() {
-      var c = document.getElementById('goalCategoryInput').value, e = parseInt(document.getElementById('goalExpInput').value, 10) || 0;
-      document.getElementById('goalExpHint').textContent = c === 'gen' ? '🌟 「総合」は達成時に5項目へ各 +' + Math.round(e / 5) + ' EXP ずつ均等割り振り' : '✨ 達成時に +' + e + ' EXP 加算されます';
+      var cat = document.getElementById('goalCategoryInput').value;
+      var hint = document.getElementById('goalExpHint');
+      if (!hint) return;
+      hint.textContent = cat === 'gen'
+        ? '🌟 「総合」は達成時に5つのパラメータへ均等割り振りされます'
+        : '✨ 達成時に選択したパラメータへ報酬EXPが加算されます';
     }
-    function onGoalParentSelectChange(pid) {
-      var p = appState.goals.find(function(x) { return x.id === pid; }), t = document.getElementById('goalTreeNameInput');
-      if (p && t && !t.value.trim()) t.value = getGoalEffectiveTreeName(p);
+
+    function onGoalParentSelectChange(parentId) {
+      if (!parentId) return;
+      var p = appState.goals.find(function(g) { return g.id === parentId; });
+      if (p && p.treeName && !document.getElementById('goalTreeNameInput').value.trim()) {
+        document.getElementById('goalTreeNameInput').value = p.treeName;
+      }
     }
-    function getFilteredGoals() {
-      return appState.goals.filter(function(g) {
-        if (currentGoalCategory !== 'all' && g.category !== currentGoalCategory) return false;
-        if (currentGoalViewMode === 'list' && currentGoalTreeGroup !== 'all' && getGoalEffectiveTreeName(g) !== currentGoalTreeGroup) return false;
-        if (currentGoalFilter === 'pending') return !g.completed;
-        if (currentGoalFilter === 'completed') return Boolean(g.completed);
-        return true;
-      });
+
+    function handleGoalSubmit(e) {
+      e.preventDefault();
+      var editId = document.getElementById('editGoalId').value;
+      var icon = document.getElementById('goalIconInput').value.trim() || '🌟';
+      var category = document.getElementById('goalCategoryInput').value || 'gen';
+      var exp = Math.max(0, parseInt(document.getElementById('goalExpInput').value, 10) || 0);
+      var treeName = document.getElementById('goalTreeNameInput').value.trim();
+      var completed = document.getElementById('goalCompletedInput').value === '1';
+      var parentId = document.getElementById('goalParentInput').value || null;
+      var title = document.getElementById('goalTitleInput').value.trim();
+      var note = document.getElementById('goalNoteInput').value.trim();
+      if (!title) return;
+
+      if (editId) {
+        var idx = appState.goals.findIndex(function(g) { return g.id === editId; });
+        if (idx !== -1) {
+          var prevCompleted = appState.goals[idx].completed;
+          appState.goals[idx] = Object.assign({}, appState.goals[idx], {
+            icon: icon, category: category, exp: exp, treeName: treeName,
+            parentId: parentId === editId ? null : parentId,
+            title: title, note: note,
+            completed: completed,
+            completedAt: completed ? (appState.goals[idx].completedAt || getTodayStr()) : null
+          });
+          if (!prevCompleted && completed && exp > 0) {
+            addExperienceLog(icon, '目標達成: ' + title, category, exp, getTodayStr(), treeName ? 'ツリー: ' + treeName : '目標スキルツリー達成', null);
+          }
+        }
+        showToast('目標を更新しました 🌟');
+      } else {
+        var newGoal = {
+          id: 'goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          parentId: parentId,
+          treeName: treeName,
+          exp: exp,
+          icon: icon,
+          category: category,
+          title: title,
+          note: note,
+          completed: completed,
+          completedAt: completed ? getTodayStr() : null
+        };
+        appState.goals.push(newGoal);
+        selectedGoalId = newGoal.id;
+        if (completed && exp > 0) {
+          addExperienceLog(icon, '目標達成: ' + title, category, exp, getTodayStr(), treeName ? 'ツリー: ' + treeName : '目標スキルツリー達成', null);
+        } else {
+          showToast('新しい目標をツリーに追加しました 🌱');
+        }
+      }
+      saveState();
+      resetGoalForm();
+      renderGoalsSection();
     }
-    function resetGoalForm() {
-      document.getElementById('editGoalId').value = '';
-      document.getElementById('goalTitleInput').value = '';
-      document.getElementById('goalNoteInput').value = '';
-      document.getElementById('cancelEditGoalBtn').classList.add('hidden');
+
+    function toggleGoalCompleted(goalId, event) {
+      var g = appState.goals.find(function(x) { return x.id === goalId; });
+      if (!g) return;
+      if (!g.completed && !isGoalUnlocked(g)) {
+        showToast('🔒 先に前提となる親目標を達成してください');
+        return;
+      }
+      g.completed = !g.completed;
+      g.completedAt = g.completed ? getTodayStr() : null;
+      saveState();
+      if (g.completed && g.exp > 0) {
+        if (event) spawnExpFloater(event.clientX, event.clientY, '+' + g.exp + ' EXP 👑');
+        addExperienceLog(g.icon, '目標達成: ' + g.title, g.category, g.exp, getTodayStr(), g.treeName ? 'ツリー: ' + g.treeName : '目標スキルツリー達成', null);
+      } else {
+        renderGoalsSection();
+        showToast(g.completed ? '目標を達成しました 👑' : '未達成に戻しました');
+      }
     }
-    function startEditGoal(id) {
-      var g = appState.goals.find(function(x) { return x.id === id; }); if (!g) return;
-      if (currentGoalViewMode !== 'list') setGoalViewMode('list');
+
+    function startEditGoal(goalId) {
+      var g = appState.goals.find(function(x) { return x.id === goalId; });
+      if (!g) return;
+      setGoalViewMode('list');
       document.getElementById('editGoalId').value = g.id;
       document.getElementById('goalIconInput').value = g.icon;
       document.getElementById('goalCategoryInput').value = g.category;
@@ -1369,390 +1945,399 @@
       document.getElementById('goalParentInput').value = g.parentId || '';
       document.getElementById('goalTitleInput').value = g.title;
       document.getElementById('goalNoteInput').value = g.note || '';
+      document.getElementById('goalFormModeLabel').innerHTML = '<span>✏️</span> 目標を編集中';
+      document.getElementById('goalSubmitBtn').textContent = '変更を保存する 🌟';
       document.getElementById('cancelEditGoalBtn').classList.remove('hidden');
     }
-    function handleGoalSubmit(e) {
-      e.preventDefault();
-      var id = document.getElementById('editGoalId').value, icon = document.getElementById('goalIconInput').value.trim() || '🌟', category = document.getElementById('goalCategoryInput').value, exp = Math.max(0, parseInt(document.getElementById('goalExpInput').value, 10) || 0), treeName = document.getElementById('goalTreeNameInput').value.trim(), parentId = document.getElementById('goalParentInput').value || null, completed = document.getElementById('goalCompletedInput').value === '1', title = document.getElementById('goalTitleInput').value.trim(), note = document.getElementById('goalNoteInput').value.trim();
-      if (!title) return;
-      if (id) { var i = appState.goals.findIndex(function(x) { return x.id === id; }); if (i !== -1) appState.goals[i] = Object.assign({}, appState.goals[i], { icon: icon, category: category, exp: exp, treeName: treeName, parentId: parentId, completed: completed, title: title, note: note }); }
-      else appState.goals.push({ id: 'goal_' + Date.now(), icon: icon, category: category, exp: exp, treeName: treeName, parentId: parentId, completed: completed, title: title, note: note, completedAt: completed ? getTodayStr() : null });
-      saveState(); resetGoalForm(); renderGoalsSection(); showToast('目標を保存しました🌟');
+
+    function resetGoalForm() {
+      document.getElementById('editGoalId').value = '';
+      document.getElementById('goalIconInput').value = '🌟';
+      document.getElementById('goalCategoryInput').value = 'gen';
+      document.getElementById('goalExpInput').value = '500';
+      document.getElementById('goalTreeNameInput').value = '';
+      document.getElementById('goalCompletedInput').value = '0';
+      document.getElementById('goalParentInput').value = '';
+      document.getElementById('goalTitleInput').value = '';
+      document.getElementById('goalNoteInput').value = '';
+      document.getElementById('goalFormModeLabel').innerHTML = '<span>🌱</span> 新しい目標をツリーに追加';
+      document.getElementById('goalSubmitBtn').textContent = 'ツリーに追加する 🌟';
+      document.getElementById('cancelEditGoalBtn').classList.add('hidden');
+      updateGoalExpHint();
     }
-    function toggleGoalCompleted(id) {
-      var g = appState.goals.find(function(x) { return x.id === id; }); if (!g) return;
-      if (!g.completed && !isGoalUnlocked(g)) { showToast('🔒 先に前提目標を達成してください'); return; }
-      g.completed = !g.completed;
-      if (g.completed && g.exp > 0) addExperienceLog(g.icon, '目標達成: ' + g.title, g.category || 'gen', g.exp, getTodayStr());
-      saveState(); renderGoalsSection();
+
+    function deleteGoal(goalId) {
+      appState.goals.forEach(function(g) { if (g.parentId === goalId) g.parentId = null; });
+      appState.goals = appState.goals.filter(function(g) { return g.id !== goalId; });
+      if (selectedGoalId === goalId) selectedGoalId = null;
+      saveState();
+      renderGoalsSection();
+      showToast('目標を削除しました');
     }
-    function deleteGoalItem(id) {
-      appState.goals = appState.goals.filter(function(x) { return x.id !== id; }).map(function(x) { return x.parentId === id ? Object.assign({}, x, { parentId: null }) : x; });
-      saveState(); renderGoalsSection();
+
+    function selectGoalNode(goalId) {
+      selectedGoalId = goalId;
+      renderGoalsSection();
     }
+
+    function reorderGoalItems(displayedIds, fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= displayedIds.length || toIdx >= displayedIds.length) return;
+      var movedId = displayedIds[fromIdx];
+      var targetId = displayedIds[toIdx];
+      var realFrom = appState.goals.findIndex(function(g) { return g.id === movedId; });
+      if (realFrom === -1) return;
+      var movedGoal = appState.goals.splice(realFrom, 1)[0];
+      var realTo = appState.goals.findIndex(function(g) { return g.id === targetId; });
+      if (realTo === -1) appState.goals.push(movedGoal);
+      else appState.goals.splice(fromIdx < toIdx ? realTo + 1 : realTo, 0, movedGoal);
+      saveState();
+      renderGoalsSection();
+      showToast('目標の順番を入れ替えました 🌟');
+    }
+
     function renderGoalsSection() {
-      var done = appState.goals.filter(function(g) { return g.completed; }).length;
-      document.getElementById('goalsProgressLabel').textContent = done + ' / ' + appState.goals.length + ' 達成';
-      var names = Array.from(new Set(appState.goals.map(getGoalEffectiveTreeName)));
+      var doneCount = appState.goals.filter(function(g) { return g.completed; }).length;
+      var progLbl = document.getElementById('goalsProgressLabel');
+      if (progLbl) progLbl.textContent = doneCount + ' / ' + appState.goals.length + ' 達成';
+
+      var parentSel = document.getElementById('goalParentInput');
+      if (parentSel) {
+        var curP = parentSel.value;
+        parentSel.innerHTML = '<option value="">⭕ なし（真ん中から伸びるスタート目標）</option>';
+        appState.goals.forEach(function(g) {
+          var opt = document.createElement('option');
+          opt.value = g.id;
+          opt.textContent = (g.treeName ? '[' + g.treeName + '] ' : '') + g.icon + ' ' + g.title;
+          if (g.id === curP) opt.selected = true;
+          parentSel.appendChild(opt);
+        });
+      }
+
+      var treeNames = Array.from(new Set(appState.goals.map(function(g) { return g.treeName; }).filter(Boolean)));
       var dl = document.getElementById('existingTreeNamesList');
-      if (dl) dl.innerHTML = names.map(function(n) { return '<option value="' + escapeHtml(n) + '">'; }).join('');
-      var gf = document.getElementById('goalTreeGroupFilter');
-      gf.innerHTML = '<option value="all">🌳 すべてのツリーを表示</option>' + names.map(function(n) {
-        return '<option value="' + escapeHtml(n) + '" ' + (currentGoalTreeGroup === n ? 'selected' : '') + '>🌿 ' + escapeHtml(n) + '</option>';
-      }).join('');
-      var ps = document.getElementById('goalParentInput');
-      ps.innerHTML = '<option value="">⭕ なし（真ん中から伸びるスタート目標）</option>' + appState.goals.map(function(g) {
-        return '<option value="' + g.id + '">' + escapeHtml(g.icon) + ' [' + escapeHtml(getGoalEffectiveTreeName(g)) + '] ' + escapeHtml(g.title) + '</option>';
-      }).join('');
+      if (dl) dl.innerHTML = treeNames.map(function(n) { return '<option value="' + escapeHtml(n) + '">'; }).join('');
 
-      var list = getFilteredGoals();
-      if (list.length && !list.some(function(g) { return g.id === selectedGoalId; })) selectedGoalId = list[0].id;
-
-      if (currentGoalViewMode === 'tree') {
-        renderSkillTreeGraph(list);
-        var target = list.find(function(g) { return g.id === selectedGoalId; });
-        var card = document.getElementById('selectedGoalDetailCard');
-        if (!target) { card.innerHTML = '<div class="text-center text-xs text-cute-magenta">目標がありません</div>'; return; }
-        var un = isGoalUnlocked(target);
-        card.innerHTML = '<div class="flex items-center justify-between mb-2"><span class="text-sm font-black">' + escapeHtml(target.icon) + ' ' + escapeHtml(target.title) + '</span><span class="text-xs font-black text-cute-vivid">+' + target.exp + ' EXP</span></div><p class="text-xs text-cute-ink/80 bg-cute-softBg rounded-2xl p-2.5 mb-3">' + escapeHtml(target.note || 'メモなし') + '</p><div class="flex gap-2"><button type="button" onclick="toggleGoalCompleted(\'' + target.id + '\')" class="flex-1 py-2 rounded-2xl text-xs font-black ' + (target.completed ? 'bg-cute-softBg text-cute-magenta' : un ? 'bg-cute-vivid text-white' : 'bg-neutral-200 text-neutral-500') + '">' + (target.completed ? '↩ 未達成に戻す' : un ? '✓ 達成にする！' : '🔒 未解放') + '</button><button type="button" onclick="startEditGoal(\'' + target.id + '\')" class="px-3 py-2 rounded-2xl bg-cute-softBg text-cute-vivid text-xs font-bold">編集</button></div>';
-      } else {
-        document.getElementById('goalListContainer').innerHTML = list.map(function(g) {
-          return '<div class="bg-white border-2 border-cute-baby rounded-3xl p-3 flex justify-between items-center text-xs"><div><div class="text-[10px] text-cute-magenta">🌿 ' + escapeHtml(getGoalEffectiveTreeName(g)) + ' / +' + g.exp + ' EXP</div><div class="font-black">' + escapeHtml(g.icon) + ' ' + escapeHtml(g.title) + '</div></div><div class="flex gap-1"><button type="button" onclick="toggleGoalCompleted(\'' + g.id + '\')" class="px-2 py-1 rounded-full text-[10px] font-black ' + (g.completed ? 'bg-cute-softBg text-cute-magenta' : 'bg-cute-vivid text-white') + '">' + (g.completed ? '達成済' : '達成') + '</button><button type="button" onclick="startEditGoal(\'' + g.id + '\')" class="px-2 py-1 rounded-full bg-cute-softBg text-cute-vivid text-[10px]">編集</button><button type="button" onclick="deleteGoalItem(\'' + g.id + '\')" class="px-2 py-1 rounded-full bg-white text-cute-wine text-[10px]">削除</button></div></div>';
+      var groupSel = document.getElementById('goalTreeGroupFilter');
+      if (groupSel) {
+        groupSel.innerHTML = '<option value="all">🌳 すべてのツリーを表示</option>' + treeNames.map(function(n) {
+          return '<option value="' + escapeHtml(n) + '"' + (currentGoalTreeGroup === n ? ' selected' : '') + '>🌿 ' + escapeHtml(n) + '</option>';
         }).join('');
       }
-    }
 
-    function renderSkillTreeGraph(goals) {
-      var area = document.getElementById('skillTreeCanvasArea'), inner = document.getElementById('skillTreeInner'), svg = document.getElementById('skillTreeSvg'), layer = document.getElementById('skillTreeNodesLayer');
-      document.getElementById('treeNodeCountLabel').textContent = goals.length + ' ノード';
-      svg.innerHTML = ''; layer.innerHTML = '';
-      if (!goals.length) return;
-      var size = 560, cx = size / 2, cy = size / 2;
-      inner.style.width = size + 'px'; inner.style.height = size + 'px';
-      svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+      var filtered = appState.goals.filter(function(g) {
+        if (currentGoalCategory !== 'all' && g.category !== currentGoalCategory) return false;
+        if (currentGoalFilter === 'completed' && !g.completed) return false;
+        if (currentGoalFilter === 'pending' && g.completed) return false;
+        return true;
+      });
 
-      var idSet = new Set(goals.map(function(g) { return g.id; })), kids = {};
-      goals.forEach(function(g) { var p = g.parentId && idSet.has(g.parentId) ? g.parentId : 'ROOT'; (kids[p] = kids[p] || []).push(g); });
-      var pos = {}, roots = kids['ROOT'] || [];
-      function place(g, d, ang, span) {
-        var r = d === 1 ? 95 : 95 + (d - 1) * 80;
-        pos[g.id] = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
-        var c = kids[g.id] || [];
-        c.forEach(function(ch, i) { place(ch, d + 1, ang + (c.length === 1 ? 0 : ((i / (c.length - 1)) - 0.5) * (span * 0.85)), span / Math.max(1, c.length)); });
+      renderSkillTreeCanvas(filtered);
+      renderSelectedGoalDetail();
+
+      var listBox = document.getElementById('goalListContainer');
+      if (listBox) {
+        var listFiltered = filtered.filter(function(g) {
+          return currentGoalTreeGroup === 'all' || g.treeName === currentGoalTreeGroup;
+        });
+        var displayedIds = listFiltered.map(function(g) { return g.id; });
+        listBox.innerHTML = listFiltered.length ? listFiltered.map(function(g) {
+          var cat = GOAL_CATEGORIES[g.category] || GOAL_CATEGORIES.gen;
+          var unlocked = isGoalUnlocked(g);
+          var parentObj = g.parentId ? appState.goals.find(function(p) { return p.id === g.parentId; }) : null;
+          return '<div class="goal-draggable-row bg-white border-2 ' + (g.completed ? 'border-cute-vivid' : 'border-cute-baby') + ' rounded-3xl p-3.5 shadow-card-soft space-y-2 transition"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><span class="goal-drag-handle cursor-grab active:cursor-grabbing text-cute-salmon hover:text-cute-vivid px-1.5 py-1 text-base select-none shrink-0" title="ドラッグで並び替え">☰</span><span class="text-xl shrink-0">' + escapeHtml(g.icon) + '</span><div class="min-w-0"><div class="text-xs font-black text-cute-ink break-words">' + escapeHtml(g.title) + '</div><div class="flex items-center gap-1 flex-wrap mt-0.5"><span class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full border ' + cat.badgeBg + '">' + cat.name + ' +' + g.exp + ' EXP</span>' + (g.treeName ? '<span class="text-[9.5px] font-bold bg-cute-softBg text-cute-magenta px-2 py-0.5 rounded-full">🌿 ' + escapeHtml(g.treeName) + '</span>' : '') + '</div></div></div><button type="button" onclick="toggleGoalCompleted(\'' + g.id + '\', event)" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black ' + (g.completed ? 'bg-cute-vivid text-white' : (unlocked ? 'bg-cute-softBg border border-cute-vivid text-cute-vivid' : 'bg-neutral-200 text-neutral-500')) + '">' + (g.completed ? '👑 達成済' : (unlocked ? '達成にする' : '🔒 ロック')) + '</button></div>' + (parentObj ? '<div class="text-[10px] font-bold text-cute-magenta pl-6">↳ 前提目標: ' + escapeHtml(parentObj.icon) + ' ' + escapeHtml(parentObj.title) + '</div>' : '') + '<div class="flex justify-between items-center pt-1 border-t border-cute-baby/60"><span class="text-[9.5px] font-bold text-cute-salmon pl-1">☰ で上下に並び替え</span><div class="flex gap-1.5"><button type="button" onclick="startEditGoal(\'' + g.id + '\')" class="px-2.5 py-0.5 rounded-full bg-cute-softBg text-cute-vivid text-[10px] font-black">編集</button><button type="button" onclick="deleteGoal(\'' + g.id + '\')" class="px-2.5 py-0.5 rounded-full bg-white border border-cute-baby text-cute-wine text-[10px] font-bold">削除</button></div></div></div>';
+        }).join('') : '<div class="text-center py-6 bg-white border-2 border-cute-baby rounded-3xl text-xs font-bold text-cute-magenta">該当する目標がありません🌱</div>';
+
+        attachDragAndDropReorder(listBox, '.goal-draggable-row', '.goal-drag-handle', function(fromIdx, toIdx) {
+          reorderGoalItems(displayedIds, fromIdx, toIdx);
+        });
       }
-      roots.forEach(function(rg, i) { place(rg, 1, -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, roots.length), (2 * Math.PI) / Math.max(1, roots.length)); });
-
-      goals.forEach(function(g) {
-        var p = pos[g.id]; if (!p) return;
-        var pp = g.parentId && pos[g.parentId] ? pos[g.parentId] : { x: cx, y: cy };
-        var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', pp.x); line.setAttribute('y1', pp.y); line.setAttribute('x2', p.x); line.setAttribute('y2', p.y);
-        line.setAttribute('stroke', g.completed ? '#e51943' : '#f472b6'); line.setAttribute('stroke-width', g.completed ? '3.5' : '2');
-        svg.appendChild(line);
-      });
-
-      layer.innerHTML += '<div style="left:' + cx + 'px;top:' + cy + 'px" class="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-cute-vivid border-4 border-white text-white flex flex-col items-center justify-center shadow-pink-glow z-10"><span class="text-sm leading-none">⭕</span><span class="text-[8px] font-black">START</span></div>';
-      goals.forEach(function(g) {
-        var p = pos[g.id]; if (!p) return;
-        var un = isGoalUnlocked(g), sel = g.id === selectedGoalId;
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        (function(gid) { btn.onclick = function() { selectedGoalId = gid; renderGoalsSection(); }; })(g.id);
-        btn.style.left = p.x + 'px'; btn.style.top = p.y + 'px';
-        btn.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ' + (sel ? 'scale-110 z-20' : 'z-10');
-        btn.innerHTML = '<div class="w-11 h-11 rounded-full ' + (g.completed ? 'bg-cute-vivid text-white' : un ? 'bg-white border-2 border-cute-vivid' : 'bg-neutral-200 text-neutral-400') + ' flex items-center justify-center text-lg shadow">' + escapeHtml(g.icon) + '</div><span class="mt-0.5 max-w-[76px] truncate px-1.5 py-0.5 rounded-full text-[9px] font-black bg-white border border-cute-salmon">' + escapeHtml(g.title) + '</span>';
-        layer.appendChild(btn);
-      });
-      area.scrollLeft = Math.max(0, cx - area.clientWidth / 2);
-      area.scrollTop = Math.max(0, cy - area.clientHeight / 2);
     }
 
-    /* 日記・写真 */
+    function renderSkillTreeCanvas(goalsList) {
+      var inner = document.getElementById('skillTreeInner');
+      var svg = document.getElementById('skillTreeSvg');
+      var layer = document.getElementById('skillTreeNodesLayer');
+      var countLbl = document.getElementById('treeNodeCountLabel');
+      if (!inner || !svg || !layer) return;
+
+      if (countLbl) countLbl.textContent = goalsList.length + ' ノード';
+      var W = 540, H = 540, cx = W / 2, cy = H / 2;
+      inner.style.width = W + 'px';
+      inner.style.height = H + 'px';
+
+      var idSet = new Set(goalsList.map(function(g) { return g.id; }));
+      var roots = goalsList.filter(function(g) { return !g.parentId || !idSet.has(g.parentId); });
+      var posMap = {};
+
+      function layoutSubtree(node, startAngle, endAngle, depth) {
+        var midAngle = (startAngle + endAngle) / 2;
+        var radius = depth * 115;
+        posMap[node.id] = {
+          x: cx + Math.cos(midAngle) * radius,
+          y: cy + Math.sin(midAngle) * radius
+        };
+        var children = goalsList.filter(function(g) { return g.parentId === node.id; });
+        if (!children.length) return;
+        var span = (endAngle - startAngle) / children.length;
+        children.forEach(function(ch, idx) {
+          layoutSubtree(ch, startAngle + span * idx, startAngle + span * (idx + 1), depth + 1);
+        });
+      }
+
+      if (roots.length > 0) {
+        var slice = (Math.PI * 2) / roots.length;
+        roots.forEach(function(r, idx) {
+          layoutSubtree(r, -Math.PI / 2 + slice * idx, -Math.PI / 2 + slice * (idx + 1), 1);
+        });
+      }
+
+      var svgHtml = '<circle cx="' + cx + '" cy="' + cy + '" r="28" fill="#e51943" stroke="#ffffff" stroke-width="4" />';
+      svgHtml += '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="20">🍓</text>';
+
+      goalsList.forEach(function(g) {
+        var p = posMap[g.id];
+        if (!p) return;
+        var from = (g.parentId && posMap[g.parentId]) ? posMap[g.parentId] : { x: cx, y: cy };
+        var activeLine = g.completed || isGoalUnlocked(g);
+        svgHtml += '<line x1="' + from.x + '" y1="' + from.y + '" x2="' + p.x + '" y2="' + p.y + '" stroke="' + (g.completed ? '#e51943' : (activeLine ? '#f05a7e' : '#d4d4d8')) + '" stroke-width="' + (g.completed ? '4' : '2.5') + '" ' + (activeLine ? '' : 'stroke-dasharray="5,5"') + ' />';
+      });
+      svg.innerHTML = svgHtml;
+
+      if (!selectedGoalId && goalsList.length) selectedGoalId = goalsList[0].id;
+
+      layer.innerHTML = goalsList.map(function(g) {
+        var p = posMap[g.id];
+        if (!p) return '';
+        var unlocked = isGoalUnlocked(g);
+        var isSel = g.id === selectedGoalId;
+        var nodeStyle = g.completed
+          ? 'bg-cute-vivid text-white border-white shadow-pink-glow'
+          : (unlocked ? 'bg-white text-cute-ink border-cute-vivid shadow-md' : 'bg-neutral-200 text-neutral-500 border-neutral-400');
+        return '<button type="button" onclick="selectGoalNode(\'' + g.id + '\')" style="left:' + (p.x - 28) + 'px;top:' + (p.y - 28) + 'px;" class="absolute w-14 h-14 rounded-full border-3 flex flex-col items-center justify-center transition ' + nodeStyle + (isSel ? ' ring-4 ring-amber-300 scale-110 z-20' : ' z-10') + '"><span class="text-lg leading-none">' + (unlocked || g.completed ? escapeHtml(g.icon) : '🔒') + '</span><span class="text-[8.5px] font-black truncate max-w-[48px] mt-0.5">' + escapeHtml(g.title) + '</span></button>';
+      }).join('');
+    }
+
+    function renderSelectedGoalDetail() {
+      var box = document.getElementById('selectedGoalDetailCard');
+      if (!box) return;
+      var g = appState.goals.find(function(x) { return x.id === selectedGoalId; }) || appState.goals[0];
+      if (!g) {
+        box.innerHTML = '<div class="text-center text-xs font-bold text-cute-magenta">目標を追加するとここに詳細が表示されます🌟</div>';
+        return;
+      }
+      var cat = GOAL_CATEGORIES[g.category] || GOAL_CATEGORIES.gen;
+      var unlocked = isGoalUnlocked(g);
+      box.innerHTML = '<div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5"><div class="w-11 h-11 rounded-2xl bg-cute-softBg border border-cute-baby flex items-center justify-center text-2xl">' + escapeHtml(g.icon) + '</div><div><div class="text-xs font-black text-cute-ink">' + escapeHtml(g.title) + '</div><div class="flex items-center gap-1.5 mt-1"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ' + cat.badgeBg + '">' + cat.name + ' +' + g.exp + ' EXP</span>' + (g.treeName ? '<span class="text-[10px] font-bold text-cute-magenta">🌿 ' + escapeHtml(g.treeName) + '</span>' : '') + '</div></div></div><button type="button" onclick="toggleGoalCompleted(\'' + g.id + '\', event)" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-black ' + (g.completed ? 'bg-cute-vivid text-white' : (unlocked ? 'bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-pink-glow' : 'bg-neutral-200 text-neutral-500')) + '">' + (g.completed ? '👑 達成済' : (unlocked ? '達成する！' : '🔒 未解放')) + '</button></div>' + (g.note ? '<p class="text-xs text-cute-ink/80 bg-cute-softBg rounded-2xl p-2.5 mt-2.5">' + escapeHtml(g.note) + '</p>' : '');
+    }
+
+    /* 日記・メモ機能（写真圧縮添付＋編集対応） */
+    function selectDiaryMood(mood) {
+      document.getElementById('diaryMoodInput').value = mood;
+      document.querySelectorAll('.diary-mood-btn').forEach(function(b) {
+        b.className = b.dataset.mood === mood
+          ? 'diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-black border bg-cute-vivid text-white border-cute-vivid'
+          : 'diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-cute-softBg text-cute-ink border-cute-baby';
+      });
+    }
+
     function handleDiaryPhotoSelect(e) {
-      var f = e.target.files && e.target.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function(ev) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
         var img = new Image();
         img.onload = function() {
-          var c = document.createElement('canvas'), scale = Math.min(1, 720 / Math.max(img.width, img.height));
-          c.width = img.width * scale; c.height = img.height * scale;
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          currentDiaryPhotoDataUrl = c.toDataURL('image/jpeg', 0.75);
+          var maxDim = 720;
+          var w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          currentDiaryPhotoDataUrl = c.toDataURL('image/jpeg', 0.72);
           document.getElementById('diaryPhotoPreviewImg').src = currentDiaryPhotoDataUrl;
           document.getElementById('diaryPhotoPreviewWrapper').classList.remove('hidden');
           document.getElementById('removeDiaryPhotoBtn').classList.remove('hidden');
         };
         img.src = ev.target.result;
       };
-      r.readAsDataURL(f);
+      reader.readAsDataURL(file);
     }
-    function clearDiaryPhotoPreview() { currentDiaryPhotoDataUrl = null; document.getElementById('diaryPhotoPreviewWrapper').classList.add('hidden'); document.getElementById('removeDiaryPhotoBtn').classList.add('hidden'); }
-    function selectDiaryMood(m) {
-      document.getElementById('diaryMoodInput').value = m;
-      document.querySelectorAll('.diary-mood-btn').forEach(function(b) {
-        b.className = b.dataset.mood === m ? 'diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-black border bg-cute-vivid text-white border-cute-vivid' : 'diary-mood-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border bg-cute-softBg text-cute-ink border-cute-baby';
-      });
+
+    function clearDiaryPhotoPreview() {
+      currentDiaryPhotoDataUrl = null;
+      var inp = document.getElementById('diaryPhotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('diaryPhotoPreviewWrapper').classList.add('hidden');
+      document.getElementById('removeDiaryPhotoBtn').classList.add('hidden');
     }
-    function resetDiaryForm() { document.getElementById('editDiaryId').value = ''; document.getElementById('diaryTitleInput').value = ''; document.getElementById('diaryBodyInput').value = ''; clearDiaryPhotoPreview(); document.getElementById('cancelEditDiaryBtn').classList.add('hidden'); }
+
     function handleDiarySubmit(e) {
       e.preventDefault();
-      var id = document.getElementById('editDiaryId').value, mood = document.getElementById('diaryMoodInput').value, title = document.getElementById('diaryTitleInput').value.trim(), body = document.getElementById('diaryBodyInput').value.trim();
+      var editId = document.getElementById('editDiaryId').value;
+      var mood = document.getElementById('diaryMoodInput').value || '😊';
+      var title = document.getElementById('diaryTitleInput').value.trim();
+      var body = document.getElementById('diaryBodyInput').value.trim();
       if (!body) return;
-      if (id) { var i = appState.diaryEntries.findIndex(function(x) { return x.id === id; }); if (i !== -1) appState.diaryEntries[i] = Object.assign({}, appState.diaryEntries[i], { mood: mood, title: title, body: body, photo: currentDiaryPhotoDataUrl }); }
-      else appState.diaryEntries.unshift({ id: 'diary_' + Date.now(), mood: mood, title: title, body: body, photo: currentDiaryPhotoDataUrl, dateStr: getTodayStr(), timestamp: Date.now() });
-      saveState(); resetDiaryForm(); renderDiarySection(); showToast('日記を保存しました💌');
+
+      if (editId) {
+        var idx = appState.diaryEntries.findIndex(function(d) { return d.id === editId; });
+        if (idx !== -1) {
+          appState.diaryEntries[idx] = Object.assign({}, appState.diaryEntries[idx], {
+            mood: mood, title: title, body: body, photo: currentDiaryPhotoDataUrl
+          });
+        }
+        showToast('日記を更新しました 💌');
+      } else {
+        appState.diaryEntries.unshift({
+          id: 'diary_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          mood: mood,
+          title: title,
+          body: body,
+          photo: currentDiaryPhotoDataUrl,
+          dateStr: getTodayStr(),
+          timestamp: Date.now()
+        });
+        showToast('日記を投稿しました 💌');
+      }
+      saveState();
+      resetDiaryForm();
+      renderDiarySection();
     }
-    function deleteDiaryEntry(id) { appState.diaryEntries = appState.diaryEntries.filter(function(x) { return x.id !== id; }); saveState(); renderDiarySection(); }
+
     function startEditDiaryEntry(id) {
       var d = appState.diaryEntries.find(function(x) { return x.id === id; });
       if (!d) return;
       document.getElementById('editDiaryId').value = d.id;
       selectDiaryMood(d.mood || '😊');
       document.getElementById('diaryTitleInput').value = d.title || '';
-      document.getElementById('diaryBodyInput').value = d.body || '';
-      if (d.photo) {
-        currentDiaryPhotoDataUrl = d.photo;
-        document.getElementById('diaryPhotoPreviewImg').src = d.photo;
+      document.getElementById('diaryBodyInput').value = d.body;
+      currentDiaryPhotoDataUrl = d.photo || null;
+      if (currentDiaryPhotoDataUrl) {
+        document.getElementById('diaryPhotoPreviewImg').src = currentDiaryPhotoDataUrl;
         document.getElementById('diaryPhotoPreviewWrapper').classList.remove('hidden');
         document.getElementById('removeDiaryPhotoBtn').classList.remove('hidden');
       } else {
         clearDiaryPhotoPreview();
       }
+      document.getElementById('diaryFormModeLabel').innerHTML = '<span>✏️</span> 日記を編集中';
+      document.getElementById('diarySubmitBtn').textContent = '変更を保存する 💌';
       document.getElementById('cancelEditDiaryBtn').classList.remove('hidden');
-      window.scrollTo(0, 0);
     }
+
+    function resetDiaryForm() {
+      document.getElementById('editDiaryId').value = '';
+      selectDiaryMood('😊');
+      document.getElementById('diaryTitleInput').value = '';
+      document.getElementById('diaryBodyInput').value = '';
+      clearDiaryPhotoPreview();
+      document.getElementById('diaryFormModeLabel').innerHTML = '<span>✍️</span> 気が向いた時にメモを残す';
+      document.getElementById('diarySubmitBtn').textContent = 'メモを連ねる 💌';
+      document.getElementById('cancelEditDiaryBtn').classList.add('hidden');
+    }
+
+    function deleteDiaryEntry(id) {
+      appState.diaryEntries = appState.diaryEntries.filter(function(d) { return d.id !== id; });
+      saveState();
+      renderDiarySection();
+      showToast('日記を削除しました');
+    }
+
     function renderDiarySection() {
-      var list = appState.diaryEntries.slice().sort(function(a, b) { return b.timestamp - a.timestamp; });
-      document.getElementById('diaryCountLabel').textContent = list.length + '件';
-      document.getElementById('diaryTimeline').innerHTML = list.length ? list.map(function(d) {
-        return '<div class="bg-white border-2 border-cute-baby rounded-3xl p-3.5 shadow-card-soft space-y-2"><div class="flex justify-between items-center text-[10px] font-bold text-cute-magenta"><span>' + escapeHtml(d.mood) + ' ' + (MOOD_LABELS[d.mood] || '') + ' ・ ' + d.dateStr + '</span><div class="flex gap-2"><button type="button" onclick="startEditDiaryEntry(\'' + d.id + '\')" class="text-cute-vivid font-black">編集</button><button type="button" onclick="deleteDiaryEntry(\'' + d.id + '\')" class="text-cute-wine">削除</button></div></div>' + (d.title ? '<div class="text-xs font-black">' + escapeHtml(d.title) + '</div>' : '') + '<p class="text-xs font-bold whitespace-pre-wrap">' + escapeHtml(d.body) + '</p>' + (d.photo ? '<img src="' + d.photo + '" class="w-full max-h-60 object-cover rounded-2xl">' : '') + '</div>';
-      }).join('') : '<div class="text-center py-8 text-xs font-bold text-cute-magenta">まだ日記がありません📔</div>';
+      var box = document.getElementById('diaryTimeline');
+      var lbl = document.getElementById('diaryCountLabel');
+      if (lbl) lbl.textContent = appState.diaryEntries.length + '件';
+      if (!box) return;
+      box.innerHTML = appState.diaryEntries.length ? appState.diaryEntries.map(function(d) {
+        var photoHtml = d.photo ? '<div class="mt-2 rounded-2xl overflow-hidden border border-cute-baby"><img src="' + d.photo + '" alt="日記写真" class="w-full max-h-64 object-cover block"></div>' : '';
+        return '<div class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-2"><div class="flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="text-base">' + escapeHtml(d.mood) + '</span><span class="text-[11px] font-black text-cute-magenta">' + d.dateStr + '</span></div><div class="flex gap-1"><button type="button" onclick="startEditDiaryEntry(\'' + d.id + '\')" class="px-2 py-0.5 rounded-full bg-cute-softBg text-cute-vivid text-[10px] font-black">編集</button><button type="button" onclick="deleteDiaryEntry(\'' + d.id + '\')" class="px-2 py-0.5 rounded-full bg-white border border-cute-baby text-cute-wine text-[10px] font-bold">削除</button></div></div>' + (d.title ? '<div class="text-xs font-black text-cute-ink">' + escapeHtml(d.title) + '</div>' : '') + '<p class="text-xs text-cute-ink/90 whitespace-pre-wrap leading-relaxed">' + escapeHtml(d.body) + '</p>' + photoHtml + '</div>';
+      }).join('') : '<div class="text-center py-8 bg-white border-2 border-cute-baby rounded-3xl text-xs font-bold text-cute-magenta">まだ日記はありません📔</div>';
     }
 
-    /* ToDoリスト */
-    function getWeekPeriodKey(dateObj) {
-      var d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      var day = d.getDay();
-      var diff = day === 0 ? -6 : 1 - day;
-      d.setDate(d.getDate() + diff);
-      return d.getFullYear() + '-W' + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    /* バックアップ・復元 */
+    function downloadBackupFile() {
+      var json = JSON.stringify(appState, null, 2);
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'level_up_life_backup_' + getTodayStr() + '.json';
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast('バックアップを保存しました 📥');
     }
-    function getCurrentPeriodKey(sc) {
-      var n = new Date();
-      var t = getTodayStr();
-      if (sc === 'yearly') return t.slice(0, 4);
-      if (sc === 'monthly') return t.slice(0, 7);
-      if (sc === 'weekly') return getWeekPeriodKey(n);
-      return t;
-    }
-    function getDefaultDueDateForScope(sc) {
-      var n = new Date();
-      if (sc === 'daily') return getTodayStr();
-      if (sc === 'weekly') {
-        var d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-        var day = d.getDay();
-        var toSun = day === 0 ? 0 : 7 - day;
-        d.setDate(d.getDate() + toSun);
-        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-      }
-      if (sc === 'monthly') {
-        var last = new Date(n.getFullYear(), n.getMonth() + 1, 0);
-        return last.getFullYear() + '-' + pad2(last.getMonth() + 1) + '-' + pad2(last.getDate());
-      }
-      return n.getFullYear() + '-12-31';
-    }
-    function setTodoScope(sc) {
-      currentTodoScope = sc;
-      document.querySelectorAll('.todo-scope-btn').forEach(function(b) {
-        b.className = b.dataset.todoScope === sc ? 'todo-scope-btn py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
-      });
-      var expEl = document.getElementById('todoNewExp');
-      if (expEl) expEl.value = 0;
-      var dueEl = document.getElementById('todoNewDueDate');
-      if (dueEl) dueEl.value = getDefaultDueDateForScope(sc);
-      renderTodoSection();
-    }
-    function handleAddTodo(e) {
-      e.preventDefault();
-      var inp = document.getElementById('todoNewInput'), title = inp.value.trim();
-      if (!title) return;
-      var rawExp = parseInt(document.getElementById('todoNewExp').value, 10);
-      var expVal = !Number.isNaN(rawExp) && rawExp >= 0 ? rawExp : 0;
-      var dueVal = document.getElementById('todoNewDueDate').value || '';
-      appState.todos.unshift({
-        id: 'todo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        scope: currentTodoScope,
-        periodKey: getCurrentPeriodKey(currentTodoScope),
-        title: title,
-        category: document.getElementById('todoNewCategory').value,
-        exp: expVal,
-        dueDate: dueVal
-      });
-      inp.value = '';
-      saveState();
-      renderTodoSection();
-      showToast('ToDoを追加しました ✅');
-    }
-    function completeTodoItem(id, event) {
-      var t = appState.todos.find(function(x) { return x.id === id; });
-      if (!t) return;
-      var gainExp = typeof t.exp === 'number' && t.exp >= 0 ? t.exp : 0;
-      if (event && gainExp > 0) spawnExpFloater(event.clientX, event.clientY, '+' + gainExp + ' EXP 💖');
-      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
-      addExperienceLog('✅', 'ToDo完了: ' + t.title, t.category || 'gen', gainExp, getTodayStr());
-      showToast('「' + t.title + '」完了！履歴に記録しました 🌸');
-    }
-    function deleteTodoItem(id) {
-      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
-      saveState();
-      renderTodoSection();
-      showToast('ToDoを削除しました');
-    }
-    function isTodoOverdue(t, today) {
-      if (t.dueDate && t.dueDate < today) return true;
-      if (!t.dueDate && t.periodKey < getCurrentPeriodKey(t.scope)) return true;
-      return false;
-    }
-    function renderTodoRowHtml(t, isOverdue) {
-      var cat = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
-      var scopeBadge = t.scope === 'yearly' ? '今年' : t.scope === 'monthly' ? '今月' : t.scope === 'weekly' ? '今週' : '今日';
-      var expBadge = t.exp > 0
-        ? '<span class="text-[9.5px] font-black text-white bg-cute-vivid px-1.5 py-0.5 rounded-full">+' + t.exp + ' EXP</span>'
-        : '<span class="text-[9.5px] font-bold text-cute-magenta bg-cute-softBg border border-cute-baby px-1.5 py-0.5 rounded-full">0 EXP</span>';
-      var dueHtml = t.dueDate ? '<span class="text-[9.5px] font-black ' + (isOverdue ? 'text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full' : 'text-cute-magenta') + '">⏰ ' + t.dueDate + (isOverdue ? ' 期限切れ' : '') + '</span>' : (isOverdue ? '<span class="text-[9.5px] font-black text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full">⏰ 期間超過</span>' : '');
-      var cardCls = isOverdue ? 'bg-rose-50/90 border-rose-300' : 'bg-white border-cute-salmon/70';
-      return '<div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 border ' + cardCls + '"><button type="button" onclick="completeTodoItem(\'' + t.id + '\', event)" class="flex items-start gap-2 min-w-0 flex-1 text-left"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-lg flex items-center justify-center text-xs font-black border-2 border-cute-rose text-transparent bg-white">✓</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-cute-ink break-words">' + escapeHtml(t.title) + '</div><div class="flex flex-wrap items-center gap-1 mt-1"><span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full border ' + cat.badgeBg + '">' + cat.icon + ' ' + cat.name + '</span>' + expBadge + (isOverdue ? '<span class="text-[9.5px] font-bold bg-white text-cute-ink px-1.5 py-0.5 rounded-full border border-cute-baby">' + scopeBadge + '枠</span>' : '') + dueHtml + '</div></div></button><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="shrink-0 text-[11px] font-bold text-cute-magenta px-1.5 py-1">✕</button></div>';
-    }
-    function handleAddTodo(e) {
-      e.preventDefault();
-      var inp = document.getElementById('todoNewInput'), title = inp.value.trim();
-      if (!title) return;
-      var expVal = Math.max(10, parseInt(document.getElementById('todoNewExp').value, 10) || 80);
-      var dueVal = document.getElementById('todoNewDueDate').value || '';
-      appState.todos.unshift({
-        id: 'todo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        scope: currentTodoScope,
-        periodKey: getCurrentPeriodKey(currentTodoScope),
-        title: title,
-        category: document.getElementById('todoNewCategory').value,
-        exp: expVal,
-        dueDate: dueVal
-      });
-      inp.value = '';
-      saveState();
-      renderTodoSection();
-      showToast('ToDoを追加しました ✅');
-    }
-    function completeTodoItem(id, event) {
-      var t = appState.todos.find(function(x) { return x.id === id; });
-      if (!t) return;
-      if (event) spawnExpFloater(event.clientX, event.clientY, '+' + t.exp + ' EXP 💖');
-      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
-      addExperienceLog('✅', 'ToDo完了: ' + t.title, t.category || 'gen', t.exp || 80, getTodayStr());
-      showToast('「' + t.title + '」完了！履歴に記録しました 🌸');
-    }
-    function deleteTodoItem(id) {
-      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
-      saveState();
-      renderTodoSection();
-      showToast('ToDoを削除しました');
-    }
-    function isTodoOverdue(t, today) {
-      if (t.dueDate && t.dueDate < today) return true;
-      if (!t.dueDate && t.periodKey < getCurrentPeriodKey(t.scope)) return true;
-      return false;
-    }
-    function renderTodoRowHtml(t, isOverdue) {
-      var cat = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
-      var scopeBadge = t.scope === 'yearly' ? '今年' : t.scope === 'monthly' ? '今月' : t.scope === 'weekly' ? '今週' : '今日';
-      var dueHtml = t.dueDate ? '<span class="text-[9.5px] font-black ' + (isOverdue ? 'text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full' : 'text-cute-magenta') + '">⏰ ' + t.dueDate + (isOverdue ? ' 期限切れ' : '') + '</span>' : (isOverdue ? '<span class="text-[9.5px] font-black text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full">⏰ 期間超過</span>' : '');
-      var cardCls = isOverdue ? 'bg-rose-50/90 border-rose-300' : 'bg-white border-cute-salmon/70';
-      return '<div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 border ' + cardCls + '"><button type="button" onclick="completeTodoItem(\'' + t.id + '\', event)" class="flex items-start gap-2 min-w-0 flex-1 text-left"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-lg flex items-center justify-center text-xs font-black border-2 border-cute-rose text-transparent bg-white">✓</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-cute-ink break-words">' + escapeHtml(t.title) + '</div><div class="flex flex-wrap items-center gap-1 mt-1"><span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full border ' + cat.badgeBg + '">' + cat.icon + ' ' + cat.name + '</span><span class="text-[9.5px] font-black text-white bg-cute-vivid px-1.5 py-0.5 rounded-full">+' + t.exp + ' EXP</span>' + (isOverdue ? '<span class="text-[9.5px] font-bold bg-white text-cute-ink px-1.5 py-0.5 rounded-full border border-cute-baby">' + scopeBadge + '枠</span>' : '') + dueHtml + '</div></div></button><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="shrink-0 text-[11px] font-bold text-cute-magenta px-1.5 py-1">✕</button></div>';
-    }
-    function renderTodoSection() {
-      var today = getTodayStr();
-      var pk = getCurrentPeriodKey(currentTodoScope);
-      var dueInp = document.getElementById('todoNewDueDate');
-      if (dueInp && !dueInp.value) dueInp.value = getDefaultDueDateForScope(currentTodoScope);
 
-      var overdueList = appState.todos.filter(function(t) { return isTodoOverdue(t, today); }).sort(function(a, b) {
-        return (a.dueDate || a.periodKey).localeCompare(b.dueDate || b.periodKey);
-      });
-      var overdueIds = new Set(overdueList.map(function(t) { return t.id; }));
-
-      var activeList = appState.todos.filter(function(t) {
-        if (overdueIds.has(t.id)) return false;
-        if (currentTodoScope === 'daily') {
-          return (t.scope === 'daily' && t.periodKey === pk) || t.dueDate === today;
+    function handleBackupFileSelect(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(ev.target.result);
+          appState = sanitizeStoredState(parsed);
+          saveState();
+          renderAll();
+          showToast('データを復元しました 🎉');
+        } catch (err) {
+          showToast('バックアップファイルの読み込みに失敗しました');
         }
-        return t.scope === currentTodoScope && t.periodKey === pk;
-      }).sort(function(a, b) {
-        if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
-        if (a.dueDate) return -1;
-        if (b.dueDate) return 1;
-        return 0;
-      });
-
-      document.getElementById('todoProgressLabel').textContent = '残り ' + activeList.length + ' 件';
-      document.getElementById('todoListContainer').innerHTML = activeList.length ? activeList.map(function(t) {
-        return renderTodoRowHtml(t, false);
-      }).join('') : '<div class="text-center py-3 text-xs text-cute-magenta/80">この期間の未完了タスクはありません✨</div>';
-
-      var overdueSec = document.getElementById('overdueTodoSection');
-      if (overdueList.length > 0) {
-        overdueSec.classList.remove('hidden');
-        document.getElementById('overdueTodoCountLabel').textContent = overdueList.length + '件';
-        document.getElementById('overdueTodoListContainer').innerHTML = overdueList.map(function(t) {
-          return renderTodoRowHtml(t, true);
-        }).join('');
-      } else {
-        overdueSec.classList.add('hidden');
-      }
+      };
+      reader.readAsText(file);
     }
 
-    /* タブ切り替え・共通 */
+    /* タブ切り替え＆共通ユーティリティ */
     function switchTab(tabName) {
-      ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(function(t) {
-        var el = document.getElementById('tab-' + t);
-        if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
-        var nb = document.getElementById('nav-' + t);
-        if (nb) { nb.classList.remove('text-cute-vivid'); nb.classList.add('text-cute-salmon'); }
+      var tabs = ['home', 'body', 'goals', 'diary', 'history', 'settings'];
+      tabs.forEach(function(t) {
+        var sec = document.getElementById('tab-' + t);
+        var btn = document.getElementById('nav-' + t);
+        var active = t === tabName;
+        if (sec) {
+          sec.classList.toggle('hidden', !active);
+          sec.style.display = active ? 'block' : 'none';
+        }
+        if (btn) {
+          btn.className = active
+            ? 'nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-vivid'
+            : 'nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-salmon';
+        }
       });
-      var active = document.getElementById('tab-' + tabName);
-      if (active) { active.classList.remove('hidden'); active.style.display = 'block'; }
-      var activeNav = document.getElementById('nav-' + tabName);
-      if (activeNav) { activeNav.classList.remove('text-cute-salmon'); activeNav.classList.add('text-cute-vivid'); }
       window.scrollTo(0, 0);
-      if (tabName === 'history') renderHistory();
       if (tabName === 'body') renderBodySection();
       if (tabName === 'goals') renderGoalsSection();
-      if (tabName === 'diary') renderDiarySection();
+      if (tabName === 'history') renderHistory();
     }
     window.switchTab = switchTab;
 
-    function closeLevelUpModal() { var m = document.getElementById('levelUpModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function openResetConfirmModal() { var m = document.getElementById('resetConfirmModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-    function closeResetConfirmModal() { var m = document.getElementById('resetConfirmModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function executeResetData() { appState.logs = []; appState.bodyRecords = []; saveState(); renderAll(); closeResetConfirmModal(); switchTab('home'); showToast('初期化しました'); }
-    function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('opacity-0'); clearTimeout(window._tt); window._tt = setTimeout(function() { t.classList.add('opacity-0'); }, 2200); }
-    function escapeHtml(s) { return typeof s === 'string' ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
-
-    function bindNavButtons() {
-      document.querySelectorAll('.nav-tab-btn').forEach(function(btn) {
-        if (btn.dataset.bound) return;
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', function() {
-          var tab = this.getAttribute('data-tab');
-          if (tab) switchTab(tab);
-        });
-      });
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2400);
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function() { bindNavButtons(); initApp(); });
-    } else {
-      bindNavButtons();
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('load', function() {
       initApp();
+    });
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(initApp, 0);
     }
   </script>
 </body>
