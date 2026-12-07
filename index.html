@@ -147,7 +147,7 @@
         </div>
         <div>
           <h1 class="text-sm font-black tracking-wider text-white">
-            LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full ml-0.5">v3.1</span>
+            LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full ml-0.5">v3.2</span>
           </h1>
           <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
         </div>
@@ -949,7 +949,7 @@
   </nav>
 
   <!-- ==================== モーダル1: 自由記録・履歴編集モーダル ==================== -->
-  <div id="customLogModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="customLogModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cute-baby pb-3">
         <h3 id="logModalTitle" class="text-base font-black text-cute-ink">✍️ 自由入力で記録する</h3>
@@ -1025,7 +1025,7 @@
   </div>
 
   <!-- ==================== モーダル2: クエスト追加・編集マネージャー ==================== -->
-  <div id="questManagerModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="questManagerModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl">
       <div class="p-4 flex items-center justify-between bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-t-3xl">
         <h3 class="text-base font-black">⚙️ クエストの追加・編集</h3>
@@ -1094,7 +1094,7 @@
   </div>
 
   <!-- ==================== モーダル3: 称号一覧（Lv.1〜Lv.400） ==================== -->
-  <div id="titlesModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="titlesModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white border-t-2 sm:border-2 border-cute-vivid w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl">
       <div class="p-4 flex items-center justify-between bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-t-3xl">
         <div>
@@ -1110,7 +1110,7 @@
   </div>
 
   <!-- ==================== モーダル4: SNSシェア用「今日の戦績カード」生成 ==================== -->
-  <div id="shareModal" class="fixed inset-0 z-50 bg-cute-ink/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+  <div id="shareModal" class="fixed inset-0 z-50 bg-cute-ink/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white border-2 border-cute-vivid w-full max-w-md rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="p-4 bg-gradient-to-r from-cute-vivid to-cute-rose text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -1148,7 +1148,7 @@
   </div>
 
   <!-- ==================== モーダル5: レベルアップ祝福演出 ==================== -->
-  <div id="levelUpModal" class="fixed inset-0 z-50 bg-cute-ink/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+  <div id="levelUpModal" class="fixed inset-0 z-50 bg-cute-ink/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white text-cute-ink border-4 border-cute-vivid w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl glow-pink relative overflow-hidden">
       <div class="text-5xl mb-2 animate-bounce">🎉</div>
       <div class="text-xs font-black tracking-widest text-cute-rose uppercase mb-1">CONGRATULATIONS!</div>
@@ -1171,7 +1171,7 @@
   </div>
 
   <!-- ==================== モーダル6: リセット確認 ==================== -->
-  <div id="resetConfirmModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white border-2 border-cute-rose w-full max-w-xs rounded-3xl p-5 text-center space-y-4 shadow-xl">
       <div class="text-3xl">⚠️</div>
       <h3 class="text-base font-black text-cute-ink">本当にリセットしますか？</h3>
@@ -1315,11 +1315,11 @@
     let selectedCalendarDate = null;
 
     // ==========================================
-    // 2. 初期化・データ永続化＋古い保存データの自動修復
+    // 2. 初期化・ストレージ管理・保存データ自動修復
     // ==========================================
     function isValidDateFormat(val) {
       if (typeof val !== 'string' || val.length !== 10) return false;
-      return val.charAt(4) === '-' && val.charAt(7) === '-';
+      return val.charAt(4) === '-' && val.charAt(7) === '-' && !Number.isNaN(Date.parse(val));
     }
 
     function sanitizeDateStr(val, fallback) {
@@ -1770,10 +1770,12 @@
       }
 
       document.getElementById('customLogModal').classList.remove('hidden');
+      document.getElementById('customLogModal').classList.add('flex');
     }
 
     function closeCustomLogModal() {
       document.getElementById('customLogModal').classList.add('hidden');
+      document.getElementById('customLogModal').classList.remove('flex');
     }
 
     function handleCustomLogSubmit(e) {
@@ -2498,10 +2500,12 @@
       resetQuestForm();
       renderEditableQuestList();
       document.getElementById('questManagerModal').classList.remove('hidden');
+      document.getElementById('questManagerModal').classList.add('flex');
     }
 
     function closeQuestManager() {
       document.getElementById('questManagerModal').classList.add('hidden');
+      document.getElementById('questManagerModal').classList.remove('flex');
       renderQuestButtons();
     }
 
@@ -2702,10 +2706,12 @@
       });
 
       document.getElementById('titlesModal').classList.remove('hidden');
+      document.getElementById('titlesModal').classList.add('flex');
     }
 
     function closeTitlesModal() {
       document.getElementById('titlesModal').classList.add('hidden');
+      document.getElementById('titlesModal').classList.remove('flex');
     }
 
     // ==========================================
@@ -2714,10 +2720,12 @@
     function openShareModal() {
       generateShareCardImage();
       document.getElementById('shareModal').classList.remove('hidden');
+      document.getElementById('shareModal').classList.add('flex');
     }
 
     function closeShareModal() {
       document.getElementById('shareModal').classList.add('hidden');
+      document.getElementById('shareModal').classList.remove('flex');
     }
 
     function generateShareCardImage() {
@@ -4434,7 +4442,10 @@
     function switchTab(tabName) {
       ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(t => {
         const tabEl = document.getElementById(`tab-${t}`);
-        if (tabEl) tabEl.classList.add('hidden');
+        if (tabEl) {
+          tabEl.classList.add('hidden');
+          tabEl.style.display = 'none';
+        }
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           navBtn.classList.remove('text-cute-vivid');
@@ -4443,14 +4454,19 @@
       });
 
       const activeTab = document.getElementById(`tab-${tabName}`);
-      if (activeTab) activeTab.classList.remove('hidden');
+      if (activeTab) {
+        activeTab.classList.remove('hidden');
+        activeTab.style.display = 'block';
+      }
       const activeNav = document.getElementById(`nav-${tabName}`);
       if (activeNav) {
         activeNav.classList.remove('text-cute-salmon');
         activeNav.classList.add('text-cute-vivid');
       }
 
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      try {
+        window.scrollTo(0, 0);
+      } catch (e) {}
 
       try {
         if (tabName === 'history') renderHistory();
@@ -4472,18 +4488,22 @@
       document.getElementById('modalNewLevel').textContent = newLevel;
       document.getElementById('modalNewTitle').textContent = newTitle;
       document.getElementById('levelUpModal').classList.remove('hidden');
+      document.getElementById('levelUpModal').classList.add('flex');
     }
 
     function closeLevelUpModal() {
       document.getElementById('levelUpModal').classList.add('hidden');
+      document.getElementById('levelUpModal').classList.remove('flex');
     }
 
     function openResetConfirmModal() {
       document.getElementById('resetConfirmModal').classList.remove('hidden');
+      document.getElementById('resetConfirmModal').classList.add('flex');
     }
 
     function closeResetConfirmModal() {
       document.getElementById('resetConfirmModal').classList.add('hidden');
+      document.getElementById('resetConfirmModal').classList.remove('flex');
     }
 
     function executeResetData() {
