@@ -312,22 +312,23 @@
               🌟 今年
             </button>
           </div>
-
-          <!-- ToDo追加フォーム -->
-          <form onsubmit="handleAddTodo(event)" class="flex items-center gap-1.5">
+          <!-- ToDo追加フォーム（スマホ幅ではみ出さない2段レイアウト） -->
+          <form onsubmit="handleAddTodo(event)" class="space-y-1.5">
             <input type="text" id="todoNewInput" placeholder="例：水2L飲む、美容院予約、資格の申込" required
-              class="flex-1 bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
-            <select id="todoNewCategory" class="bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-2 text-[11px] font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
-              <option value="gen">🌟 総合</option>
-              <option value="str">💪 筋力</option>
-              <option value="vit">🥗 健康</option>
-              <option value="int">📚 知力</option>
-              <option value="cha">✨ 魅力</option>
-              <option value="sav">💰 節約</option>
-            </select>
-            <button type="submit" class="shrink-0 bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-xs px-3 py-2 rounded-2xl shadow-2xs active:scale-95 transition">
-              追加
-            </button>
+              class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
+            <div class="flex items-center gap-1.5">
+              <select id="todoNewCategory" class="flex-1 min-w-0 bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-extrabold text-cute-ink focus:outline-none focus:border-cute-vivid">
+                <option value="gen">🌟 総合（5項目均等）</option>
+                <option value="str">💪 筋力</option>
+                <option value="vit">🥗 健康</option>
+                <option value="int">📚 知力</option>
+                <option value="cha">✨ 魅力</option>
+                <option value="sav">💰 節約</option>
+              </select>
+              <button type="submit" class="shrink-0 bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-xs px-4 py-2 rounded-2xl shadow-2xs active:scale-95 transition">
+                ＋ 追加
+              </button>
+            </div>
           </form>
 
           <!-- ToDo一覧 -->
@@ -4429,15 +4430,19 @@
         activeNav.classList.add('text-cute-vivid');
       }
 
-      if (tabName === 'history') renderHistory();
-      if (tabName === 'body') renderBodySection();
-      if (tabName === 'goals') {
-        renderGoalsSection();
-        if (currentGoalViewMode === 'tree') {
-          requestAnimationFrame(() => renderSkillTreeGraph(getFilteredGoals()));
+      try {
+        if (tabName === 'history') renderHistory();
+        if (tabName === 'body') renderBodySection();
+        if (tabName === 'goals') {
+          renderGoalsSection();
+          if (currentGoalViewMode === 'tree') {
+            requestAnimationFrame(() => renderSkillTreeGraph(getFilteredGoals()));
+          }
         }
+        if (tabName === 'diary') renderDiarySection();
+      } catch (err) {
+        console.error('switchTab render error:', err);
       }
-      if (tabName === 'diary') renderDiarySection();
     }
 
     function showLevelUpModal(newLevel, newTitle) {
