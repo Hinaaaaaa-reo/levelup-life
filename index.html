@@ -422,9 +422,11 @@
         <div class="bg-white border-2 border-cute-rose rounded-3xl p-4 space-y-3.5 shadow-card-soft">
           <div class="flex items-center gap-2"><span class="text-lg">📱</span><h3 class="text-sm font-black text-cute-ink">機種変更用データ引き継ぎ</h3></div>
           <p class="text-xs text-cute-ink/80 leading-relaxed">バックアップファイル（.json）を保存して、機種変更時に復元できます。</p>
-          <button type="button" onclick="downloadBackupFile()" class="w-full bg-cute-baby/70 text-cute-ink text-xs font-black py-3.5 rounded-2xl border-2 border-cute-rose">📥 ファイルに保存（バックアップ）</button>
-          <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden">
-          <button type="button" onclick="document.getElementById('backupFileInput').click()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose text-white text-xs font-black py-3.5 rounded-2xl shadow-pink-glow">📤 ファイルを選んで復元</button>
+          <button type="button" onclick="downloadBackupFile()" class="w-full bg-cute-baby/70 text-cute-ink text-xs font-black py-3.5 rounded-2xl border-2 border-cute-rose active:scale-98 transition">📥 ファイルに保存（バックアップ）</button>
+          <label for="backupFileInput" class="relative block w-full text-center cursor-pointer bg-gradient-to-r from-cute-vivid to-cute-rose text-white text-xs font-black py-3.5 rounded-2xl shadow-pink-glow active:scale-98 transition select-none">
+            <span>📤 ファイルを選んで復元</span>
+            <input type="file" id="backupFileInput" accept=".json,application/json,text/plain" onchange="handleBackupFileSelect(event)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+          </label>
         </div>
         <div class="bg-white border border-rose-200 rounded-3xl p-4 space-y-2">
           <h3 class="text-sm font-black text-cute-wine">データの初期化</h3>
@@ -638,9 +640,14 @@
     function pad2(n) { return String(n).padStart(2, '0'); }
 
     function isValidDateFormat(val) {
-      return typeof val === 'string' && val.length === 10 && val.charAt(4) === '-' && val.charAt(7) === '-' && !Number.isNaN(Date.parse(val));
+      if (typeof val !== 'string') return false;
+      var norm = val.trim().slice(0, 10).replace(/\//g, '-');
+      return norm.length === 10 && norm.charAt(4) === '-' && norm.charAt(7) === '-' && !Number.isNaN(Date.parse(norm));
     }
-    function sanitizeDateStr(val, fallback) { return isValidDateFormat(val) ? val : fallback; }
+    function sanitizeDateStr(val, fallback) {
+      if (!isValidDateFormat(val)) return fallback;
+      return val.trim().slice(0, 10).replace(/\//g, '-');
+    }
 
     function sanitizeStoredState(raw) {
       var today = getTodayStr();
@@ -657,6 +664,7 @@
         }) : DEFAULT_QUESTS.slice(),
         logs: Array.isArray(raw.logs) ? raw.logs.filter(function(l) { return l && typeof l === 'object'; }).map(function(l, i) {
           var cat = (l.category === 'gen' || CATEGORIES[l.category]) ? l.category : 'str';
+          var parsedLogExp = Number(l.exp);
           return {
             id: String(l.id || 'log_' + i),
             questId: l.questId || null,
@@ -666,7 +674,7 @@
             icon: l.icon || (cat === 'gen' ? '🌟' : CATEGORIES[cat].icon),
             title: l.title ? String(l.title) : '自分磨き記録',
             category: cat,
-            exp: Number(l.exp) > 0 ? Number(l.exp) : 100,
+            exp: !Number.isNaN(parsedLogExp) && parsedLogExp >= 0 ? parsedLogExp : 100,
             memo: l.memo ? String(l.memo) : ''
           };
         }) : [],
@@ -2258,12 +2266,18 @@
 
     /* バックアップ・復元 */
     function downloadBackupFile() {
-      var json = JSON.stringify(appState, null, 2);
+      var payload = {
+        app: 'LEVEL UP LIFE',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      var json = JSON.stringify(payload, null, 2);
       var blob = new Blob([json], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'level_up_life_backup_' + getTodayStr() + '.json';
+      a.download = 'levelup_backup_' + getTodayStr() + '.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2280,7 +2294,11 @@
         try {
           var rawText = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
           var parsed = JSON.parse(rawText);
-          var targetData = (parsed && typeof parsed === 'object' && parsed.state && typeof parsed.state === 'object') ? parsed.state : parsed;
+          var targetData = parsed;
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.data && typeof parsed.data === 'object') targetData = parsed.data;
+            else if (parsed.state && typeof parsed.state === 'object') targetData = parsed.state;
+          }
           if (!targetData || typeof targetData !== 'object') {
             throw new Error('Invalid backup format');
           }
@@ -2288,7 +2306,7 @@
           saveState();
           renderAll();
           switchTab('home');
-          showToast('データを復元しました（記録 ' + appState.logs.length + '件） 🎉');
+          showToast('復元完了！（クエスト' + appState.quests.length + '件 / 記録' + appState.logs.length + '件） 🎉');
         } catch (err) {
           showToast('バックアップファイルの読み込みに失敗しました');
         } finally {
