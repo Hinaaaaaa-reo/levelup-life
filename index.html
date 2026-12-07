@@ -49,7 +49,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-cute-vivid font-black text-lg">🍓</div>
         <div>
-          <h1 class="text-sm font-black tracking-wider text-white">LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 rounded-full">v3.4</span></h1>
+          <h1 class="text-sm font-black tracking-wider text-white">LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 rounded-full">v3.5</span></h1>
           <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
         </div>
       </div>
@@ -414,13 +414,13 @@
   </div>
 
   <!-- 下部ナビ -->
-  <nav id="bottomNavBar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-50 shadow-lg">
-    <button type="button" data-tab="home" onclick="switchTab('home')" id="nav-home" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid"><span class="text-base mb-0.5">🏠</span><span class="text-[9.5px] font-black">ホーム</span></button>
-    <button type="button" data-tab="body" onclick="switchTab('body')" id="nav-body" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon"><span class="text-base mb-0.5">📊</span><span class="text-[9.5px] font-bold">ボディ</span></button>
-    <button type="button" data-tab="goals" onclick="switchTab('goals')" id="nav-goals" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon"><span class="text-base mb-0.5">🌳</span><span class="text-[9.5px] font-bold">目標</span></button>
-    <button type="button" data-tab="diary" onclick="switchTab('diary')" id="nav-diary" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon"><span class="text-base mb-0.5">📔</span><span class="text-[9.5px] font-bold">日記</span></button>
-    <button type="button" data-tab="history" onclick="switchTab('history')" id="nav-history" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon"><span class="text-base mb-0.5">📖</span><span class="text-[9.5px] font-bold">履歴</span></button>
-    <button type="button" data-tab="settings" onclick="switchTab('settings')" id="nav-settings" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon"><span class="text-base mb-0.5">⚙️</span><span class="text-[9.5px] font-bold">設定</span></button>
+  <nav id="bottomNavBar" class="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-50 shadow-lg">
+    <button type="button" data-tab="home" onclick="switchTab('home')" id="nav-home" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-vivid"><span class="text-base mb-0.5">🏠</span><span class="text-[9.5px] font-black">ホーム</span></button>
+    <button type="button" data-tab="body" onclick="switchTab('body')" id="nav-body" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-salmon"><span class="text-base mb-0.5">📊</span><span class="text-[9.5px] font-bold">ボディ</span></button>
+    <button type="button" data-tab="goals" onclick="switchTab('goals')" id="nav-goals" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-salmon"><span class="text-base mb-0.5">🌳</span><span class="text-[9.5px] font-bold">目標</span></button>
+    <button type="button" data-tab="diary" onclick="switchTab('diary')" id="nav-diary" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-salmon"><span class="text-base mb-0.5">📔</span><span class="text-[9.5px] font-bold">日記</span></button>
+    <button type="button" data-tab="history" onclick="switchTab('history')" id="nav-history" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-salmon"><span class="text-base mb-0.5">📖</span><span class="text-[9.5px] font-bold">履歴</span></button>
+    <button type="button" data-tab="settings" onclick="switchTab('settings')" id="nav-settings" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1.5 text-cute-salmon"><span class="text-base mb-0.5">⚙️</span><span class="text-[9.5px] font-bold">設定</span></button>
   </nav>
 
   <!-- モーダル1: 自由記録・履歴編集 -->
@@ -542,6 +542,14 @@
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-cute-ink border-2 border-cute-vivid text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-pink-glow opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">通知</div>
 
   <script>
+    window.onerror = function(msg, url, line) {
+      var b = document.createElement('div');
+      b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b80d32;color:#fff;font-size:11px;padding:6px 10px;font-weight:bold;';
+      b.textContent = 'Error(L' + line + '): ' + msg;
+      document.body.appendChild(b);
+    };
+  </script>
+  <script>
     const STORAGE_KEY = 'level_up_life_pink_v2';
     const BASE_EXP_PER_LEVEL = 1000;
     const EXP_STEP_PER_LEVEL = 250;
@@ -659,9 +667,12 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('level_up_life_devil_v1');
-        appState = saved ? sanitizeStoredState(JSON.parse(saved) || {}) : sanitizeStoredState({});
-        saveState();
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = sanitizeStoredState(JSON.parse(raw));
+        } else {
+          appState = sanitizeStoredState({});
+        }
       } catch (e) {
         appState = sanitizeStoredState({});
       }
@@ -1285,6 +1296,8 @@
       const done = appState.goals.filter(g => g.completed).length;
       document.getElementById('goalsProgressLabel').textContent = `${done} / ${appState.goals.length} 達成`;
       const names = [...new Set(appState.goals.map(getGoalEffectiveTreeName))];
+      const dl = document.getElementById('existingTreeNamesList');
+      if (dl) dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">`).join('');
       const gf = document.getElementById('goalTreeGroupFilter');
       gf.innerHTML = '<option value="all">🌳 すべてのツリーを表示</option>' + names.map(n => `<option value="${escapeHtml(n)}" ${currentGoalTreeGroup === n ? 'selected' : ''}>🌿 ${escapeHtml(n)}</option>`).join('');
       const ps = document.getElementById('goalParentInput');
@@ -1383,10 +1396,28 @@
       saveState(); resetDiaryForm(); renderDiarySection(); showToast('日記を保存しました💌');
     }
     function deleteDiaryEntry(id) { appState.diaryEntries = appState.diaryEntries.filter(x => x.id !== id); saveState(); renderDiarySection(); }
+    function startEditDiaryEntry(id) {
+      const d = appState.diaryEntries.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('editDiaryId').value = d.id;
+      selectDiaryMood(d.mood || '😊');
+      document.getElementById('diaryTitleInput').value = d.title || '';
+      document.getElementById('diaryBodyInput').value = d.body || '';
+      if (d.photo) {
+        currentDiaryPhotoDataUrl = d.photo;
+        document.getElementById('diaryPhotoPreviewImg').src = d.photo;
+        document.getElementById('diaryPhotoPreviewWrapper').classList.remove('hidden');
+        document.getElementById('removeDiaryPhotoBtn').classList.remove('hidden');
+      } else {
+        clearDiaryPhotoPreview();
+      }
+      document.getElementById('cancelEditDiaryBtn').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
     function renderDiarySection() {
       const list = [...appState.diaryEntries].sort((a, b) => b.timestamp - a.timestamp);
       document.getElementById('diaryCountLabel').textContent = `${list.length}件`;
-      document.getElementById('diaryTimeline').innerHTML = list.length ? list.map(d => `<div class="bg-white border-2 border-cute-baby rounded-3xl p-3.5 shadow-card-soft space-y-2"><div class="flex justify-between text-[10px] font-bold text-cute-magenta"><span>${escapeHtml(d.mood)} ${MOOD_LABELS[d.mood] || ''} ・ d.dateStr</span><buttontype="button"onclick="deleteDiaryEntry('{d.id}')" class="text-cute-wine">削除</button></div>${d.title ? `<div class="text-xs font-black">${escapeHtml(d.title)}</div>` : ''}<p class="text-xs font-bold whitespace-pre-wrap">escapeHtml(d.body)</p>{d.photo ? `<img src="${d.photo}" class="w-full max-h-60 object-cover rounded-2xl">` : ''}</div>`).join('') : '<div class="text-center py-8 text-xs font-bold text-cute-magenta">まだ日記がありません📔</div>';
+      document.getElementById('diaryTimeline').innerHTML = list.length ? list.map(d => `<div class="bg-white border-2 border-cute-baby rounded-3xl p-3.5 shadow-card-soft space-y-2"><div class="flex justify-between items-center text-[10px] font-bold text-cute-magenta"><span>${escapeHtml(d.mood)} ${MOOD_LABELS[d.mood] || ''} ・ d.dateStr</span><divclass="flexgap-2"><buttontype="button"onclick="startEditDiaryEntry('{d.id}')" class="text-cute-vivid font-black">編集</button><button type="button" onclick="deleteDiaryEntry('d.id')"class="text-cute-wine">削除</button></div></div>{d.title ? `<div class="text-xs font-black">${escapeHtml(d.title)}</div>` : ''}<p class="text-xs font-bold whitespace-pre-wrap">${escapeHtml(d.body)}</p>${d.photo ? `<img src="${d.photo}" class="w-full max-h-60 object-cover rounded-2xl">` : ''}</div>`).join('') : '<div class="text-center py-8 text-xs font-bold text-cute-magenta">まだ日記がありません📔</div>';
     }
 
     /* ToDoリスト */
@@ -1443,8 +1474,23 @@
     function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('opacity-0'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('opacity-0'), 2200); }
     function escapeHtml(s) { return typeof s === 'string' ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
-    else initApp();
+    function bindNavButtons() {
+      document.querySelectorAll('.nav-tab-btn').forEach(function(btn) {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function() {
+          var tab = this.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() { bindNavButtons(); initApp(); });
+    } else {
+      bindNavButtons();
+      initApp();
+    }
   </script>
 </body>
 </html>
