@@ -2264,27 +2264,42 @@
       var a = document.createElement('a');
       a.href = url;
       a.download = 'level_up_life_backup_' + getTodayStr() + '.json';
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
       showToast('バックアップを保存しました 📥');
     }
 
     function handleBackupFileSelect(e) {
-      var file = e.target.files && e.target.files[0];
+      var inputEl = e.target;
+      var file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(ev) {
         try {
-          var parsed = JSON.parse(ev.target.result);
-          appState = sanitizeStoredState(parsed);
+          var rawText = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+          var parsed = JSON.parse(rawText);
+          var targetData = (parsed && typeof parsed === 'object' && parsed.state && typeof parsed.state === 'object') ? parsed.state : parsed;
+          if (!targetData || typeof targetData !== 'object') {
+            throw new Error('Invalid backup format');
+          }
+          appState = sanitizeStoredState(targetData);
           saveState();
           renderAll();
-          showToast('データを復元しました 🎉');
+          switchTab('home');
+          showToast('データを復元しました（記録 ' + appState.logs.length + '件） 🎉');
         } catch (err) {
           showToast('バックアップファイルの読み込みに失敗しました');
+        } finally {
+          inputEl.value = '';
         }
       };
-      reader.readAsText(file);
+      reader.onerror = function() {
+        inputEl.value = '';
+        showToast('ファイルの読み取りに失敗しました');
+      };
+      reader.readAsText(file, 'UTF-8');
     }
 
     /* タブ切り替え＆共通ユーティリティ */
