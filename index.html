@@ -404,18 +404,19 @@
             </div>
             <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1"></div>
             <div class="pt-2 border-t border-cute-baby/70 flex items-center justify-between gap-1 text-[9.5px] font-bold text-cute-magenta">
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-0.5 flex-wrap">
                 <span>少</span>
-                <span class="w-4 h-4 rounded bg-[#fdd6e2] border border-[#fdd6e2] flex items-center justify-center text-[8px]" title="1〜299 EXP">🌱</span>
-                <span class="w-4 h-4 rounded bg-[#f79bb3] border border-[#f79bb3] flex items-center justify-center text-[8px]" title="300〜599 EXP">🌷</span>
-                <span class="w-4 h-4 rounded bg-[#f47b98] border border-[#f47b98] flex items-center justify-center text-[8px]" title="600〜899 EXP">🌸</span>
-                <span class="w-4 h-4 rounded bg-[#f05a7e] border border-[#f05a7e] flex items-center justify-center text-[8px]" title="900〜1199 EXP">🌺</span>
-                <span class="w-4 h-4 rounded bg-[#e51943] border border-[#e51943] flex items-center justify-center text-[8px]" title="1200〜1599 EXP">🌹</span>
-                <span class="w-4 h-4 rounded bg-[#b80d32] border border-[#b80d32] flex items-center justify-center text-[8px]" title="1600〜2199 EXP">💐</span>
-                <span class="w-4 h-4 rounded bg-[#8f0b27] border border-[#8f0b27] flex items-center justify-center text-[8px]" title="2200 EXP以上">🏵️</span>
+                <span class="w-4 h-4 rounded bg-[#fde2eb] border border-[#fde2eb] flex items-center justify-center text-[8px]" title="1〜249 EXP">🌱</span>
+                <span class="w-4 h-4 rounded bg-[#fbc4d6] border border-[#fbc4d6] flex items-center justify-center text-[8px]" title="250〜499 EXP">🌿</span>
+                <span class="w-4 h-4 rounded bg-[#f8a1be] border border-[#f8a1be] flex items-center justify-center text-[8px]" title="500〜749 EXP">🌷</span>
+                <span class="w-4 h-4 rounded bg-[#f47b9f] border border-[#f47b9f] flex items-center justify-center text-[8px]" title="750〜999 EXP">🌸</span>
+                <span class="w-4 h-4 rounded bg-[#f0527d] border border-[#f0527d] flex items-center justify-center text-[8px]" title="1000〜1299 EXP">🌺</span>
+                <span class="w-4 h-4 rounded bg-[#e51943] border border-[#e51943] flex items-center justify-center text-[8px]" title="1300〜1699 EXP">🪷</span>
+                <span class="w-4 h-4 rounded bg-[#b80d32] border border-[#b80d32] flex items-center justify-center text-[8px]" title="1700〜2199 EXP">💐</span>
+                <span class="w-4 h-4 rounded bg-[#8f0b27] border border-[#8f0b27] flex items-center justify-center text-[8px]" title="2200 EXP以上 (MAX)">🌹</span>
                 <span>多</span>
               </div>
-              <span class="flex items-center gap-0.5 bg-amber-50 border border-amber-300 text-amber-800 px-1.5 py-0.5 rounded">🌼チケット</span>
+              <span class="shrink-0 flex items-center gap-0.5 bg-amber-50 border border-amber-300 text-amber-800 px-1.5 py-0.5 rounded">🌼チケット</span>
             </div>
           </div>
           <div id="calendarSelectedDayDetail" class="bg-white border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft space-y-2.5"></div>
@@ -1278,13 +1279,14 @@
 
         var cellClass = 'bg-cute-softBg/60 border-cute-baby/70 text-cute-ink';
         var mark = '';
-        if (exp >= 2200) { cellClass = 'bg-[#8f0b27] border-[#8f0b27] text-white'; mark = '🏵️'; }
-        else if (exp >= 1600) { cellClass = 'bg-[#b80d32] border-[#b80d32] text-white'; mark = '💐'; }
-        else if (exp >= 1200) { cellClass = 'bg-[#e51943] border-[#e51943] text-white'; mark = '🌹'; }
-        else if (exp >= 900) { cellClass = 'bg-[#f05a7e] border-[#f05a7e] text-white'; mark = '🌺'; }
-        else if (exp >= 600) { cellClass = 'bg-[#f47b98] border-[#f47b98] text-white'; mark = '🌸'; }
-        else if (exp >= 300) { cellClass = 'bg-[#f79bb3] border-[#f79bb3] text-cute-ink'; mark = '🌷'; }
-        else if (exp > 0) { cellClass = 'bg-[#fdd6e2] border-[#fdd6e2] text-cute-ink'; mark = '🌱'; }
+        if (exp >= 2200) { cellClass = 'bg-[#8f0b27] border-[#8f0b27] text-white'; mark = '🌹'; }
+        else if (exp >= 1700) { cellClass = 'bg-[#b80d32] border-[#b80d32] text-white'; mark = '💐'; }
+        else if (exp >= 1300) { cellClass = 'bg-[#e51943] border-[#e51943] text-white'; mark = '🪷'; }
+        else if (exp >= 1000) { cellClass = 'bg-[#f0527d] border-[#f0527d] text-white'; mark = '🌺'; }
+        else if (exp >= 750) { cellClass = 'bg-[#f47b9f] border-[#f47b9f] text-white'; mark = '🌸'; }
+        else if (exp >= 500) { cellClass = 'bg-[#f8a1be] border-[#f8a1be] text-cute-ink'; mark = '🌷'; }
+        else if (exp >= 250) { cellClass = 'bg-[#fbc4d6] border-[#fbc4d6] text-cute-ink'; mark = '🌿'; }
+        else if (exp > 0) { cellClass = 'bg-[#fde2eb] border-[#fde2eb] text-cute-ink'; mark = '🌱'; }
         else if (isProtected) { cellClass = 'bg-amber-50 border-amber-300 text-amber-800'; mark = '🌼'; }
 
         var ringClass = isSelected ? ' ring-2 ring-cute-ink scale-105 z-10' : (isToday ? ' ring-2 ring-cute-vivid' : '');
@@ -2388,5 +2390,3 @@
   </script>
 </body>
 </html>
-
-
