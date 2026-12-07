@@ -49,54 +49,54 @@
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-cute-vivid font-black text-lg">🍓</div>
         <div>
-          <h1 class="text-sm font-black tracking-wider text-white">LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 rounded-full">v4.0</span></h1>
+          <h1 class="text-sm font-black tracking-wider text-white">LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 rounded-full">v4.1</span></h1>
           <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="showStreakTicketInfo()" class="flex items-center gap-1.5 bg-white/20 active:scale-95 transition text-white px-2.5 py-1 rounded-full">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="showStreakTicketInfo()" class="bg-white/20 border border-white/35 rounded-full px-2.5 py-1 flex items-center gap-1 active:scale-95 transition">
           <span class="text-xs">🔥</span>
-          <span class="text-xs font-extrabold" id="streakCount">0日連続</span>
+          <span class="text-[11px] font-black text-white" id="streakCount">0日連続</span>
           <span class="text-[10px] font-black bg-white text-cute-vivid px-1.5 rounded-full" id="restTicketBadge">🌼0</span>
         </button>
-        <button type="button" onclick="openShareModal()" class="bg-white active:scale-95 transition text-cute-vivid text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
-          <span>📸</span><span>戦績画像</span>
-        </button>
+        <button type="button" onclick="openShareModal()" class="bg-white text-cute-vivid text-[11px] font-black px-2.5 py-1.5 rounded-full shadow active:scale-95 transition">📸 戦績</button>
       </div>
     </header>
 
-    <main class="flex-1 px-4 pt-4 pb-safe space-y-4">
+    <main class="flex-1 px-4 pt-3 pb-safe overflow-y-auto">
       <!-- タブ1: ホーム -->
       <section id="tab-home" class="space-y-4">
-        <div class="bg-white rounded-3xl p-4 shadow-md">
-          <div class="flex items-end justify-between mb-3">
+        <div class="bg-white/95 border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <button type="button" onclick="openTitlesModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cute-baby/80 border border-cute-salmon text-cute-ink text-xs font-black mb-1.5 active:scale-95 transition">
-                <span>🍓</span><span id="userTitle">目覚めしチャレンジャー</span><span class="text-[10px] text-cute-vivid">▸</span>
+              <button type="button" onclick="openTitlesModal()" class="inline-flex items-center gap-1 bg-cute-softBg border border-cute-salmon text-cute-vivid text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1 active:scale-95 transition">
+                <span>🍓</span><span id="userTitle">目覚めしチャレンジャー</span><span>▸</span>
               </button>
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-xs font-extrabold text-cute-magenta">TOTAL</span>
-                <span class="text-3xl font-black text-cute-vivid">Lv.<span id="totalLevel">1</span></span>
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs font-black text-cute-magenta">TOTAL</span>
+                <span class="text-3xl font-black text-cute-vivid tracking-tight">Lv.<span id="totalLevel">1</span></span>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-[11px] text-cute-magenta font-bold">今日の獲得EXP</div>
-              <div class="text-lg font-black text-cute-vivid">+<span id="todayTotalExp">0</span> <span class="text-xs">EXP</span></div>
+              <div class="text-[10px] font-extrabold text-cute-magenta">今日の獲得EXP</div>
+              <div class="text-xl font-black text-cute-vivid">+<span id="todayTotalExp">0</span> <span class="text-xs">EXP</span></div>
             </div>
           </div>
-          <div class="mb-4">
-            <div class="flex justify-between text-[11px] font-extrabold mb-1">
-              <span class="text-cute-ink/80">次のレベルまで</span>
-              <span class="text-cute-vivid"><span id="currentLevelExp">0</span> / <span id="nextLevelExp">1,000</span> EXP</span>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-extrabold text-cute-magenta">
+              <span>次のレベルまで</span>
+              <span><span id="currentLevelExp">0</span> / <span id="nextLevelExp">1,000</span> EXP</span>
             </div>
-            <div class="w-full h-3.5 bg-cute-softBg rounded-full p-0.5 border border-cute-salmon overflow-hidden">
-              <div id="totalExpBar" class="h-full rounded-full bg-cute-vivid bar-transition" style="width:0%"></div>
+            <div class="w-full h-2.5 bg-cute-softBg border border-cute-baby rounded-full overflow-hidden">
+              <div id="totalExpBar" class="h-full bg-gradient-to-r from-cute-vivid to-cute-rose rounded-full bar-transition" style="width: 0%"></div>
             </div>
           </div>
-          <div class="grid grid-cols-12 gap-3 items-center pt-3 border-t-2 border-cute-baby">
-            <div class="col-span-7 space-y-2" id="statBarsContainer"></div>
-            <div class="col-span-5 flex items-center justify-center bg-cute-softBg rounded-2xl p-1.5 border-2 border-cute-baby">
-              <canvas id="radarChart" width="140" height="140" class="w-full max-w-[135px] h-auto"></canvas>
+
+          <div class="pt-2 border-t border-cute-baby grid grid-cols-12 gap-2 items-center">
+            <div id="statBarsContainer" class="col-span-7 space-y-1.5"></div>
+            <div class="col-span-5 flex flex-col items-center justify-center bg-cute-softBg/70 border border-cute-baby rounded-2xl p-1">
+              <canvas id="radarChart" width="132" height="132" class="w-full max-w-[132px] h-auto"></canvas>
             </div>
           </div>
         </div>
@@ -126,32 +126,53 @@
           <div id="questGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- 日・月・年 ToDoリスト -->
+        <!-- 日・週・月・年 ToDoリスト -->
         <div class="bg-white/95 border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-cute-ink flex items-center gap-1.5"><span>✅</span> やることToDoリスト</span>
-            <span class="text-[10px] font-black text-cute-vivid bg-cute-softBg border border-cute-baby px-2.5 py-0.5 rounded-full" id="todoProgressLabel">0 / 0 完了</span>
+            <span class="text-[10px] font-black text-cute-vivid bg-cute-softBg border border-cute-baby px-2.5 py-0.5 rounded-full" id="todoProgressLabel">残り 0 件</span>
           </div>
-          <div class="flex items-center gap-1.5 bg-cute-softBg p-1 rounded-full border border-cute-baby">
-            <button type="button" onclick="setTodoScope('daily')" data-todo-scope="daily" class="todo-scope-btn flex-1 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white">📅 今日</button>
-            <button type="button" onclick="setTodoScope('monthly')" data-todo-scope="monthly" class="todo-scope-btn flex-1 py-1 rounded-full text-[11px] font-extrabold text-cute-ink">🗓️ 今月</button>
-            <button type="button" onclick="setTodoScope('yearly')" data-todo-scope="yearly" class="todo-scope-btn flex-1 py-1 rounded-full text-[11px] font-extrabold text-cute-ink">🌟 今年</button>
+          <div class="grid grid-cols-4 gap-1 bg-cute-softBg p-1 rounded-full border border-cute-baby">
+            <button type="button" onclick="setTodoScope('daily')" data-todo-scope="daily" class="todo-scope-btn py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white">📅 今日</button>
+            <button type="button" onclick="setTodoScope('weekly')" data-todo-scope="weekly" class="todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink">📆 今週</button>
+            <button type="button" onclick="setTodoScope('monthly')" data-todo-scope="monthly" class="todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink">🗓️ 今月</button>
+            <button type="button" onclick="setTodoScope('yearly')" data-todo-scope="yearly" class="todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink">🌟 今年</button>
           </div>
-          <form onsubmit="handleAddTodo(event)" class="space-y-1.5">
+          <form onsubmit="handleAddTodo(event)" class="space-y-2">
             <input type="text" id="todoNewInput" placeholder="例：水2L飲む、美容院予約、資格の申込" required class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
-            <div class="flex items-center gap-1.5">
-              <select id="todoNewCategory" class="flex-1 min-w-0 bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-2 text-xs font-extrabold text-cute-ink focus:outline-none">
-                <option value="gen">🌟 総合（5項目均等）</option>
-                <option value="str">💪 筋力</option>
-                <option value="vit">🥗 健康</option>
-                <option value="int">📚 知力</option>
-                <option value="cha">✨ 魅力</option>
-                <option value="sav">💰 節約</option>
-              </select>
+            <div class="grid grid-cols-12 gap-1.5">
+              <div class="col-span-6">
+                <label class="block text-[9.5px] font-extrabold text-cute-magenta mb-0.5 pl-1">カテゴリ</label>
+                <select id="todoNewCategory" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2 py-1.5 text-xs font-extrabold text-cute-ink focus:outline-none">
+                  <option value="gen">🌟 総合（均等）</option>
+                  <option value="str">💪 筋力</option>
+                  <option value="vit">🥗 健康</option>
+                  <option value="int">📚 知力</option>
+                  <option value="cha">✨ 魅力</option>
+                  <option value="sav">💰 節約</option>
+                </select>
+              </div>
+              <div class="col-span-6">
+                <label class="block text-[9.5px] font-extrabold text-cute-magenta mb-0.5 pl-1">達成ポイント (EXP)</label>
+                <input type="number" id="todoNewExp" min="10" max="5000" step="10" value="80" required class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-1.5 text-xs font-black text-cute-ink focus:outline-none">
+              </div>
+            </div>
+            <div class="flex items-end gap-1.5">
+              <div class="flex-1 min-w-0">
+                <label class="block text-[9.5px] font-extrabold text-cute-magenta mb-0.5 pl-1">期限日（任意）</label>
+                <input type="date" id="todoNewDueDate" class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-1.5 text-xs font-extrabold text-cute-ink focus:outline-none">
+              </div>
               <button type="submit" class="shrink-0 bg-gradient-to-r from-cute-vivid to-cute-rose text-white font-black text-xs px-4 py-2 rounded-2xl active:scale-95 transition">＋ 追加</button>
             </div>
           </form>
-          <div id="todoListContainer" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+          <div id="todoListContainer" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+          <div id="overdueTodoSection" class="hidden pt-2.5 border-t-2 border-dashed border-rose-300 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black text-cute-wine flex items-center gap-1"><span>⚠️</span> 期限切れ・未完了タスク</span>
+              <span class="text-[10px] font-black text-white bg-cute-wine px-2 py-0.5 rounded-full" id="overdueTodoCountLabel">0件</span>
+            </div>
+            <div id="overdueTodoListContainer" class="space-y-1.5"></div>
+          </div>
         </div>
 
         <div class="bg-white/95 border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft">
@@ -631,17 +652,30 @@
           };
         }) : DEFAULT_QUESTS.slice(),
         logs: Array.isArray(raw.logs) ? raw.logs.filter(function(l) { return l && typeof l === 'object'; }).map(function(l, i) {
+          var cat = (l.category === 'gen' || CATEGORIES[l.category]) ? l.category : 'str';
           return {
-            id: String(l.id || 'log_' + i + '_' + Date.now()),
+            id: String(l.id || 'log_' + i),
             questId: l.questId || null,
             dateStr: sanitizeDateStr(l.dateStr, today),
-            timestamp: typeof l.timestamp === 'number' && !Number.isNaN(l.timestamp) ? l.timestamp : Date.now(),
+            timestamp: typeof l.timestamp === 'number' ? l.timestamp : Date.now(),
             order: typeof l.order === 'number' ? l.order : i,
-            icon: l.icon || (GOAL_CATEGORIES[l.category] ? GOAL_CATEGORIES[l.category].icon : '🌟'),
-            title: String(l.title || '記録'),
-            category: GOAL_CATEGORIES[l.category] ? l.category : 'str',
-            exp: Number(l.exp) >= 0 ? Number(l.exp) : 0,
-            memo: typeof l.memo === 'string' ? l.memo : ''
+            icon: l.icon || (cat === 'gen' ? '🌟' : CATEGORIES[cat].icon),
+            title: l.title ? String(l.title) : '自分磨き記録',
+            category: cat,
+            exp: Number(l.exp) > 0 ? Number(l.exp) : 100,
+            memo: l.memo ? String(l.memo) : ''
+          };
+        }) : [],
+        todos: Array.isArray(raw.todos) ? raw.todos.filter(function(t) { return t && t.title && !t.completed; }).map(function(t, i) {
+          var sc = ['daily', 'weekly', 'monthly', 'yearly'].indexOf(t.scope) !== -1 ? t.scope : 'daily';
+          return {
+            id: String(t.id || 'todo_' + i),
+            scope: sc,
+            periodKey: t.periodKey || getCurrentPeriodKey(sc),
+            title: String(t.title),
+            category: GOAL_CATEGORIES[t.category] ? t.category : 'gen',
+            exp: Number(t.exp) > 0 ? Number(t.exp) : (sc === 'yearly' ? 300 : sc === 'monthly' ? 150 : sc === 'weekly' ? 120 : 80),
+            dueDate: isValidDateFormat(t.dueDate) ? t.dueDate : ''
           };
         }) : [],
         bodyRecords: Array.isArray(raw.bodyRecords) ? raw.bodyRecords.filter(function(r) { return r && sanitizeDateStr(r.dateStr, ''); }).map(function(r) {
@@ -661,18 +695,6 @@
             photo: typeof d.photo === 'string' && d.photo.indexOf('data:image/') === 0 ? d.photo : null,
             dateStr: sanitizeDateStr(d.dateStr, today),
             timestamp: typeof d.timestamp === 'number' ? d.timestamp : Date.now()
-          };
-        }) : [],
-        todos: Array.isArray(raw.todos) ? raw.todos.filter(function(t) { return t && t.title; }).map(function(t, i) {
-          var sc = ['daily', 'monthly', 'yearly'].indexOf(t.scope) !== -1 ? t.scope : 'daily';
-          return {
-            id: String(t.id || 'todo_' + i),
-            scope: sc,
-            periodKey: t.periodKey || getCurrentPeriodKey(sc),
-            title: String(t.title),
-            category: GOAL_CATEGORIES[t.category] ? t.category : 'gen',
-            completed: Boolean(t.completed),
-            rewarded: Boolean(t.rewarded)
           };
         }) : [],
         goals: Array.isArray(raw.goals) ? raw.goals.filter(function(g) { return g && g.title; }).map(function(g, i) {
@@ -1507,34 +1529,133 @@
     }
 
     /* ToDoリスト */
-    function getCurrentPeriodKey(sc) { var t = getTodayStr(); return sc === 'yearly' ? t.slice(0, 4) : sc === 'monthly' ? t.slice(0, 7) : t; }
+    function getWeekPeriodKey(dateObj) {
+      var d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      var day = d.getDay();
+      var diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d.getFullYear() + '-W' + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    }
+    function getCurrentPeriodKey(sc) {
+      var n = new Date();
+      var t = getTodayStr();
+      if (sc === 'yearly') return t.slice(0, 4);
+      if (sc === 'monthly') return t.slice(0, 7);
+      if (sc === 'weekly') return getWeekPeriodKey(n);
+      return t;
+    }
+    function getDefaultDueDateForScope(sc) {
+      var n = new Date();
+      if (sc === 'daily') return getTodayStr();
+      if (sc === 'weekly') {
+        var d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        var day = d.getDay();
+        var toSun = day === 0 ? 0 : 7 - day;
+        d.setDate(d.getDate() + toSun);
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      if (sc === 'monthly') {
+        var last = new Date(n.getFullYear(), n.getMonth() + 1, 0);
+        return last.getFullYear() + '-' + pad2(last.getMonth() + 1) + '-' + pad2(last.getDate());
+      }
+      return n.getFullYear() + '-12-31';
+    }
     function setTodoScope(sc) {
       currentTodoScope = sc;
       document.querySelectorAll('.todo-scope-btn').forEach(function(b) {
-        b.className = b.dataset.todoScope === sc ? 'todo-scope-btn flex-1 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'todo-scope-btn flex-1 py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
+        b.className = b.dataset.todoScope === sc ? 'todo-scope-btn py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
       });
+      var expEl = document.getElementById('todoNewExp');
+      if (expEl) expEl.value = sc === 'yearly' ? 300 : sc === 'monthly' ? 150 : sc === 'weekly' ? 120 : 80;
+      var dueEl = document.getElementById('todoNewDueDate');
+      if (dueEl) dueEl.value = getDefaultDueDateForScope(sc);
       renderTodoSection();
     }
     function handleAddTodo(e) {
       e.preventDefault();
-      var inp = document.getElementById('todoNewInput'), title = inp.value.trim(); if (!title) return;
-      appState.todos.unshift({ id: 'todo_' + Date.now(), scope: currentTodoScope, periodKey: getCurrentPeriodKey(currentTodoScope), title: title, category: document.getElementById('todoNewCategory').value, completed: false, rewarded: false });
-      inp.value = ''; saveState(); renderTodoSection(); showToast('ToDoを追加しました ✅');
+      var inp = document.getElementById('todoNewInput'), title = inp.value.trim();
+      if (!title) return;
+      var expVal = Math.max(10, parseInt(document.getElementById('todoNewExp').value, 10) || 80);
+      var dueVal = document.getElementById('todoNewDueDate').value || '';
+      appState.todos.unshift({
+        id: 'todo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        scope: currentTodoScope,
+        periodKey: getCurrentPeriodKey(currentTodoScope),
+        title: title,
+        category: document.getElementById('todoNewCategory').value,
+        exp: expVal,
+        dueDate: dueVal
+      });
+      inp.value = '';
+      saveState();
+      renderTodoSection();
+      showToast('ToDoを追加しました ✅');
     }
-    function toggleTodoCompleted(id) {
-      var t = appState.todos.find(function(x) { return x.id === id; }); if (!t) return;
-      t.completed = !t.completed;
-      if (t.completed && !t.rewarded) { t.rewarded = true; addExperienceLog('✅', 'ToDo完了: ' + t.title, t.category || 'gen', t.scope === 'yearly' ? 300 : t.scope === 'monthly' ? 150 : 80, getTodayStr()); }
-      saveState(); renderTodoSection();
+    function completeTodoItem(id, event) {
+      var t = appState.todos.find(function(x) { return x.id === id; });
+      if (!t) return;
+      if (event) spawnExpFloater(event.clientX, event.clientY, '+' + t.exp + ' EXP 💖');
+      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
+      addExperienceLog('✅', 'ToDo完了: ' + t.title, t.category || 'gen', t.exp || 80, getTodayStr());
+      showToast('「' + t.title + '」完了！履歴に記録しました 🌸');
     }
-    function deleteTodoItem(id) { appState.todos = appState.todos.filter(function(x) { return x.id !== id; }); saveState(); renderTodoSection(); }
+    function deleteTodoItem(id) {
+      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
+      saveState();
+      renderTodoSection();
+      showToast('ToDoを削除しました');
+    }
+    function isTodoOverdue(t, today) {
+      if (t.dueDate && t.dueDate < today) return true;
+      if (!t.dueDate && t.periodKey < getCurrentPeriodKey(t.scope)) return true;
+      return false;
+    }
+    function renderTodoRowHtml(t, isOverdue) {
+      var cat = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
+      var scopeBadge = t.scope === 'yearly' ? '今年' : t.scope === 'monthly' ? '今月' : t.scope === 'weekly' ? '今週' : '今日';
+      var dueHtml = t.dueDate ? '<span class="text-[9.5px] font-black ' + (isOverdue ? 'text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full' : 'text-cute-magenta') + '">⏰ ' + t.dueDate + (isOverdue ? ' 期限切れ' : '') + '</span>' : (isOverdue ? '<span class="text-[9.5px] font-black text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full">⏰ 期間超過</span>' : '');
+      var cardCls = isOverdue ? 'bg-rose-50/90 border-rose-300' : 'bg-white border-cute-salmon/70';
+      return '<div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 border ' + cardCls + '"><button type="button" onclick="completeTodoItem(\'' + t.id + '\', event)" class="flex items-start gap-2 min-w-0 flex-1 text-left"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-lg flex items-center justify-center text-xs font-black border-2 border-cute-rose text-transparent bg-white">✓</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-cute-ink break-words">' + escapeHtml(t.title) + '</div><div class="flex flex-wrap items-center gap-1 mt-1"><span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full border ' + cat.badgeBg + '">' + cat.icon + ' ' + cat.name + '</span><span class="text-[9.5px] font-black text-white bg-cute-vivid px-1.5 py-0.5 rounded-full">+' + t.exp + ' EXP</span>' + (isOverdue ? '<span class="text-[9.5px] font-bold bg-white text-cute-ink px-1.5 py-0.5 rounded-full border border-cute-baby">' + scopeBadge + '枠</span>' : '') + dueHtml + '</div></div></button><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="shrink-0 text-[11px] font-bold text-cute-magenta px-1.5 py-1">✕</button></div>';
+    }
     function renderTodoSection() {
+      var today = getTodayStr();
       var pk = getCurrentPeriodKey(currentTodoScope);
-      var list = appState.todos.filter(function(t) { return t.scope === currentTodoScope && t.periodKey === pk; });
-      document.getElementById('todoProgressLabel').textContent = list.filter(function(t) { return t.completed; }).length + ' / ' + list.length + ' 完了';
-      document.getElementById('todoListContainer').innerHTML = list.length ? list.map(function(t) {
-        return '<div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 border ' + (t.completed ? 'bg-cute-softBg/60 opacity-70' : 'bg-white border-cute-salmon/70') + '"><button type="button" onclick="toggleTodoCompleted(\'' + t.id + '\')" class="flex items-center gap-2 min-w-0 flex-1 text-left"><span class="w-5 h-5 rounded-lg flex items-center justify-center text-xs font-black border-2 ' + (t.completed ? 'bg-cute-vivid border-cute-vivid text-white' : 'border-cute-rose text-transparent') + '">✓</span><span class="text-xs font-extrabold truncate ' + (t.completed ? 'line-through' : '') + '">' + escapeHtml(t.title) + '</span></button><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="text-[10px] text-cute-magenta px-1.5">✕</button></div>';
-      }).join('') : '<div class="text-center py-3 text-xs text-cute-magenta/80">ToDoはまだありません✅</div>';
+      var dueInp = document.getElementById('todoNewDueDate');
+      if (dueInp && !dueInp.value) dueInp.value = getDefaultDueDateForScope(currentTodoScope);
+
+      var overdueList = appState.todos.filter(function(t) { return isTodoOverdue(t, today); }).sort(function(a, b) {
+        return (a.dueDate || a.periodKey).localeCompare(b.dueDate || b.periodKey);
+      });
+      var overdueIds = new Set(overdueList.map(function(t) { return t.id; }));
+
+      var activeList = appState.todos.filter(function(t) {
+        if (overdueIds.has(t.id)) return false;
+        if (currentTodoScope === 'daily') {
+          return (t.scope === 'daily' && t.periodKey === pk) || t.dueDate === today;
+        }
+        return t.scope === currentTodoScope && t.periodKey === pk;
+      }).sort(function(a, b) {
+        if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate) return -1;
+        if (b.dueDate) return 1;
+        return 0;
+      });
+
+      document.getElementById('todoProgressLabel').textContent = '残り ' + activeList.length + ' 件';
+      document.getElementById('todoListContainer').innerHTML = activeList.length ? activeList.map(function(t) {
+        return renderTodoRowHtml(t, false);
+      }).join('') : '<div class="text-center py-3 text-xs text-cute-magenta/80">この期間の未完了タスクはありません✨</div>';
+
+      var overdueSec = document.getElementById('overdueTodoSection');
+      if (overdueList.length > 0) {
+        overdueSec.classList.remove('hidden');
+        document.getElementById('overdueTodoCountLabel').textContent = overdueList.length + '件';
+        document.getElementById('overdueTodoListContainer').innerHTML = overdueList.map(function(t) {
+          return renderTodoRowHtml(t, true);
+        }).join('');
+      } else {
+        overdueSec.classList.add('hidden');
+      }
     }
 
     /* タブ切り替え・共通 */
