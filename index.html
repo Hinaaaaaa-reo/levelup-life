@@ -21,19 +21,19 @@
           },
           colors: {
             cute: {
-              vivid: '#e51943',     // いちごチェリーレッド（メインアクセント）
-              magenta: '#c91238',   // 深めいちごレッド
-              rose: '#f05a7e',      // 明るいストロベリーピンク
-              coral: '#e51943',     // いちごレッド
-              salmon: '#f3a4bd',    // ミルキーピンク枠線
-              baby: '#f9c6d7',      // ベビーピンク（ベース背景）
-              softBg: '#fdebf1',    // ほんのりいちごミルク白
-              crimson: '#b50f32',   // 濃いいちごレッド
-              wine: '#8f0b27',      // ワインレッド
-              ink: '#261114',       // レトロな濃ココアブラウン（文字・縁取り）
-              offwhite: '#ffffff',  // ピュアホワイト
-              leaf: '#15803d',      // いちごのヘタグリーン
-              daisy: '#facc15'      // お花のイエロー
+              vivid: '#e51943',
+              magenta: '#c91238',
+              rose: '#f05a7e',
+              coral: '#e51943',
+              salmon: '#f3a4bd',
+              baby: '#f9c6d7',
+              softBg: '#fdebf1',
+              crimson: '#b50f32',
+              wine: '#8f0b27',
+              ink: '#261114',
+              offwhite: '#ffffff',
+              leaf: '#15803d',
+              daisy: '#facc15'
             }
           },
           boxShadow: {
@@ -42,10 +42,9 @@
           }
         }
       }
-    }
+    };
   </script>
   <style>
-    /* 1997レトロ・いちごミルク＆チェリーレッド配色スタイル */
     body {
       background: #f9c6d7;
       color: #261114;
@@ -54,7 +53,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* いちごミルクのドット背景 */
     .bg-pink-dots {
       background-color: #f9c6d7;
       background-image: radial-gradient(rgba(255, 255, 255, 0.65) 2px, transparent 2px),
@@ -63,7 +61,6 @@
       background-position: 0 0, 12px 12px;
     }
 
-    /* スキルツリー盤面（可愛いミルキーピンク＆ふんわりドット） */
     .skill-tree-board {
       background-color: #fff5f8;
       background-image:
@@ -72,7 +69,6 @@
       background-size: 100% 100%, 18px 18px;
     }
 
-    /* スクロールバー装飾 */
     ::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -85,7 +81,6 @@
       border-radius: 999px;
     }
 
-    /* 経験値獲得時のポップアップ数値アニメーション */
     @keyframes floatUpPink {
       0% { opacity: 1; transform: translateY(0) scale(0.85); }
       50% { opacity: 1; transform: translateY(-28px) scale(1.15); }
@@ -105,7 +100,6 @@
       animation: floatUpPink 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* レベルアップ祝福パルス */
     @keyframes pulsePink {
       0%, 100% { box-shadow: 0 0 20px rgba(229, 25, 67, 0.35); transform: scale(1); }
       50% { box-shadow: 0 0 34px rgba(240, 90, 126, 0.7); transform: scale(1.02); }
@@ -118,7 +112,6 @@
       transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* iPhoneセーフエリア対応 */
     .pb-safe {
       padding-bottom: calc(6.2rem + env(safe-area-inset-bottom));
     }
@@ -139,7 +132,7 @@
   <!-- モバイルアプリコンテナ -->
   <div class="w-full max-w-md min-h-screen bg-pink-dots flex flex-col relative shadow-2xl">
 
-    <!-- トップヘッダー（レトロいちごチェリーレッド＆白文字） -->
+    <!-- トップヘッダー -->
     <header class="sticky top-0 z-30 bg-cute-vivid text-white px-4 py-3 flex items-center justify-between shadow-pink-glow">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-cute-vivid font-black text-lg shadow-xs">
@@ -147,20 +140,18 @@
         </div>
         <div>
           <h1 class="text-sm font-black tracking-wider text-white">
-            LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full ml-0.5">v3.2</span>
+            LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full ml-0.5">v3.3</span>
           </h1>
           <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- ストリーク＆おやすみチケットバッジ -->
         <button type="button" onclick="showStreakTicketInfo()" class="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 active:scale-95 transition text-white px-2.5 py-1 rounded-full shadow-xs">
           <span class="text-xs">🔥</span>
           <span class="text-xs font-extrabold text-white" id="streakCount">0日連続</span>
           <span class="text-[10px] font-black bg-white text-cute-vivid px-1.5 py-0.2 rounded-full" id="restTicketBadge" title="おやすみチケット所持数">🌼0</span>
         </button>
-        <!-- SNSシェア画像生成ボタン -->
         <button type="button" onclick="openShareModal()" class="bg-white hover:bg-cute-softBg active:scale-95 transition text-cute-vivid text-xs font-black px-3 py-1 rounded-full shadow-xs flex items-center gap-1">
           <span>📸</span>
           <span>戦績画像</span>
@@ -174,10 +165,8 @@
       <!-- ==================== タブ1: ホーム ==================== -->
       <section id="tab-home" class="space-y-4">
 
-        <!-- ステータスダッシュボードカード（白ベース＋くっきり表示） -->
+        <!-- ステータスダッシュボードカード -->
         <div class="bg-white rounded-3xl p-4 shadow-md relative overflow-hidden">
-
-          <!-- レベル＆称号バッジ -->
           <div class="flex items-end justify-between mb-3 relative z-10">
             <div>
               <button type="button" onclick="openTitlesModal()" title="タップして全称号一覧を見る"
@@ -197,7 +186,6 @@
             </div>
           </div>
 
-          <!-- 総合経験値バー（レベルごとに必要EXP増加） -->
           <div class="mb-4 relative z-10">
             <div class="flex justify-between text-[11px] font-extrabold mb-1">
               <span class="text-cute-ink/80">次のレベルまで</span>
@@ -208,21 +196,15 @@
             </div>
           </div>
 
-          <!-- 5パラメータ＆レーダーチャート -->
           <div class="grid grid-cols-12 gap-3 items-center pt-3 border-t-2 border-cute-baby relative z-10">
-            <!-- 左側：5つのパラメータゲージ -->
-            <div class="col-span-7 space-y-2" id="statBarsContainer">
-              <!-- JSで動的生成 -->
-            </div>
-
-            <!-- 右側：レーダーチャート -->
+            <div class="col-span-7 space-y-2" id="statBarsContainer"></div>
             <div class="col-span-5 flex flex-col items-center justify-center bg-cute-softBg rounded-2xl p-1.5 border-2 border-cute-baby">
               <canvas id="radarChart" width="140" height="140" class="w-full max-w-[135px] h-auto"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- デイリークエスト（ワンタップ記録＋検索＋★お気に入りタブ） -->
+        <!-- ワンタップ記録 -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-0.5">
             <div class="flex items-center gap-1.5">
@@ -239,7 +221,6 @@
             </div>
           </div>
 
-          <!-- リアルタイム検索バー -->
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-cute-vivid">🔍</span>
             <input type="text" id="questSearchInput" oninput="handleQuestSearch(this.value)"
@@ -250,7 +231,6 @@
             </button>
           </div>
 
-          <!-- カテゴリ切り替えタブ（初期選択：★ お気に入り） -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="questFilterTabs">
             <button type="button" onclick="setQuestFilter('fav')" data-filter="fav"
               class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-black border transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white border-cute-vivid shadow-xs">
@@ -282,10 +262,7 @@
             </button>
           </div>
 
-          <!-- クエストボタン一覧（2列グリッド） -->
-          <div id="questGrid" class="grid grid-cols-2 gap-2.5">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="questGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- 日ごと・月ごと・年ごとのToDoリスト -->
@@ -297,7 +274,6 @@
             <span class="text-[10px] font-black text-cute-vivid bg-cute-softBg border border-cute-baby px-2.5 py-0.5 rounded-full" id="todoProgressLabel">0 / 0 完了</span>
           </div>
 
-          <!-- 期間切り替えタブ（日ごと / 月ごと / 年ごと） -->
           <div class="flex items-center gap-1.5 bg-cute-softBg p-1 rounded-full border border-cute-baby">
             <button type="button" onclick="setTodoScope('daily')" data-todo-scope="daily"
               class="todo-scope-btn flex-1 py-1 rounded-full text-[11px] font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
@@ -313,7 +289,6 @@
             </button>
           </div>
 
-          <!-- ToDo追加フォーム（スマホ幅ではみ出さない2段レイアウト） -->
           <form onsubmit="handleAddTodo(event)" class="space-y-1.5">
             <input type="text" id="todoNewInput" placeholder="例：水2L飲む、美容院予約、資格の申込" required
               class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3 py-2 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid">
@@ -332,10 +307,7 @@
             </div>
           </form>
 
-          <!-- ToDo一覧 -->
-          <div id="todoListContainer" class="space-y-1.5 max-h-52 overflow-y-auto">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="todoListContainer" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
         </div>
 
         <!-- 本日の達成ミニサマリー -->
@@ -346,9 +318,7 @@
             </span>
             <span class="text-[11px] font-black text-cute-vivid bg-cute-baby/60 px-2.5 py-0.5 rounded-full" id="todayLogCountLabel">0件達成</span>
           </div>
-          <div id="todayMiniLogs" class="space-y-1.5 max-h-36 overflow-y-auto">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="todayMiniLogs" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
 
       </section>
@@ -361,7 +331,6 @@
           </h2>
         </div>
 
-        <!-- 最新数値＆前回比サマリーカード（3列） -->
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-white border-2 border-cute-baby rounded-2xl p-2.5 text-center shadow-card-soft">
             <div class="text-[10px] font-extrabold text-cute-magenta">⚖️ 体重</div>
@@ -380,9 +349,7 @@
           </div>
         </div>
 
-        <!-- 折れ線グラフカード -->
         <div class="bg-white/95 border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft space-y-3">
-          <!-- 指標切り替えタブ -->
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1 bg-cute-softBg p-1 rounded-full border border-cute-baby">
               <button type="button" onclick="setBodyChartMetric('weight')" data-metric="weight"
@@ -399,7 +366,6 @@
               </button>
             </div>
 
-            <!-- 期間切り替え -->
             <div class="flex items-center gap-1">
               <button type="button" onclick="setBodyChartRange(7)" data-range="7"
                 class="body-range-btn px-2 py-1 rounded-full text-[10px] font-black bg-cute-ink text-cute-baby">
@@ -416,13 +382,11 @@
             </div>
           </div>
 
-          <!-- 折れ線グラフ描画キャンバス -->
           <div class="w-full bg-cute-softBg/70 border border-cute-baby rounded-2xl p-2">
             <canvas id="bodyLineChart" class="w-full h-48 block"></canvas>
           </div>
         </div>
 
-        <!-- ボディ数値入力フォーム -->
         <form onsubmit="handleBodySubmit(event)" id="bodyRecordForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -461,15 +425,12 @@
           </button>
         </form>
 
-        <!-- ボディ記録履歴一覧 -->
         <div class="bg-white/95 border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-cute-ink">📅 ボディ記録ログ</span>
             <span class="text-[11px] font-bold text-cute-magenta" id="bodyRecordCountLabel">0件</span>
           </div>
-          <div id="bodyRecordsList" class="space-y-2 max-h-56 overflow-y-auto">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="bodyRecordsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
         </div>
       </section>
 
@@ -482,7 +443,6 @@
           <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="goalsProgressLabel">0 / 0 達成</span>
         </div>
 
-        <!-- 画面切り替えボタン（スキルツリー網 / リスト管理） -->
         <div class="flex items-center gap-1.5 bg-white/85 p-1 rounded-full border-2 border-cute-baby shadow-2xs">
           <button type="button" onclick="setGoalViewMode('tree')" data-goal-view="tree"
             class="goal-view-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
@@ -494,7 +454,6 @@
           </button>
         </div>
 
-        <!-- 分類（カテゴリ）切り替えバー -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="goalCategoryTabs">
           <button type="button" onclick="setGoalCategory('all')" data-goal-cat="all"
             class="goal-cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-black border transition bg-cute-ink text-white border-cute-ink shadow-2xs">
@@ -526,7 +485,6 @@
           </button>
         </div>
 
-        <!-- 達成状態フィルタ（すべて / 未達成 / 達成済み） -->
         <div class="flex items-center gap-1.5 bg-white/75 p-1 rounded-full border border-cute-baby">
           <button type="button" onclick="setGoalFilter('all')" data-goal-filter="all"
             class="goal-filter-btn flex-1 py-1 rounded-full text-[11px] font-black transition bg-cute-vivid text-white">
@@ -542,7 +500,6 @@
           </button>
         </div>
 
-        <!-- 【ツリー表示モード】第五人格風・放射状スキルツリー網＋タップ詳細カード -->
         <div id="goalTreeView" class="space-y-3">
           <div class="skill-tree-board border-2 border-cute-rose rounded-3xl p-3 shadow-card-soft relative overflow-hidden">
             <div class="flex items-center justify-between text-[10px] font-extrabold text-cute-magenta mb-2 px-1">
@@ -550,7 +507,6 @@
               <span>指でスクロール・タップで詳細</span>
             </div>
 
-            <!-- ライン描画SVG＋アイコンノード配置エリア -->
             <div id="skillTreeCanvasArea" class="relative w-full h-96 rounded-2xl overflow-auto select-none">
               <div id="skillTreeInner" class="relative min-w-full min-h-full">
                 <svg id="skillTreeSvg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
@@ -568,15 +524,10 @@
             </div>
           </div>
 
-          <!-- 選択中アイコンの詳細カード -->
-          <div id="selectedGoalDetailCard" class="bg-white border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="selectedGoalDetailCard" class="bg-white border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft"></div>
         </div>
 
-        <!-- 【リスト表示モード】目標の入力・順番入れ替え・管理 -->
         <div id="goalListView" class="hidden space-y-3.5">
-          <!-- ツリー（ルート）絞り込みバー -->
           <div class="bg-white border-2 border-cute-rose rounded-2xl p-2.5 shadow-2xs">
             <label class="block text-[10px] font-black text-cute-vivid mb-1">🌿 1本のツリー（ルート）ごとに絞り込む</label>
             <select id="goalTreeGroupFilter" onchange="setGoalTreeGroupFilter(this.value)"
@@ -585,7 +536,6 @@
             </select>
           </div>
 
-          <!-- 目標入力フォーム -->
           <form onsubmit="handleGoalSubmit(event)" id="goalForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
             <div class="flex items-center justify-between">
               <span id="goalFormModeLabel" class="text-xs font-black text-cute-ink flex items-center gap-1.5">
@@ -666,14 +616,11 @@
             </button>
           </form>
 
-          <!-- 順番入替・管理リスト -->
-          <div id="goalListContainer" class="space-y-2.5">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="goalListContainer" class="space-y-2.5"></div>
         </div>
       </section>
 
-      <!-- ==================== タブ4: 日記（気が向いた時に連なるメモ） ==================== -->
+      <!-- ==================== タブ4: 日記 ==================== -->
       <section id="tab-diary" class="hidden space-y-4">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-base font-black text-cute-ink flex items-center gap-2">
@@ -682,7 +629,6 @@
           <span class="text-xs font-black text-cute-vivid bg-white border border-cute-baby px-2.5 py-1 rounded-full" id="diaryCountLabel">0件</span>
         </div>
 
-        <!-- 気が向いた時にすぐ書けるメモ投稿フォーム -->
         <form onsubmit="handleDiarySubmit(event)" id="diaryForm" class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
           <div class="flex items-center justify-between">
             <span id="diaryFormModeLabel" class="text-xs font-black text-cute-ink flex items-center gap-1.5">
@@ -694,7 +640,6 @@
           </div>
           <input type="hidden" id="editDiaryId" value="">
 
-          <!-- 気分セレクタ -->
           <div>
             <label class="block text-[10px] font-extrabold text-cute-magenta mb-1.5">いまの気分</label>
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="diaryMoodSelector">
@@ -732,7 +677,6 @@
               class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-3.5 py-2.5 text-xs font-bold text-cute-ink placeholder-cute-salmon focus:outline-none focus:border-cute-vivid resize-none leading-relaxed"></textarea>
           </div>
 
-          <!-- 写真添付エリア -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <input type="file" id="diaryPhotoInput" accept="image/*" onchange="handleDiaryPhotoSelect(event)" class="hidden">
@@ -756,10 +700,7 @@
           </button>
         </form>
 
-        <!-- 連なっていく日記タイムライン -->
-        <div id="diaryTimeline" class="space-y-3">
-          <!-- JSで動的生成 -->
-        </div>
+        <div id="diaryTimeline" class="space-y-3"></div>
       </section>
 
       <!-- ==================== タブ5: 履歴タイムライン＆月間カレンダー ==================== -->
@@ -776,7 +717,6 @@
           </div>
         </div>
 
-        <!-- 表示切り替えタブ（カレンダー / タイムライン） -->
         <div class="flex items-center gap-1.5 bg-white/85 p-1 rounded-full border-2 border-cute-baby shadow-2xs">
           <button type="button" onclick="setHistoryViewMode('calendar')" data-history-view="calendar"
             class="history-view-btn flex-1 py-1.5 rounded-full text-xs font-black transition bg-gradient-to-r from-cute-vivid to-cute-rose text-white shadow-2xs">
@@ -788,10 +728,8 @@
           </button>
         </div>
 
-        <!-- 【カレンダー表示モード】月間🌸スタンプ帳＋選択日の詳細 -->
         <div id="historyCalendarView" class="space-y-3">
           <div class="bg-white border-2 border-cute-baby rounded-3xl p-4 shadow-card-soft space-y-3">
-            <!-- 月切り替えヘッダー -->
             <div class="flex items-center justify-between">
               <button type="button" onclick="changeCalendarMonth(-1)"
                 class="w-8 h-8 rounded-full bg-cute-softBg hover:bg-cute-baby text-cute-vivid font-black text-sm flex items-center justify-center active:scale-90 transition">
@@ -807,7 +745,6 @@
               </button>
             </div>
 
-            <!-- 曜日ヘッダー -->
             <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black">
               <div class="text-cute-vivid">日</div>
               <div class="text-cute-ink/70">月</div>
@@ -818,10 +755,8 @@
               <div class="text-sky-600">土</div>
             </div>
 
-            <!-- 日付マス目グリッド -->
             <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1"></div>
 
-            <!-- 凡例（EXP濃淡：8段階グラデーション） -->
             <div class="flex items-center justify-between pt-2 border-t border-cute-baby text-[10px] font-bold text-cute-magenta">
               <span>🌸 = 1件以上達成</span>
               <div class="flex items-center gap-0.5">
@@ -839,16 +774,10 @@
             </div>
           </div>
 
-          <!-- タップした日付の詳細カード（履歴＋ボディ数値） -->
-          <div id="calendarSelectedDayDetail" class="bg-white border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft space-y-2.5">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="calendarSelectedDayDetail" class="bg-white border-2 border-cute-rose rounded-3xl p-4 shadow-card-soft space-y-2.5"></div>
         </div>
 
-        <!-- 【タイムライン表示モード】 -->
-        <div id="historyList" class="hidden space-y-4">
-          <!-- JSで動的生成 -->
-        </div>
+        <div id="historyList" class="hidden space-y-4"></div>
       </section>
 
       <!-- ==================== タブ6: 設定・称号・機種変更バックアップ ==================== -->
@@ -857,7 +786,6 @@
           <span>⚙️</span> 設定・称号・データ引き継ぎ
         </h2>
 
-        <!-- 称号コレクション確認カード -->
         <div class="bg-gradient-to-r from-cute-vivid to-cute-rose text-white rounded-3xl p-4 shadow-pink-glow flex items-center justify-between">
           <div>
             <div class="text-sm font-black flex items-center gap-1.5">
@@ -870,7 +798,6 @@
           </button>
         </div>
 
-        <!-- 機種変更・iPhone「ファイル」アプリ対応バックアップ -->
         <div class="bg-white border-2 border-cute-rose rounded-3xl p-4 space-y-3.5 shadow-card-soft">
           <div class="flex items-center gap-2">
             <span class="text-lg">📱</span>
@@ -880,13 +807,11 @@
             iPhoneの<strong class="text-cute-vivid">「ファイル」アプリ</strong>（iCloud Driveなど）にバックアップファイル（<code class="bg-cute-softBg text-cute-magenta px-1.5 py-0.5 rounded">.json</code>）を保存し、新しいiPhoneでアップロードすればレベル・履歴・クエスト・目標・日記をそのまま引き継げます。
           </p>
 
-          <!-- ファイルに保存（エクスポート） -->
           <button type="button" onclick="downloadBackupFile()" class="w-full bg-cute-baby/70 hover:bg-cute-baby active:scale-[0.98] transition text-cute-ink text-xs font-black py-3.5 rounded-2xl border-2 border-cute-rose flex items-center justify-center gap-2">
             <span>📥</span>
             <span>ファイルに保存（バックアップ）</span>
           </button>
 
-          <!-- ファイルを選んで復元（インポート） -->
           <div class="pt-1 border-t border-cute-baby">
             <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden">
             <button type="button" onclick="document.getElementById('backupFileInput').click()" class="w-full bg-gradient-to-r from-cute-vivid to-cute-rose hover:opacity-95 active:scale-[0.98] transition text-white text-xs font-black py-3.5 rounded-2xl shadow-pink-glow flex items-center justify-center gap-2">
@@ -896,7 +821,6 @@
           </div>
         </div>
 
-        <!-- iPhoneホーム画面追加ガイド -->
         <div class="bg-white/90 border border-cute-salmon rounded-3xl p-4 space-y-1.5">
           <div class="flex items-center gap-2 text-cute-vivid font-black text-sm">
             <span>🎀</span>
@@ -907,7 +831,6 @@
           </p>
         </div>
 
-        <!-- データリセット -->
         <div class="bg-white border border-rose-200 rounded-3xl p-4 space-y-2">
           <h3 class="text-sm font-black text-cute-wine">データの初期化</h3>
           <p class="text-xs text-neutral-500">すべてのレベルと記録履歴をリセットしてLv.1からやり直します。</p>
@@ -920,7 +843,7 @@
     </main>
   </div>
 
-  <!-- 下部ナビゲーションバー（body直下に配置しタップ判定とz-indexを最優先化） -->
+  <!-- 下部ナビゲーションバー -->
   <nav id="bottomNavBar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-50 shadow-lg">
     <button type="button" data-tab="home" onclick="switchTab('home')" id="nav-home" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid transition cursor-pointer">
       <span class="text-base mb-0.5 pointer-events-none">🏠</span>
@@ -960,7 +883,6 @@
         <input type="hidden" id="editLogId" value="">
         <input type="hidden" id="customQuestId" value="">
 
-        <!-- 登録済みワンタップ記録（クエスト）から選ぶ -->
         <div class="bg-cute-softBg border border-cute-rose rounded-2xl p-2.5">
           <label class="block text-[11px] font-black text-cute-vivid mb-1">🎀 ワンタップ記録（クエスト）から選ぶ</label>
           <select id="presetQuestSelect" onchange="applyPresetQuestToLogModal(this.value)"
@@ -1033,7 +955,6 @@
       </div>
 
       <div class="p-4 overflow-y-auto space-y-5 flex-1">
-        <!-- 新規追加・編集フォーム -->
         <form id="questForm" onsubmit="saveQuestItem(event)" class="bg-cute-softBg border border-cute-rose rounded-3xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <span id="questFormModeLabel" class="text-xs font-black text-cute-vivid">＋ 新しいクエストを追加</span>
@@ -1082,12 +1003,9 @@
           </button>
         </form>
 
-        <!-- 登録済みクエスト一覧 -->
         <div>
           <h4 class="text-xs font-extrabold text-cute-magenta mb-2">登録済みのクエスト一覧（並び替え・編集・削除）</h4>
-          <div id="editableQuestList" class="space-y-2">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="editableQuestList" class="space-y-2"></div>
         </div>
       </div>
     </div>
@@ -1103,9 +1021,7 @@
         </div>
         <button type="button" onclick="closeTitlesModal()" class="w-8 h-8 rounded-full bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
       </div>
-      <div id="titlesListContainer" class="p-4 overflow-y-auto space-y-2 flex-1 bg-cute-softBg">
-        <!-- JSで動的生成 -->
-      </div>
+      <div id="titlesListContainer" class="p-4 overflow-y-auto space-y-2 flex-1 bg-cute-softBg"></div>
     </div>
   </div>
 
@@ -1126,12 +1042,10 @@
           <span class="text-cute-vivid font-black">画像を長押しして「写真に保存」</span>するか、下のボタンから保存できます！
         </p>
 
-        <!-- 生成された画像を表示するIMGタグ（iPhoneでの長押し保存に対応） -->
         <div class="w-full max-w-[300px] rounded-3xl overflow-hidden shadow-pink-glow border-2 border-cute-rose bg-white">
           <img id="generatedShareImage" alt="今日の戦績カード" class="w-full h-auto block">
         </div>
 
-        <!-- 非表示の描画用Canvas -->
         <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
 
         <div class="w-full grid grid-cols-1 gap-2 pt-1">
@@ -1189,7 +1103,7 @@
   </div>
 
   <script>
-    // 万が一の構文・実行エラーを検知する安全ガード
+    /* 万が一の構文・実行エラーを検知する安全ガード */
     window.onerror = function(msg, url, line) {
       var banner = document.createElement('div');
       banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#8f0b27;color:#fff;font-size:11px;padding:8px 12px;font-weight:bold;';
@@ -1197,16 +1111,13 @@
       if (document.body) document.body.appendChild(banner);
     };
 
-    // ==========================================
-    // 1. 定数・マスターデータ定義
-    // ==========================================
+    /* 1. 定数・マスターデータ定義 */
     const STORAGE_KEY = 'level_up_life_pink_v2';
-    const BASE_EXP_PER_LEVEL = 1000;      // Lv.1 -> Lv.2 の基本必要EXP
-    const EXP_STEP_PER_LEVEL = 250;       // レベルが1上がるごとに増える必要EXP（Lv.2->3は1,250、Lv.3->4は1,500...）
-    const BASE_STAT_EXP_PER_LEVEL = 500;  // 各パラメータ Lv.1 -> Lv.2 の基本必要EXP
-    const STAT_EXP_STEP_PER_LEVEL = 120;  // パラメータLvが1上がるごとに増える必要EXP
+    const BASE_EXP_PER_LEVEL = 1000;
+    const EXP_STEP_PER_LEVEL = 250;
+    const BASE_STAT_EXP_PER_LEVEL = 500;
+    const STAT_EXP_STEP_PER_LEVEL = 120;
 
-    // 5つのパラメータ定義（筋力・健康・知力・魅力・節約）
     const CATEGORIES = {
       str: { id: 'str', name: '筋力', sub: '筋トレ・運動', icon: '💪', color: '#e51943', barClass: 'from-[#e51943] to-[#f43f5e]', badgeBg: 'bg-rose-50 text-[#e51943] border-rose-300' },
       vit: { id: 'vit', name: '健康', sub: '食事管理・睡眠', icon: '🥗', color: '#15803d', barClass: 'from-[#15803d] to-[#4ade80]', badgeBg: 'bg-emerald-50 text-[#15803d] border-emerald-300' },
@@ -1215,7 +1126,6 @@
       sav: { id: 'sav', name: '節約', sub: '貯金・自炊・節制', icon: '💰', color: '#eab308', barClass: 'from-[#eab308] to-[#fde047]', badgeBg: 'bg-amber-50 text-[#a16207] border-amber-300' }
     };
 
-    // 目標の分類定義（総合＋5ステータス）
     const GOAL_CATEGORIES = {
       gen: { id: 'gen', name: '総合', icon: '🌟', badgeBg: 'bg-pink-50 text-[#e51943] border-pink-300' },
       str: { id: 'str', name: '筋力', icon: '💪', badgeBg: CATEGORIES.str.badgeBg },
@@ -1233,7 +1143,6 @@
       '💤': 'ちょっと疲れ気味'
     };
 
-    // Lv.1〜Lv.400までの自分磨き系称号リスト（全18種類・やりごたえ重視バランス）
     const TITLES = [
       { minLv: 1, title: '目覚めしチャレンジャー' },
       { minLv: 5, title: '習慣化の卵' },
@@ -1255,7 +1164,6 @@
       { minLv: 400, title: '宇宙真理の究極体' }
     ];
 
-    // 初期サンプル目標（前提目標・ツリー名・達成EXP付き）
     const DEFAULT_GOALS = [
       { id: 'goal_init_1', parentId: null, treeName: 'ボディメイク', exp: 500, icon: '⚖️', category: 'vit', title: '体重 52.0kg 達成', note: 'まずは最初のステップ！達成すると次の目標が解放されます。', completed: true, completedAt: '2026-11-20' },
       { id: 'goal_init_2', parentId: 'goal_init_1', treeName: 'ボディメイク', exp: 800, icon: '👑', category: 'vit', title: '体重 51.0kg 達成', note: '52.0kg達成で解放された次の目標！', completed: false, completedAt: null },
@@ -1266,7 +1174,6 @@
       { id: 'goal_init_7', parentId: 'goal_init_6', treeName: '資産形成', exp: 1000, icon: '🏦', category: 'sav', title: '貯金 50万円 達成', note: '30万円達成後に解放されるステップアップ目標！', completed: false, completedAt: null }
     ];
 
-    // 初期プリセットクエスト
     const DEFAULT_QUESTS = [
       { id: 'q1', icon: '🏋️', title: 'スクワット30回', category: 'str', exp: 150, favorite: true },
       { id: 'q2', icon: '🥗', title: 'バランスの良い食事', category: 'vit', exp: 150, favorite: true },
@@ -1277,7 +1184,6 @@
       { id: 'q6', icon: '🧹', title: '部屋の片付け・掃除', category: 'cha', exp: 120, favorite: false }
     ];
 
-    // アプリの状態データ
     let appState = {
       quests: [],
       logs: [],
@@ -1287,36 +1193,23 @@
       todos: []
     };
 
-    // 検索・タブフィルタ状態
     let currentQuestFilter = 'fav';
     let currentQuestSearch = '';
-
-    // ToDoリスト表示スコープ状態 ('daily' | 'monthly' | 'yearly')
     let currentTodoScope = 'daily';
-
-    // 日記添付用の一時写真データURL
     let currentDiaryPhotoDataUrl = null;
-
-    // 目標ツリー画面状態
     let currentGoalViewMode = 'tree';
     let currentGoalCategory = 'all';
     let currentGoalFilter = 'all';
     let currentGoalTreeGroup = 'all';
     let selectedGoalId = null;
-
-    // ボディ折れ線グラフ状態
     let currentBodyMetric = 'weight';
     let currentBodyRange = 7;
-
-    // 履歴カレンダー状態
     let currentHistoryViewMode = 'calendar';
     let calendarViewYear = new Date().getFullYear();
     let calendarViewMonth = new Date().getMonth();
     let selectedCalendarDate = null;
 
-    // ==========================================
-    // 2. 初期化・ストレージ管理・保存データ自動修復
-    // ==========================================
+    /* 2. 初期化・ストレージ管理・保存データ自動修復 */
     function isValidDateFormat(val) {
       if (typeof val !== 'string' || val.length !== 10) return false;
       return val.charAt(4) === '-' && val.charAt(7) === '-' && !Number.isNaN(Date.parse(val));
@@ -1423,7 +1316,6 @@
       if (_appInitialized) return;
       _appInitialized = true;
       try {
-        // 下部ナビゲーションに確実なイベントリスナーを登録
         document.querySelectorAll('.nav-tab-btn').forEach(btn => {
           btn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -1507,9 +1399,7 @@
       if (headerEl) headerEl.textContent = text;
     }
 
-    // ==========================================
-    // 3. レベル・経験値計算ロジック（段階的必要EXP増加方式）
-    // ==========================================
+    /* 3. レベル・経験値計算ロジック（段階的必要EXP増加方式） */
     function getRequiredExpForLevel(level) {
       return BASE_EXP_PER_LEVEL + Math.max(0, level - 1) * EXP_STEP_PER_LEVEL;
     }
@@ -1617,9 +1507,7 @@
       showToast(`🔥 ${info.streak}日連続中！ ／ 🌼おやすみチケット ${info.tickets}枚所持（7日連続ごとに+1枚）`);
     }
 
-    // ==========================================
-    // 4. アクション（経験値獲得・★お気に入り・検索）
-    // ==========================================
+    /* 4. アクション（経験値獲得・★お気に入り・検索） */
     function triggerQuest(questId, event) {
       const quest = appState.quests.find(q => q.id === questId);
       if (!quest) return;
@@ -1917,9 +1805,7 @@
       setTimeout(() => el.remove(), 950);
     }
 
-    // ==========================================
-    // 5. UIレンダリング（個別エラーガード付き）
-    // ==========================================
+    /* 5. UIレンダリング（個別エラーガード付き） */
     function renderAll() {
       try { renderDashboard(); } catch (e) { console.error('renderDashboard:', e); }
       try { renderQuestButtons(); } catch (e) { console.error('renderQuestButtons:', e); }
@@ -1951,7 +1837,6 @@
       const ticketBadge = document.getElementById('restTicketBadge');
       if (ticketBadge) ticketBadge.textContent = `🌼${streakInfo.tickets}`;
 
-      // 総合（gen）ログの場合は5項目へ均等割り振りして加算
       const statTotals = { str: 0, vit: 0, int: 0, cha: 0, sav: 0 };
       const statKeys = Object.keys(statTotals);
       appState.logs.forEach(l => {
@@ -2358,7 +2243,6 @@
         const isSelected = dateStr === selectedCalendarDate;
         const isToday = dateStr === todayStr;
 
-        // 8段階のピンクグラデーション
         let bgStyle = 'background-color: rgba(253, 235, 241, 0.7); border-color: rgba(249, 198, 215, 0.7); color: #261114;';
         if (dayExp >= 1200) {
           bgStyle = 'background-color: #b80d32; border-color: #8f0b27; color: #ffffff;';
@@ -2493,9 +2377,7 @@
       `;
     }
 
-    // ==========================================
-    // 6. クエスト追加・編集・削除・並び替えマネージャー
-    // ==========================================
+    /* 6. クエスト追加・編集・削除・並び替えマネージャー */
     function openQuestManager() {
       resetQuestForm();
       renderEditableQuestList();
@@ -2652,9 +2534,7 @@
       });
     }
 
-    // ==========================================
-    // 7. 称号一覧モーダル（Lv.1〜Lv.400）
-    // ==========================================
+    /* 7. 称号一覧モーダル（Lv.1〜Lv.400） */
     function openTitlesModal() {
       const totalExp = appState.logs.reduce((sum, l) => sum + l.exp, 0);
       const currentLv = calculateTotalLevelInfo(totalExp).level;
@@ -2714,9 +2594,7 @@
       document.getElementById('titlesModal').classList.remove('flex');
     }
 
-    // ==========================================
-    // 8. SNSシェア用「今日の戦績カード」画像生成
-    // ==========================================
+    /* 8. SNSシェア用「今日の戦績カード」画像生成 */
     function openShareModal() {
       generateShareCardImage();
       document.getElementById('shareModal').classList.remove('hidden');
@@ -2960,9 +2838,7 @@
       showToast('投稿用テキストをコピーしました💖');
     }
 
-    // ==========================================
-    // 9. 機種変更用ファイル保存・復元機能
-    // ==========================================
+    /* 9. 機種変更用ファイル保存・復元機能 */
     function downloadBackupFile() {
       try {
         const exportPayload = {
@@ -3012,9 +2888,7 @@
       reader.readAsText(file);
     }
 
-    // ==========================================
-    // 10. ボディ記録＆折れ線グラフ機能
-    // ==========================================
+    /* 10. ボディ記録＆折れ線グラフ機能 */
     function startEditBodyRecord(dateStr) {
       const rec = appState.bodyRecords.find(r => r.dateStr === dateStr);
       if (!rec) return;
@@ -3352,9 +3226,7 @@
       });
     }
 
-    // ==========================================
-    // 11. 目標スキルツリー（第五人格風の放射状ツリー網＋前提目標アンロック＋達成EXP）
-    // ==========================================
+    /* 11. 目標スキルツリー（第五人格風の放射状ツリー網＋前提目標アンロック＋達成EXP） */
     function isGoalUnlocked(goal) {
       if (!goal || !goal.parentId) return true;
       const parent = appState.goals.find(item => item.id === goal.parentId);
@@ -3723,7 +3595,6 @@
       }
     }
 
-    // 第五人格（内在人格）風：真ん中の⭕から四方八方に枝が伸びる星座盤スキルツリー描画
     function renderSkillTreeGraph(filteredGoals) {
       const area = document.getElementById('skillTreeCanvasArea');
       const inner = document.getElementById('skillTreeInner');
@@ -4070,9 +3941,7 @@
       });
     }
 
-    // ==========================================
-    // 12. 日記（気が向いた時に連なるメモ＋写真添付）機能
-    // ==========================================
+    /* 12. 日記（気が向いた時に連なるメモ＋写真添付）機能 */
     function handleDiaryPhotoSelect(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -4298,14 +4167,12 @@
       });
     }
 
-    // ==========================================
-    // 13. 日ごと・月ごと・年ごとのToDoリスト機能
-    // ==========================================
+    /* 13. 日ごと・月ごと・年ごとのToDoリスト機能 */
     function getCurrentPeriodKey(scope) {
-      const today = getTodayStr(); // YYYY-MM-DD
-      if (scope === 'yearly') return today.slice(0, 4);   // YYYY
-      if (scope === 'monthly') return today.slice(0, 7);  // YYYY-MM
-      return today;                                       // YYYY-MM-DD
+      const today = getTodayStr();
+      if (scope === 'yearly') return today.slice(0, 4);
+      if (scope === 'monthly') return today.slice(0, 7);
+      return today;
     }
 
     function setTodoScope(scope) {
@@ -4436,9 +4303,7 @@
       });
     }
 
-    // ==========================================
-    // 14. タブ切り替え・ユーティリティ
-    // ==========================================
+    /* 14. タブ切り替え・ユーティリティ */
     function switchTab(tabName) {
       ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(t => {
         const tabEl = document.getElementById(`tab-${t}`);
