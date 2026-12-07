@@ -1409,6 +1409,17 @@
       if (_appInitialized) return;
       _appInitialized = true;
       try {
+        // 下部ナビゲーションの6タブに確実なイベントリスナーを直接バインド
+        ['home', 'body', 'goals', 'diary', 'history', 'settings'].forEach(tabName => {
+          const btn = document.getElementById(`nav-${tabName}`);
+          if (btn) {
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              switchTab(tabName);
+            });
+          }
+        });
+
         loadState();
         selectedCalendarDate = getTodayStr();
         updateHeaderDate();
