@@ -147,7 +147,7 @@
         </div>
         <div>
           <h1 class="text-sm font-black tracking-wider text-white">
-            LEVEL UP LIFE
+            LEVEL UP LIFE <span class="text-[9px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full ml-0.5">v3.1</span>
           </h1>
           <p class="text-[11px] text-pink-100 font-bold" id="headerDate">--月--日 (--)</p>
         </div>
@@ -918,35 +918,35 @@
       </section>
 
     </main>
-
-    <!-- 下部ナビゲーションバー（6タブ構成：ホーム / ボディ / 目標 / 日記 / 履歴 / 設定） -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-40 shadow-lg">
-      <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid transition">
-        <span class="text-base mb-0.5 pointer-events-none">🏠</span>
-        <span class="text-[9.5px] font-black pointer-events-none">ホーム</span>
-      </button>
-      <button type="button" onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5 pointer-events-none">📊</span>
-        <span class="text-[9.5px] font-bold pointer-events-none">ボディ</span>
-      </button>
-      <button type="button" onclick="switchTab('goals')" id="nav-goals" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5 pointer-events-none">🌳</span>
-        <span class="text-[9.5px] font-bold pointer-events-none">目標</span>
-      </button>
-      <button type="button" onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5 pointer-events-none">📔</span>
-        <span class="text-[9.5px] font-bold pointer-events-none">日記</span>
-      </button>
-      <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5 pointer-events-none">📖</span>
-        <span class="text-[9.5px] font-bold pointer-events-none">履歴</span>
-      </button>
-      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition">
-        <span class="text-base mb-0.5 pointer-events-none">⚙️</span>
-        <span class="text-[9.5px] font-bold pointer-events-none">設定</span>
-      </button>
-    </nav>
   </div>
+
+  <!-- 下部ナビゲーションバー（body直下に配置しタップ判定とz-indexを最優先化） -->
+  <nav id="bottomNavBar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t-2 border-cute-baby flex justify-around items-center py-2 nav-safe z-50 shadow-lg">
+    <button type="button" data-tab="home" onclick="switchTab('home')" id="nav-home" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-vivid transition cursor-pointer">
+      <span class="text-base mb-0.5 pointer-events-none">🏠</span>
+      <span class="text-[9.5px] font-black pointer-events-none">ホーム</span>
+    </button>
+    <button type="button" data-tab="body" onclick="switchTab('body')" id="nav-body" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition cursor-pointer">
+      <span class="text-base mb-0.5 pointer-events-none">📊</span>
+      <span class="text-[9.5px] font-bold pointer-events-none">ボディ</span>
+    </button>
+    <button type="button" data-tab="goals" onclick="switchTab('goals')" id="nav-goals" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition cursor-pointer">
+      <span class="text-base mb-0.5 pointer-events-none">🌳</span>
+      <span class="text-[9.5px] font-bold pointer-events-none">目標</span>
+    </button>
+    <button type="button" data-tab="diary" onclick="switchTab('diary')" id="nav-diary" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition cursor-pointer">
+      <span class="text-base mb-0.5 pointer-events-none">📔</span>
+      <span class="text-[9.5px] font-bold pointer-events-none">日記</span>
+    </button>
+    <button type="button" data-tab="history" onclick="switchTab('history')" id="nav-history" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition cursor-pointer">
+      <span class="text-base mb-0.5 pointer-events-none">📖</span>
+      <span class="text-[9.5px] font-bold pointer-events-none">履歴</span>
+    </button>
+    <button type="button" data-tab="settings" onclick="switchTab('settings')" id="nav-settings" class="nav-tab-btn flex flex-col items-center justify-center w-1/6 py-1 text-cute-salmon hover:text-cute-vivid transition cursor-pointer">
+      <span class="text-base mb-0.5 pointer-events-none">⚙️</span>
+      <span class="text-[9.5px] font-bold pointer-events-none">設定</span>
+    </button>
+  </nav>
 
   <!-- ==================== モーダル1: 自由記録・履歴編集モーダル ==================== -->
   <div id="customLogModal" class="fixed inset-0 z-50 bg-cute-ink/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1410,6 +1410,15 @@
       if (_appInitialized) return;
       _appInitialized = true;
       try {
+        // 下部ナビゲーションに確実なイベントリスナーを登録
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetTab = btn.getAttribute('data-tab');
+            if (targetTab) switchTab(targetTab);
+          });
+        });
+
         loadState();
         selectedCalendarDate = getTodayStr();
         updateHeaderDate();
