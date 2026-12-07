@@ -154,7 +154,7 @@
               </div>
               <div class="col-span-6">
                 <label class="block text-[9.5px] font-extrabold text-cute-magenta mb-0.5 pl-1">達成ポイント (EXP)</label>
-                <input type="number" id="todoNewExp" min="10" max="5000" step="10" value="80" required class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-1.5 text-xs font-black text-cute-ink focus:outline-none">
+                <input type="number" id="todoNewExp" min="0" max="5000" step="10" value="0" required class="w-full bg-cute-softBg border border-cute-salmon rounded-2xl px-2.5 py-1.5 text-xs font-black text-cute-ink focus:outline-none">
               </div>
             </div>
             <div class="flex items-end gap-1.5">
@@ -668,13 +668,14 @@
         }) : [],
         todos: Array.isArray(raw.todos) ? raw.todos.filter(function(t) { return t && t.title && !t.completed; }).map(function(t, i) {
           var sc = ['daily', 'weekly', 'monthly', 'yearly'].indexOf(t.scope) !== -1 ? t.scope : 'daily';
+          var parsedExp = Number(t.exp);
           return {
             id: String(t.id || 'todo_' + i),
             scope: sc,
             periodKey: t.periodKey || getCurrentPeriodKey(sc),
             title: String(t.title),
             category: GOAL_CATEGORIES[t.category] ? t.category : 'gen',
-            exp: Number(t.exp) > 0 ? Number(t.exp) : (sc === 'yearly' ? 300 : sc === 'monthly' ? 150 : sc === 'weekly' ? 120 : 80),
+            exp: !Number.isNaN(parsedExp) && parsedExp >= 0 ? parsedExp : 0,
             dueDate: isValidDateFormat(t.dueDate) ? t.dueDate : ''
           };
         }) : [],
@@ -1566,10 +1567,61 @@
         b.className = b.dataset.todoScope === sc ? 'todo-scope-btn py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-cute-vivid to-cute-rose text-white' : 'todo-scope-btn py-1 rounded-full text-[11px] font-extrabold text-cute-ink';
       });
       var expEl = document.getElementById('todoNewExp');
-      if (expEl) expEl.value = sc === 'yearly' ? 300 : sc === 'monthly' ? 150 : sc === 'weekly' ? 120 : 80;
+      if (expEl) expEl.value = 0;
       var dueEl = document.getElementById('todoNewDueDate');
       if (dueEl) dueEl.value = getDefaultDueDateForScope(sc);
       renderTodoSection();
+    }
+    function handleAddTodo(e) {
+      e.preventDefault();
+      var inp = document.getElementById('todoNewInput'), title = inp.value.trim();
+      if (!title) return;
+      var rawExp = parseInt(document.getElementById('todoNewExp').value, 10);
+      var expVal = !Number.isNaN(rawExp) && rawExp >= 0 ? rawExp : 0;
+      var dueVal = document.getElementById('todoNewDueDate').value || '';
+      appState.todos.unshift({
+        id: 'todo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        scope: currentTodoScope,
+        periodKey: getCurrentPeriodKey(currentTodoScope),
+        title: title,
+        category: document.getElementById('todoNewCategory').value,
+        exp: expVal,
+        dueDate: dueVal
+      });
+      inp.value = '';
+      saveState();
+      renderTodoSection();
+      showToast('ToDoを追加しました ✅');
+    }
+    function completeTodoItem(id, event) {
+      var t = appState.todos.find(function(x) { return x.id === id; });
+      if (!t) return;
+      var gainExp = typeof t.exp === 'number' && t.exp >= 0 ? t.exp : 0;
+      if (event && gainExp > 0) spawnExpFloater(event.clientX, event.clientY, '+' + gainExp + ' EXP 💖');
+      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
+      addExperienceLog('✅', 'ToDo完了: ' + t.title, t.category || 'gen', gainExp, getTodayStr());
+      showToast('「' + t.title + '」完了！履歴に記録しました 🌸');
+    }
+    function deleteTodoItem(id) {
+      appState.todos = appState.todos.filter(function(x) { return x.id !== id; });
+      saveState();
+      renderTodoSection();
+      showToast('ToDoを削除しました');
+    }
+    function isTodoOverdue(t, today) {
+      if (t.dueDate && t.dueDate < today) return true;
+      if (!t.dueDate && t.periodKey < getCurrentPeriodKey(t.scope)) return true;
+      return false;
+    }
+    function renderTodoRowHtml(t, isOverdue) {
+      var cat = GOAL_CATEGORIES[t.category] || GOAL_CATEGORIES.gen;
+      var scopeBadge = t.scope === 'yearly' ? '今年' : t.scope === 'monthly' ? '今月' : t.scope === 'weekly' ? '今週' : '今日';
+      var expBadge = t.exp > 0
+        ? '<span class="text-[9.5px] font-black text-white bg-cute-vivid px-1.5 py-0.5 rounded-full">+' + t.exp + ' EXP</span>'
+        : '<span class="text-[9.5px] font-bold text-cute-magenta bg-cute-softBg border border-cute-baby px-1.5 py-0.5 rounded-full">0 EXP</span>';
+      var dueHtml = t.dueDate ? '<span class="text-[9.5px] font-black ' + (isOverdue ? 'text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full' : 'text-cute-magenta') + '">⏰ ' + t.dueDate + (isOverdue ? ' 期限切れ' : '') + '</span>' : (isOverdue ? '<span class="text-[9.5px] font-black text-cute-wine bg-rose-100 px-1.5 py-0.5 rounded-full">⏰ 期間超過</span>' : '');
+      var cardCls = isOverdue ? 'bg-rose-50/90 border-rose-300' : 'bg-white border-cute-salmon/70';
+      return '<div class="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 border ' + cardCls + '"><button type="button" onclick="completeTodoItem(\'' + t.id + '\', event)" class="flex items-start gap-2 min-w-0 flex-1 text-left"><span class="mt-0.5 w-5 h-5 shrink-0 rounded-lg flex items-center justify-center text-xs font-black border-2 border-cute-rose text-transparent bg-white">✓</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-cute-ink break-words">' + escapeHtml(t.title) + '</div><div class="flex flex-wrap items-center gap-1 mt-1"><span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full border ' + cat.badgeBg + '">' + cat.icon + ' ' + cat.name + '</span>' + expBadge + (isOverdue ? '<span class="text-[9.5px] font-bold bg-white text-cute-ink px-1.5 py-0.5 rounded-full border border-cute-baby">' + scopeBadge + '枠</span>' : '') + dueHtml + '</div></div></button><button type="button" onclick="deleteTodoItem(\'' + t.id + '\')" class="shrink-0 text-[11px] font-bold text-cute-magenta px-1.5 py-1">✕</button></div>';
     }
     function handleAddTodo(e) {
       e.preventDefault();
